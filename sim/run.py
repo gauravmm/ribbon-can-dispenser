@@ -11,6 +11,7 @@ from types import SimpleNamespace
 import mujoco as mj
 import numpy as np
 
+from recording import Recorder
 from model import lower, upper, xml
 
 ROOT = Path(__file__).resolve().parent
@@ -78,6 +79,7 @@ def run(case, folder=None):
     packed = case["mode"] == "packed"
     events = []
     trace = []
+    recorder = Recorder(m) if folder else None
     active = []
     loaded = served = 0
     entry = case["cad"]["positions"][-1][0] + a["entry_delta"]
@@ -119,6 +121,8 @@ def run(case, folder=None):
                 return False
         active.append(i)
         emit("insert", i)
+        if recorder:
+            recorder.capture(d,active)
         return True
 
     def finish(status, i=-1):
@@ -153,6 +157,8 @@ def run(case, folder=None):
             folder.mkdir(exist_ok=True, parents=True)
             (folder / "case.json").write_text(json.dumps(case, indent=2))
             (folder / "model.xml").write_text(model)
+            recorder.capture(d,active)
+            recorder.save(folder)
             (folder / "events.json").write_text(json.dumps(events))
             (folder / "trace.json").write_text(json.dumps(trace, separators=(",", ":")))
         if i >= 0:
@@ -206,6 +212,8 @@ def run(case, folder=None):
             return finish("invalid")
         if d.ncon:
             worst = max(worst, -1000 * d.contact.dist.min())
+        if recorder:
+            recorder.capture(d,active)
         if tick % 3 == 1:
             trace.append(
                 [round(d.time, 4), [[i, *q[i].round(7).tolist()] for i in active]]
@@ -240,6 +248,8 @@ def run(case, folder=None):
                 active.pop(0)
                 q[i, :3] = [i, 0, -1]
                 v[i] = 0
+                if recorder:
+                    recorder.capture(d,active)
                 served += 1
                 ready_since = None
                 deadline = d.time + timeout

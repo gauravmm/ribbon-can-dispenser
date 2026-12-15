@@ -1,0 +1,47 @@
+"""Check the default assembled STLs using vertical rays through both tracks."""
+
+import numpy as np
+
+
+def heights(t, x, y):
+    a, b, c = t.transpose(1, 0, 2)
+    u = b - a
+    v = c - a
+    det = u[:, 0] * v[:, 1] - v[:, 0] * u[:, 1]
+    det[abs(det) < 1e-10] = np.nan
+    dx = x - a[:, 0]
+    dy = y - a[:, 1]
+    r = (dx * v[:, 1] - dy * v[:, 0]) / det
+    s = (dy * u[:, 0] - dx * u[:, 1]) / det
+    ok = (r >= -1e-7) & (s >= -1e-7) & (r + s <= 1 + 1e-7)
+    return np.unique((a[:, 2] + r * u[:, 2] + s * v[:, 2])[ok].round(4))
+
+
+angle = np.deg2rad(3)
+cos = np.cos(angle)
+for part, xs in [("Front", [54, 125, 285]), ("Turnaround", [338, 342])]:
+    t = np.fromfile(part + ".stl", dtype="3f4,(3,3)f4,u2", offset=84)["f1"].astype(
+        float
+    )
+    for x in xs:
+        lips = (
+            np.array(
+                [
+                    33 + (x - 33) * np.tan(angle),
+                    114.259572536 + (350 - x) * np.tan(angle),
+                ]
+            )
+            - 29 / cos
+        )
+        for y in [-59, -55, -51, -40, 0, 40, 51, 55, 59]:
+            h = heights(t, x, y)
+            recess = min(2, (60 - abs(y)) / 5)
+            np.testing.assert_allclose((lips - h[1::2]) * cos, recess, atol=0.001)
+            np.testing.assert_allclose((lips - h[::2]) * cos, 5, atol=0.001)
+    print(part, "both webs OK")
+    if part == "Front":
+        assert not len(heights(t, 37, 0))
+        assert len(heights(t, 50, 0)) == 2
+    else:
+        assert len(heights(t, 345, 0)) == 2
+        assert not len(heights(t, 380, 0))

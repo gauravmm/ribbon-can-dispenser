@@ -17,12 +17,21 @@ def heights(t, x, y):
     return np.unique((a[:, 2] + r * u[:, 2] + s * v[:, 2])[ok].round(4))
 
 
+import sys
+
+full_joint = "--joint" in sys.argv
 angle = np.deg2rad(3)
 cos = np.cos(angle)
 for part, xs in [("Front", [54, 125, 285]), ("Turnaround", [338, 342])]:
     t = np.fromfile(part + ".stl", dtype="3f4,(3,3)f4,u2", offset=84)["f1"].astype(
         float
     )
+    if full_joint and part == "Turnaround":
+        other = np.fromfile("Front.stl", dtype="3f4,(3,3)f4,u2", offset=84)[
+            "f1"
+        ].astype(float)
+        # The inclined joint crosses the vertical probe. Ignore the mating faces.
+        t = np.concatenate([t, other])
     for x in xs:
         lips = (
             np.array(
@@ -35,9 +44,15 @@ for part, xs in [("Front", [54, 125, 285]), ("Turnaround", [338, 342])]:
         )
         for y in [-59, -55, -51, -40, 0, 40, 51, 55, 59]:
             h = heights(t, x, y)
+            if full_joint and 317 < x < 355:
+                h = np.array([min(h), max(h[h < 40]), min(h[h > 40]), max(h)])
             recess = min(2, (60 - abs(y)) / 5)
-            np.testing.assert_allclose((lips - h[1::2]) * cos, recess, atol=0.001)
-            np.testing.assert_allclose((lips - h[::2]) * cos, 5, atol=0.001)
+            np.testing.assert_allclose((lips - h[[1, -1]]) * cos, recess, atol=0.001)
+            if full_joint and 317 < x < 355:
+                assert abs(h[0]) < 0.001
+                np.testing.assert_allclose((lips[1] - h[-2]) * cos, 5, atol=0.001)
+            else:
+                np.testing.assert_allclose((lips - h[::2]) * cos, 5, atol=0.001)
     print(part, "both webs OK")
     if part == "Front":
         assert not len(heights(t, 37, 0))

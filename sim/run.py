@@ -13,7 +13,7 @@ import numpy as np
 
 from focused import Focus
 from recording import Recorder
-from model import lower, upper, xml
+from model import track_split, lower, upper, xml
 
 ROOT = Path(__file__).resolve().parent
 PER_CAN = {
@@ -105,8 +105,12 @@ def run(case, folder=None):
         z = (lower(p, x) if is_low else upper(p, x)) + r / cos(
             p.LowerSlope if is_low else p.UpperSlope
         )
-        if x >= p.SplitAt:
+        if x >= track_split(p, is_low):
             shift = a["step"] + abs(a["twist"])
+            if hasattr(p, "SeamAngle") and x - track_split(p, is_low) < 5:
+                shift = max(
+                    0, shift
+                )  # Straddles both halves, start above the higher edge.
             if hasattr(p, "KeyGap"):
                 shift = min(p.KeyGap, max(-p.KeyGap, shift))
             z += shift

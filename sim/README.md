@@ -125,3 +125,21 @@ Use the same first.json sample definitions. Run one set with `python run.py --co
 Relative to the original CAD the stop reaches 118 mm, the divider ends at x 350 mm, the rear brace has 0.9 mm inward relief, each side has two 5 mm locating keys and the lip rises 21.5 mm. The new collision approximation explicitly rounds the guide, lip contact and divider tip. The rigid simulation limits residual step per side to ±0.15 mm, representing the key fit. It does not model the key flexing or interference during assembly. The setup height uses that same bound. During development the initial height used an unclipped step and B-009 and C-009 failed to initialise. The 68 affected packed cases were regenerated with corrected placement and the same inputs. Only one result per input is counted.
 
 The 60 random cases per profile gave 60 loading successes, 30 full-rack successes and 60 two-pickup successes. The nominal controls passed A and C only. All 29 full-rack transfer timeouts ended with can 8 in contact with cans 7 and 9 and the rear guide. B-022 had a motion timeout. The timestep was 0.125 ms throughout. Use the native histories to review sensitivity before interpreting any individual stall. The contact approximation changed along with the CAD, so differences cannot be attributed to any one modification.
+
+## Study 03 · Flat and radiused pickup
+
+Run `python -m unittest discover -s sim -v` at the repository root with the simulation environment active and solidcraft-cli on PATH. The standard suite builds both histories in temporary directories, compares v6 body properties to the v5 checkpoint, checks v7 for the unchanged rear module, checks the two Ø8 driver paths, screw and dowel gauges, window clearance, bodies, print meshes, bed contact, H2C envelope, web sections and the centered path. It also checks the matched cases and collision geometry.
+
+Run from sim in a fresh checkout with the locked dependencies. The paired study requires the tracked snapshots. Refresh these with snapshot.py after regenerating the corresponding SolidCraft documents. Use an empty runs directory for the following commands.
+
+```sh
+bash paired.sh
+python analyse.py runs/v6 runs/v7
+python refine.py
+python report.py runs/v7fine
+bash paired_films.sh
+```
+
+To continue a broken primary run with unchanged code and inputs, use e.g. `python resume.py 7 12` then `python report.py runs/v7`. Each profile uses one nominal control and 60 matched inputs from first.json. Runs use 0.125 ms steps in 3D with instantaneous pickup, a rigid shell, pair contact capsules and simplified rack contact. For the inclined joint the rail transitions occur at their separate surface crossings. A starting can straddling the seam is placed above the higher step. The alignment pin clearance is not treated as a deterministic bound on printed track error. Step and twist are the original sampled stress inputs. Guides, bevels, recessed webs and joint errors are approximate. Hardware and flex are omitted. The rounded seat uses 24 tangent facets on each end by default. refine.py doubles that resolution for all B trials. Both designs have the same retention height. There is no simulation of fingers or lift force.
+
+For SolidCraft use revision6/build.py from each output directory, with --round for revision7. Both versions build independently of older design histories. The matching checks use the checkpoint under checkpoints/v5.

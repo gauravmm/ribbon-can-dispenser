@@ -1,0 +1,1 @@
+[{"command": "file.export", "params": {"path": "print/Front.stl", "bodies": ["Front"], "quality": "fine", "lay_on_print_faces": true}}, {"command": "file.export", "params": {"path": "print/Turnaround.stl", "bodies": ["Turnaround"], "quality": "fine", "lay_on_print_faces": true}}]

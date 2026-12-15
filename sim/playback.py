@@ -180,9 +180,20 @@ def export(
                 )
                 process.stdin.write(pic.tobytes())
                 continue
-            seam = xy(params["SplitAt"] / 1000, 0)[0]
+            seam = xy(params.get("JointBase", params["SplitAt"]) / 1000, 0)[0]
+            slope = np.tan(params.get("SeamAngle", 0))
+            zero = xy(0, 0)[1]
             for y in range(40, height - 34, 10):
-                pen.line((seam, y, seam, y + 4), fill="#748f92", width=1)
+                pen.line(
+                    (
+                        seam + (y - zero) * slope,
+                        y,
+                        seam + (y + 4 - zero) * slope,
+                        y + 4,
+                    ),
+                    fill="#748f92",
+                    width=1,
+                )
             pen.text(
                 (seam, height - 22), "SEAM", font=note, fill="#c2dada", anchor="mm"
             )

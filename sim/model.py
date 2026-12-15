@@ -30,6 +30,14 @@ def upper(p, x):
     )
 
 
+def track_split(p, low):
+    if not hasattr(p, "SeamAngle"):
+        return p.SplitAt
+    slope = tan(p.LowerSlope) if low else -tan(p.UpperSlope)
+    z0 = lower(p, 0) if low else upper(p, 0)
+    return (p.JointBase - z0 * tan(p.SeamAngle)) / (1 + slope * tan(p.SeamAngle))
+
+
 def xml(case):
     p = SimpleNamespace(**case["cad"]["params"])
     a = case["rack"]
@@ -46,6 +54,8 @@ def xml(case):
     ]
     assets = []
     split = p.SplitAt
+    low, high = track_split(p, True), track_split(p, False)
+    modern = hasattr(p, "SeamAngle")
     wall = p.RackDepth - p.EndWall
 
     def build_side(side):
@@ -80,10 +90,10 @@ def xml(case):
         tx = heel_x + p.ReturnRadius * sin(p.LowerSlope)
         start = p.FrontCentre + p.CanDia / 2 * tan(p.LowerSlope / 2)
         rail("pickup", 0, p.BaseRise, start, p.BaseRise, p.BaseRise)
-        lip_radius = p.EndWall * 0.42 if hasattr(p, "KeyGap") else 0
+        lip_radius = p.EndWall * 0.42 if modern or hasattr(p, "KeyGap") else 0
         if lip_radius:
             out.append(
-                f'<geom name="lipRound_{side}" type="cylinder" size="{mm(lip_radius, p.RailReach / 2)}" pos="{mm(p.EndWall - lip_radius, y, p.BaseRise + p.LipRise - lip_radius)}" euler="{pi / 2} 0 0"/>'
+                f'<geom name="lipRound_{side}" type="cylinder" size="{mm(lip_radius, p.RailReach / 2)}" pos="{mm(getattr(p, "RimCenter", p.EndWall - lip_radius), y, p.BaseRise + p.LipRise - lip_radius)}" euler="{pi / 2} 0 0"/>'
             )
         box(
             "lip",
@@ -92,8 +102,24 @@ def xml(case):
             p.EndWall,
             p.BaseRise + p.LipRise - lip_radius,
         )
-        rail("lower", start, lower(p, start), split, lower(p, split), 2)
-        rail("return", split, lower(p, split) + dz, tx, lower(p, tx) + dz, 2)
+        if hasattr(p, "PickupRadius"):
+            # Tangent facets, stopping at the beginning of the rounded lip.
+            R = p.PickupRadius
+            f = lip_radius
+            last = np.arccos((R - p.LipRise + f) / (R + f))
+            facets = case.get("pickup_facets", 24)
+            for j in range(facets):
+                angle = last * (j + 0.5) / facets
+                box(
+                    f"seat{j}",
+                    p.FrontCentre - (R + 1) * sin(angle),
+                    p.BaseRise + R - (R + 1) * cos(angle),
+                    2 * R * tan(last / (2 * facets)),
+                    2,
+                    -angle,
+                )
+        rail("lower", start, lower(p, start), low, lower(p, low), 2)
+        rail("return", low, lower(p, low) + dz, tx, lower(p, tx) + dz, 2)
         # Tangent facets around the internal heel. Avoid a convex hull across the turn.
         n = 16
         da = (pi / 2 - p.LowerSlope) / n
@@ -126,13 +152,13 @@ def xml(case):
             "upper",
             p.FeedInset,
             upper(p, p.FeedInset),
-            split,
-            upper(p, split),
+            high,
+            upper(p, high),
             p.Divider,
         )
-        rail("nose", split, upper(p, split) + dz, nx, upper(p, nx) + dz, p.Divider)
+        rail("nose", high, upper(p, high) + dz, nx, upper(p, nx) + dz, p.Divider)
         nz = upper(p, nx) - p.Divider / 2 / cos(p.UpperSlope) + dz
-        if hasattr(p, "KeyGap"):
+        if modern or hasattr(p, "KeyGap"):
             # Two tangent radii on the end of the 5 mm divider.
             for sign in [-1, 1]:
                 ztip = nz + sign * (
@@ -195,14 +221,17 @@ def xml(case):
                 [(x - w - u, z0), (x + w + u, z0), (x + w + v, z1), (x - w - v, z1)],
                 0,
             )
+            w = getattr(p, "SeamWaist", p.BraceWaist) / 2
+            s0 = split + (p.BraceZ - z0) * tan(getattr(p, "SeamAngle", 0))
+            s1 = split + (p.BraceZ - z1) * tan(getattr(p, "SeamAngle", 0))
             for sign in (-1, 1):
                 wedge(
                     f"seam{j}_{sign}",
                     [
-                        (split, z0),
+                        (s0, z0),
                         (split + sign * (w + u), z0),
                         (split + sign * (w + v), z1),
-                        (split, z1),
+                        (s1, z1),
                     ],
                     dz if sign > 0 else 0,
                 )
@@ -213,6 +242,20 @@ def xml(case):
                 dz,
             )
 
+    if modern:
+        for label, func, x0, x1, sx in [
+            ("feedWeb", upper, p.FeedCutoff, p.TipCutoff, high),
+            ("baseWeb", lower, p.FloorCutoff, p.HeelCutoff, low),
+        ]:
+            for j, (x, u) in enumerate(((x0, sx), (sx, x1))):
+                angle = atan2(func(p, u) - func(p, x), u - x)
+                depth = p.WebDrop + p.WebMin / 2
+                shift = a["step"] if j else 0
+                cx = (x + u) / 2 + depth * sin(angle)
+                cz = (func(p, x) + func(p, u)) / 2 - depth * cos(angle) + shift
+                out.append(
+                    f'<geom name="{label}{j}" type="box" size="{mm((u - x) / 2 / cos(angle), p.HalfLane - p.RailReach - p.WebBlend, p.WebMin / 2)}" pos="{mm(cx, 0, cz)}" euler="0 {-angle} 0"/>'
+                )
     build_side(-1)
     build_side(1)
     out[0] = out[0].replace(

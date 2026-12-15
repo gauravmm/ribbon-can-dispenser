@@ -1,7 +1,14 @@
 """Check dowel, screw, rear access and window envelopes without saving gauges."""
 
-import subprocess, json, tempfile
+import json, os
 from pathlib import Path
+import subprocess, tempfile
+
+params = (
+    json.loads(Path(os.environ["RIBBON_SNAPSHOT"]).read_text())["params"]
+    if "RIBBON_SNAPSHOT" in os.environ
+    else {}
+)
 
 commands = []
 
@@ -45,7 +52,7 @@ for y in (-77, 71):
             params=dict(
                 name=name,
                 body_name=name,
-                corner=[127, y, 76],
+                corner=[127, y, params.get("BraceZ", 53) + 23],
                 length=96,
                 width=6,
                 height=3.45,

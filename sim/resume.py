@@ -8,7 +8,7 @@ from pathlib import Path
 def resume(v, jobs):
     root = ROOT / "runs" / f"v{v}"
     cfg = json.loads((root / "config.json").read_text())
-    cad = json.loads((ROOT / f"ribbon{v}.json").read_text())
+    cad = json.loads((ROOT / f"ribbon{str(v).removesuffix('fresh')}.json").read_text())
     pending = []
     cases = [make(cfg, cad, s, k) for s in "ABC" for k in range(61)]
     for c in cases:
@@ -31,4 +31,4 @@ def resume(v, jobs):
 
 
 if __name__ == "__main__":
-    resume(int(sys.argv[1]), int(sys.argv[2]))
+    resume(sys.argv[1], int(sys.argv[2]))

@@ -1,6 +1,6 @@
 """End-to-end SolidCraft regression tests. Run with unittest discovery in sim."""
 
-import json, sys, subprocess, tempfile, unittest
+import os, json, sys, subprocess, tempfile, unittest
 from pathlib import Path
 import numpy as np
 from types import SimpleNamespace
@@ -36,14 +36,43 @@ class Design(unittest.TestCase):
                 48 if cad is rounds else 0,
             )
 
+    def test_heel_designs(self):
+        cfg = json.loads((ROOT / "first.json").read_text())
+        for number in (8, 9, 10):
+            cad = json.loads((ROOT / f"ribbon{number}.json").read_text())
+            p = SimpleNamespace(**cad["params"])
+            m = mj.MjModel.from_xml_string(xml(make(cfg, cad, "B", 0)))
+            names = {m.geom(i).name for i in range(m.ngeom)}
+            self.assertEqual("launch_1" in names, number >= 9)
+            self.assertEqual("rearKeeper_-1" in names, number == 10)
+            if number >= 9:
+                x, y, z = cad["positions"][6]
+                self.assertAlmostEqual(
+                    z,
+                    p.RampZ
+                    + (x - p.RampStart) * np.tan(p.HeelSlope)
+                    + 29 / np.cos(p.HeelSlope),
+                    places=6,
+                )
+            if number == 10:
+                self.assertEqual(p.RackDepth - p.EndWall - p.NoseX - p.CanDia, 3)
+
     def test_designs(self):
         ref = evaluate(repo / "checkpoints/v5/Dispenser.sc")
-        for number in (6, 7):
+        for number in (6, 7, 8, 9, 10):
             with self.subTest(revision=number), tempfile.TemporaryDirectory() as tmp:
                 d = Path(tmp)
 
                 def run(*args):
-                    subprocess.run(args, check=True, cwd=d)
+                    subprocess.run(
+                        args,
+                        check=True,
+                        cwd=d,
+                        env=dict(
+                            os.environ,
+                            RIBBON_SNAPSHOT=str(ROOT / f"ribbon{number}.json"),
+                        ),
+                    )
 
                 def solid(src, *args):
                     run(
@@ -58,7 +87,12 @@ class Design(unittest.TestCase):
 
                 run(
                     sys.executable,
-                    repo / "revision6/build.py",
+                    repo
+                    / (
+                        "revision6/build.py"
+                        if number < 8
+                        else f"revision{number}/build.py"
+                    ),
                     *(["--round"] if number == 7 else []),
                 )
                 self.assertEqual(
@@ -70,7 +104,8 @@ class Design(unittest.TestCase):
                 self.assertFalse(
                     [f for f in data["timeline"] if f["error"] or f["warning"]]
                 )
-                self.assertLess(len(data["timeline"]), len(ref["timeline"]))
+                if number < 8:
+                    self.assertLess(len(data["timeline"]), len(ref["timeline"]))
                 self.assertEqual(len(data["bodies"]), 15)
                 saved = json.loads((ROOT / f"ribbon{number}.json").read_text())
                 self.assertEqual(
@@ -80,6 +115,13 @@ class Design(unittest.TestCase):
                 for a, b in zip(data["bodies"], ref["bodies"]):
                     self.assertEqual(a["name"], b["name"])
                     self.assertTrue(a["closed"])
+                    if number >= 8:
+                        if a["name"] in ("Front", "Turnaround"):
+                            self.assertLessEqual(a["bbox"]["max"][0], 418.0001)
+                            self.assertAlmostEqual(a["bbox"]["max"][1], 76, places=5)
+                        else:
+                            self.assertLess(a["bbox"]["max"][2], 165)
+                        continue
                     for key in ["min", "max"]:
                         np.testing.assert_allclose(
                             a["bbox"][key], b["bbox"][key], atol=1e-6, rtol=0

@@ -15,6 +15,8 @@ def mm(*v):
 
 
 def lower(p, x):
+    if hasattr(p, "RampStart") and x > p.RampStart:
+        return p.RampZ + (x - p.RampStart) * tan(p.HeelSlope)
     return (
         p.BaseRise
         + p.CanDia / 2 * (1 - 1 / cos(p.LowerSlope))
@@ -86,8 +88,9 @@ def xml(case):
 
         # Thin slabs follow the rail surfaces, including independent rear offsets.
         heel_x = wall - p.ReturnRadius
-        heel_z = lower(p, heel_x) + p.ReturnRadius / cos(p.LowerSlope)
-        tx = heel_x + p.ReturnRadius * sin(p.LowerSlope)
+        ha = getattr(p, "HeelSlope", p.LowerSlope)
+        heel_z = lower(p, heel_x) + p.ReturnRadius / cos(ha)
+        tx = heel_x + p.ReturnRadius * sin(ha)
         start = p.FrontCentre + p.CanDia / 2 * tan(p.LowerSlope / 2)
         rail("pickup", 0, p.BaseRise, start, p.BaseRise, p.BaseRise)
         lip_radius = p.EndWall * 0.42 if modern or hasattr(p, "KeyGap") else 0
@@ -119,12 +122,15 @@ def xml(case):
                     -angle,
                 )
         rail("lower", start, lower(p, start), low, lower(p, low), 2)
-        rail("return", low, lower(p, low) + dz, tx, lower(p, tx) + dz, 2)
+        knee = getattr(p, "RampStart", tx)
+        rail("return", low, lower(p, low) + dz, knee, lower(p, knee) + dz, 2)
+        if knee < tx:
+            rail("launch", knee, p.RampZ + dz, tx, lower(p, tx) + dz, 2)
         # Tangent facets around the internal heel. Avoid a convex hull across the turn.
         n = 16
-        da = (pi / 2 - p.LowerSlope) / n
+        da = (pi / 2 - ha) / n
         for i in range(n):
-            t = p.LowerSlope + (i + 0.5) * da
+            t = ha + (i + 0.5) * da
             r = p.ReturnRadius + 1.5
             box(
                 f"heel{i}",
@@ -190,6 +196,20 @@ def xml(case):
                 web=True,
             )
 
+        if hasattr(p, "KeeperHeight"):
+            for label, x0, x1, d in [
+                ("frontKeeper", p.KeeperStart, split, 0),
+                ("rearKeeper", split, p.KeeperEnd, dz),
+            ]:
+                box(
+                    label,
+                    (x0 + x1) / 2,
+                    p.BraceZ + d,
+                    x1 - x0,
+                    p.KeeperHeight,
+                    web=True,
+                )
+
         # Subdivide each inward semicircle into convex trapezoids, split at the seam.
         def wedge(name, points, shift):
             relief = getattr(p, "BraceRelief", 0) if name.startswith("seam") else 0
@@ -243,9 +263,16 @@ def xml(case):
             )
 
     if modern:
+        # The raised heel belongs to the narrow supporting lips only.
+        # Keep the original v9 approximation reproducible for archived runs.
+        def base_web(p, x):
+            if hasattr(p, "KeeperHeight"):
+                return p.RampZ + (x - p.RampStart) * tan(p.LowerSlope)
+            return lower(p, x)
+
         for label, func, x0, x1, sx in [
             ("feedWeb", upper, p.FeedCutoff, p.TipCutoff, high),
-            ("baseWeb", lower, p.FloorCutoff, p.HeelCutoff, low),
+            ("baseWeb", base_web, p.FloorCutoff, p.HeelCutoff, low),
         ]:
             for j, (x, u) in enumerate(((x0, sx), (sx, x1))):
                 angle = atan2(func(p, u) - func(p, x), u - x)

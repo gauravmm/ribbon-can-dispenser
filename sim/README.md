@@ -143,3 +143,21 @@ bash paired_films.sh
 To continue a broken primary run with unchanged code and inputs, use e.g. `python resume.py 7 12` then `python report.py runs/v7`. Each profile uses one nominal control and 60 matched inputs from first.json. Runs use 0.125 ms steps in 3D with instantaneous pickup, a rigid shell, pair contact capsules and simplified rack contact. For the inclined joint the rail transitions occur at their separate surface crossings. A starting can straddling the seam is placed above the higher step. The alignment pin clearance is not treated as a deterministic bound on printed track error. Step and twist are the original sampled stress inputs. Guides, bevels, recessed webs and joint errors are approximate. Hardware and flex are omitted. The rounded seat uses 24 tangent facets on each end by default. refine.py doubles that resolution for all B trials. Both designs have the same retention height. There is no simulation of fingers or lift force.
 
 For SolidCraft use revision6/build.py from each output directory, with --round for revision7. Both versions build independently of older design histories. The matching checks use the checkpoint under checkpoints/v5.
+
+## Study 04 · Turnaround iterations
+
+Run from sim with the environment active in a fresh checkout. The version-specific CAD histories and evaluated snapshots are tracked. For regeneration, run python3 build.py in each revision directory and save the resulting Dispenser.json through solidcraft-cli. Refresh the associated snapshot from the new document before running. Revision 8 contains the shared source for all three. Test using make test in the repository root.
+
+```sh
+for v in 8 9 10; do
+  bash turn_trials.sh "$v"
+  bash turn_trials.sh "$v" fresh
+  python analyse.py "runs/v$v" "runs/v${v}fresh"
+done
+python web_audit.py
+bash turn_films.sh
+```
+
+Use resume.py with e.g. 10fresh and a worker count to finish interrupted runs and then report.py to generate the viewer. Use studies/turn_report.py after exporting CAD documents, GLBs, print meshes and PNGs for all three versions. It verifies that all matching inputs except CAD agree and checks the duration and FPS of each selected video. All six runs use the same first.json definitions with seeds 100325 and 100326. Treat the second draw as a common validation set. Both draws include the same nominal control per profile. The trial IDs repeat across seeds. The UI uses numbered cans starting at 1, and diagnostic file indices start at 0.
+
+V8 changes both slopes and the side profile. V9 adds a second inclined segment along the lower supporting lips and moves the rear can reference onto it. V10 adds a guide, moves the divider end and upper reference positions back by 3 mm and corrects the simplified centre web slope. For reproducibility v9 retains the approximation of a linear web between its seam and raised end. No baseWeb1 contacts were observed at the 179016 recorded v9 states. Models approximate the guard, front and rear bands, windows and fillets. All use 3D cylinders and auxiliary can-to-can collision capsules. The paired comparison evaluates designs as a whole. Inputs and performance criteria are unchanged.

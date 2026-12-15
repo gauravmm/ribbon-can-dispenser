@@ -103,7 +103,13 @@ def run(case, folder=None):
         x = case["cad"]["positions"][i][0] if packed else entry
         is_low = packed and i < p.LowerCount
         z = (lower(p, x) if is_low else upper(p, x)) + r / cos(
-            p.LowerSlope if is_low else p.UpperSlope
+            (
+                p.HeelSlope
+                if hasattr(p, "RampStart") and x > p.RampStart
+                else p.LowerSlope
+            )
+            if is_low
+            else p.UpperSlope
         )
         if x >= track_split(p, is_low):
             shift = a["step"] + abs(a["twist"])

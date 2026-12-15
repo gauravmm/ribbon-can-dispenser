@@ -14,17 +14,17 @@ button{background:#e0e9e8;color:inherit;padding:.6em .8em;font-size:13px}button[
 aside{background:#e6eeeb;border-left:5px solid #f98226;padding:1.25em;margin:1em 0}details{padding:1em 0;border-top:1px solid #bccacc}summary{font-weight:bold;cursor:pointer}td{padding:.55em;border-bottom:1px solid #ccd6d5}table{width:100%;border-collapse:collapse;font-size:15px}code{overflow-wrap:anywhere}i{display:inline-block;width:1em;height:1em;border-radius:50%;vertical-align:middle;margin-right:6px}
 @media(max-width:800px){.grid,.hero{grid-template-columns:1fr;gap:0}section{padding:2rem 0}body{font-size:16px}td{padding:.4em .15em}}
 .results{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:1.2em;margin-top:2em}.results h3{font-size:36px;margin:.3em 0}.results p{font-size:15px;margin-top:1em}.rail{height:7px;background:#e0e6df;border-radius:6px;overflow:hidden;margin-bottom:.6em}.rail b{display:block;height:100%;background:#217672}th{text-align:left;padding:6px}</style>
-<header><strong>100PLUS &nbsp; / &nbsp; DESIGN REVIEW</strong><nav><a href="#viewer">3D</a><a href="#feed">Mechanism</a><a href="#replays">Trials</a><a href="archive.html">Archive</a><a href="#files">Files ↓</a></nav></header>
+<header><strong>100PLUS &nbsp; / &nbsp; DESIGN REVIEW</strong><nav><a href="#viewer">3D</a><a href="#feed">Mechanism</a><a href="#replays">Trials</a><a href="study01.html">Archive</a><a href="#files">Files ↓</a></nav></header>
 <main>
-<section class="hero"><div><small>01 &nbsp; / &nbsp; SolidCraft prototype</small>
+<section class="hero"><div><small>01 &nbsp; / &nbsp; SolidCraft · Revision 2</small>
 <h1>Thirteen cans.<br>One lane.</h1>
-<p>Load a sleek 325 ml can at the top. It rolls to the back of the fridge, turns down and returns to the front. Lift the first can out and gravity advances the queue.</p>
+<p>Load a sleek 325 ml can at the top. It rolls to the back of the fridge, turns down and returns to the front. Lift the front can to advance the queue. Full-rack transfer still needs refinement.</p>
 <p><strong>418 × 152 × 158.4 mm</strong><br>Depth × width × loaded height</p>
-<a class="btn" href="Dispenser.sc?v=ribbon1" download>Download SolidCraft model ↓</a></div>
-<figure><a id="zoom" href="loaded.png?v=ribbon1"><img id="scene" src="loaded.png?v=ribbon1" alt="Loaded dispenser"></a>
+<a class="btn" href="Dispenser.sc?v=ribbon2" download>Download SolidCraft model ↓</a></div>
+<figure><a id="zoom" href="loaded.png?v=ribbon2"><img id="scene" src="loaded.png?v=ribbon2" alt="Loaded dispenser"></a>
 <div class="row" id="tabs"></div><figcaption id="caption">Seven lower positions and six upper positions. Select the image for full resolution.</figcaption></figure></section>
-<section id="viewer" style="padding:2em 0"><div class="row" style="justify-content:space-between"><h3 style="margin:0">Explore the assembly</h3><a download href="Dispenser.glb?v=ribbon1">Download 3D model (.glb) ↓</a></div>
-<div id="stage" style="margin:1em 0;border-radius:14px;overflow:hidden;height:clamp(320px,52vw,570px);background:#e8edf0 url(empty.png?v=ribbon1) center/contain no-repeat"></div>
+<section id="viewer" style="padding:2em 0"><div class="row" style="justify-content:space-between"><h3 style="margin:0">Explore the assembly</h3><a download href="Dispenser.glb?v=ribbon2">Download 3D model (.glb) ↓</a></div>
+<div id="stage" style="margin:1em 0;border-radius:14px;overflow:hidden;height:clamp(320px,52vw,570px);background:#e8edf0 url(empty.png?v=ribbon2) center/contain no-repeat"></div>
 <div class="row" id="actions" style="display:none"><button id="cans">Hide cans</button><button id="back">Inspect turn</button><button id="home">Reset view</button></div>
 <figcaption id="status">Loading 3D preview. If unavailable, use the views above or download the GLB.</figcaption></section>
 <script type="module">
@@ -32,7 +32,7 @@ import * as T from './three.module.min.js'
 import {OrbitControls} from './OrbitControls.js'
 import {GLTFLoader} from './GLTFLoader.js'
 const el=document.querySelector('#stage'), scene=new T.Scene(), cam=new T.PerspectiveCamera(34,1,.001,5), r=new T.WebGLRenderer({antialias:true})
-const model=(await new GLTFLoader().loadAsync('./Dispenser.glb?v=ribbon1')).scene
+const model=(await new GLTFLoader().loadAsync('./Dispenser.glb?v=ribbon2')).scene
 scene.background=new T.Color(0xe8edf0)
 scene.add(model,new T.HemisphereLight(0xffffff,0xd1d9ed,1.8))
 for(const [x,y,z,k] of [[-3,5,2,2.1],[2,3,-4,1.3],[4,1,3,.6]]){
@@ -58,10 +58,10 @@ document.querySelector('#status').textContent='Drag to orbit, scroll or pinch to
 </script>
 <section id="feed"><small>02 &nbsp; / &nbsp; Mechanical design</small><h2>Making the turn in 106 mm</h2>
 <p>The 420 mm depth limit leaves little room for a generous bend. Splitting the frame at 312 mm keeps the long rails together and lets the short return be revised independently. The assembled rack reserves 2 mm for installation.</p>
-<figure><a href="profile.png?v=ribbon1"><img src="profile.png?v=ribbon1" alt="Loaded dispenser in profile with the rear brace split at the joint"></a><figcaption>The front brace sits 92 mm from the pickup. The rear brace straddles the joint at 312 mm. The cans illustrate the available space.</figcaption></figure>
-<div class="grid"><div><h3>Entry and pickup</h3>Two opposing 3° tracks trade rolling force against height. A steeper slope could help damp cans move, but leaves less room to load the top row. Place the can fully on both rails, which start 34 mm behind the front edge. Allow for roughly 3 mm overhead clearance at entry. Rounded 16 mm stops on the lower rails hold the queue while leaving the middle open for fingers.</div>
-<div><h3>From rolling to dropping</h3>The upper divider ends at 352 mm with a 2.2 mm tip radius. The inside rear wall is at 414 mm, giving a 62 mm throat for a 58 mm envelope. The 32.5 mm heel radius guides the can onto the lower run. A tighter passage risks wedging a skewed can. More space allows a harder drop and more bounce.</div>
-<div><h3>Load and alignment</h3>Each 12 mm rail transfers weight to a 4 mm side web and then to the shelf. Two bow-tie braces on each side support the upper track. The rear brace splits into two 8 mm halves at its waist, so the return can come off independently. Two stretchers and a 68 mm splice bridge hold the mirrored sides apart. The bridge aligns the bases, so the upper butt joints still need a step check in both rolling directions.</div>
+<figure><a href="profile.png?v=ribbon2"><img src="profile.png?v=ribbon2" alt="Loaded dispenser in profile with the rear brace split at the joint"></a><figcaption>The front brace sits 92 mm from the pickup. The rear brace straddles the joint at 312 mm. The cans illustrate the available space.</figcaption></figure>
+<div class="grid"><div><h3>Entry and pickup</h3>Two opposing 3° tracks trade rolling force against height. A steeper slope could help damp cans move, but leaves less room to load the top row. Place the can fully on both rails, which start 34 mm behind the front edge. Allow for roughly 3 mm overhead clearance at entry. Rounded 21.5 mm stops on the lower rails hold the queue while leaving the middle open for fingers.</div>
+<div><h3>From rolling to dropping</h3>The upper divider ends at 350 mm with a 2.2 mm tip radius. The inside rear wall is at 414 mm, giving a 64 mm throat for a 58 mm envelope. The 32.5 mm heel radius guides the can onto the lower run. A tighter passage risks wedging a skewed can. More space allows a harder drop and more bounce.</div>
+<div><h3>Load and alignment</h3>Each 12 mm rail transfers weight to a 4 mm side web and then to the shelf. Two bow-tie braces on each side support the upper track. The rear brace splits into two 8 mm halves at its waist, so the return can come off independently. Two stretchers and a 68 mm splice bridge hold the mirrored sides apart. Two 5 mm keys per side align the upper web and lower rail. The 0.9 mm relief on the inside of each rear brace gives the can ends more room.</div>
 <div><h3>Serviceable joint</h3>Twelve recessed M3 × 16 mm socket screws thread directly into PLA. Removing the four rear bridge screws frees the return without disturbing the long frames. One screw length simplifies assembly and avoids glue. For frequent swaps, consider captive side nuts in a future revision to prevent thread wear.</div></div>
 <aside><strong>What the checks establish</strong><br>The default 20 bodies showed zero static interferences. A sampled single-can path cleared the measured 57.8 mm maximum by as little as about 0.09 mm radially at the turn. That small margin makes the return the first part to prototype. A geometric sweep cannot predict print variation, can-to-can impacts, condensation, shelf tilt or PLA creep.</aside>
 <details><summary>Parametric controls and fit</summary>
@@ -70,89 +70,91 @@ document.querySelector('#status').textContent='Drag to orbit, scroll or pinch to
 <tr><td>DepthLimit · InstallGap · HeightLimit</td><td>420 mm less 2 mm installation gap. Height limit 165 mm.</td></tr>
 <tr><td>LowerCount · UpperCount</td><td>7 + 6 reference cans. Changing counts alone does not resize the tracks. TopStart assumes seven lower stations.</td></tr>
 <tr><td>LowerSlope · UpperSlope</td><td>3° each, independently adjustable.</td></tr>
-<tr><td>SplitAt · Divider · LipRise</td><td>312 mm from pickup, 5 mm divider, 16 mm stop.</td></tr>
+<tr><td>SplitAt · Divider · LipRise</td><td>312 mm from pickup, 5 mm divider, 21.5 mm stop.</td></tr>
 <tr><td>BraceAt · BraceWaist</td><td>Front brace at 92 mm. Both braces narrow to 16 mm.</td></tr>
 <tr><td>BraceRadius · BraceZ</td><td>26.5 mm inward arcs centred 53 mm above the shelf.</td></tr>
-<tr><td>RibbonBend · CrownRadius · StopTop</td><td>50 mm lower bend, 44 mm upper bend and 86 mm rear stop height.</td></tr>
-<tr><td>TurnExtra · ReturnRadius</td><td>4 mm beyond diameter at throat. Heel radius equals half the can diameter plus 3.5 mm.</td></tr></table></details>
+<tr><td>RibbonBend · CrownRadius · StopTop</td><td>50 mm lower bend, 2 mm outer crown radius and 118 mm continuous rear guide.</td></tr>
+<tr><td>TurnExtra · ReturnRadius</td><td>6 mm beyond diameter at throat. Heel radius equals half the can diameter plus 3.5 mm.</td></tr></table></details>
 <details><summary>PLA print strategy and prototype sequence</summary>
 <ol><li>On the Bambu H2C, align the 312 mm frames with the 320 mm bed axis, outside face down. Check the slicer’s usable area before adding a brim. Start with 0.24 mm layers, four walls and 15% infill. Check bridging at screw seats and pilots.</li>
 <li>Print the return pair, heel stretcher and bridge first. Check a 2.6 mm pilot with a screw by hand. The 3.4 mm clearance hole and 6.6 mm recess leave a 5 mm seat and 11 mm engagement in a 14 mm pilot. Stop at whitening or cracking.</li>
-<li>Check that the 86 mm rear stop contains a moving can as it drops through the turn before committing to both long frames. Assemble flat, check for snags at both seams, then test chilled damp cans with one, several and all thirteen in place. Check door clearance, bounce, skew and sag under sustained load.</li></ol></details></section>
+<li>Check that the 118 mm rear guide contains a moving can as it drops through the turn before committing to both long frames. Assemble flat, check for snags at both seams, then test chilled damp cans with one, several and all thirteen in place. Check door clearance, bounce, skew and sag under sustained load.</li></ol></details></section>
 <section id="replays">
-<small>03 &nbsp; / &nbsp; MuJoCo · Turnaround study 01</small>
-<h2>The front advances. Does the back refill?</h2>
-<p>After one pickup from a full rack, the next can reached the front in <strong>59 of 60</strong> randomized trials. Only <strong>22 of 60</strong> also refilled the lower row and settled the whole queue within eight seconds. Watch can 8 in the two full-rack clips to see the difference.</p>
+<small>03 &nbsp; / &nbsp; MuJoCo · Turnaround study 02</small>
+<h2>Three tests, one remaining wedge</h2>
+<p>The revised rack completed every randomized loading and two-pickup trial. When starting full, the next can reached the front every time, but the lower row refilled and settled in only <strong>30 of 60</strong> trials. Watch the gap between cans 6 and 7 in B-000.</p>
 <div class="results">
-<div><small>A &nbsp; / &nbsp; Load 5 → 9</small><h3>56 / 60</h3><div class="rail"><b style="width:93.33%"></b></div>93% · 95% interval 84–97%<p>All four failures occurred on adding can 6. The remaining 56 trials completed all four additions.</p></div>
-<div><small>B &nbsp; / &nbsp; Remove 1 from 13</small><h3>22 / 60</h3><div class="rail"><b style="width:36.67%"></b></div>37% · 95% interval 26–49%<p>36 transfer timeouts, one front can riding up the lip and one queue still moving at the deadline.</p></div>
-<div><small>C &nbsp; / &nbsp; Remove 2 from 8</small><h3>34 / 60</h3><div class="rail"><b style="width:56.67%"></b></div>57% · 95% interval 44–68%<p>36 queues settled after pickup one. The second pickup left two more queues with a gap.</p></div>
+<div><small>A &nbsp; / &nbsp; Load 5 → 9</small><h3>60 / 60</h3><div class="rail"><b style="width:100%"></b></div>Previously 56 / 60<p>The four cases that previously stalled at the brace all passed. Every test seated can 6 before adding 7, 8 and 9 in turn.</p></div>
+<div><small>B &nbsp; / &nbsp; Remove 1 from 13</small><h3>30 / 60</h3><div class="rail"><b style="width:50%"></b></div>Previously 22 / 60<p>Eleven prior failures passed and three prior passes failed. The next can reached pickup in a median 0.60 s.</p></div>
+<div><small>C &nbsp; / &nbsp; Remove 2 from 8</small><h3>60 / 60</h3><div class="rail"><b style="width:100%"></b></div>Previously 34 / 60<p>Can 8 descended after the first pickup and rolled clear after the second. All 26 previous failures passed.</p></div>
 </div>
-<figcaption>Each profile used the same 60 sampled conditions at 0.125 ms. Wilson intervals describe sampling uncertainty under these assumptions. Physical reliability remains unmeasured.</figcaption>
-<h3 id="films">Compare the recordings</h3>
+<figcaption>Matched inputs across revisions. One 0.125 ms simulation set, with 60 randomized cases and one nominal control per profile. The nominal controls passed A and C and stalled in B. No extra timestep sweep was performed.</figcaption>
+<h3>Replay the transfer</h3>
 <div id="trialRows"></div>
-<video id="movie" controls playsinline muted preload="metadata" style="width:100%;aspect-ratio:960/452;background:#000;border-radius:12px;display:block;margin:1em 0" src="turn-B-000.mp4"></video>
-<div class="row"><button id="moment">Play from pickup</button><a id="saveFilm" download href="turn-B-000.mp4">Save MP4 ↓</a><small id="trialId"></small></div>
-<p id="trialNote" style="margin-top:1em" aria-live="polite"></p>
-<figcaption>Recorded MuJoCo poses at normal speed. Orange highlights the cans discussed. The side webs are hidden for visibility but participate in contact. Dots track spin. The dashed line marks the 312 mm joint.</figcaption>
+<div class="row" id="angles" style="margin:1em 0"><small>Camera</small></div>
+<video id="movie" controls playsinline muted preload="metadata" style="width:100%;aspect-ratio:960/452;background:#000;border-radius:12px;display:block" src="r2-B-000.mp4"></video>
+<div class="row" style="margin:1em 0"><button id="moment">Play from start</button><a id="saveFilm" download href="r2-B-000.mp4">Save MP4 ↓</a><small id="trialId"></small></div>
+<p id="trialNote" aria-live="polite"></p>
+<figcaption>50 frames per second at normal speed. Switch cameras to keep the current time. The side view hides the webs, the oblique view shows depth and the top view makes the upper cans translucent. Orange marks the cans of interest.</figcaption>
 <script>
 {
 const choices=[
-['A-001','Healthy fill',0,'Five cans settle before cans 6 through 9 are placed individually. The lower row fills and two cans wait above. This test ends before any pickup.'],
-['A-019','Brace contact',1.4,'Can 6 stops at x 333 mm with a 15.8 mm gap to can 5. The can end is touching the rear brace. No seventh can is introduced to push it free.'],
-['B-003','Healthy pickup',0.7,'After can 1 is removed, can 8 descends and can 9 takes its place. The queue closes and settles.'],
-['B-000','Perched at stop',0.7,'Nominal full rack. Can 2 reaches pickup in 0.61 s. Can 8 stays on the rear stop, pressed against can 9 even after can 7 rolls away. The gap is 37.2 mm.'],
-['B-002','Three-can wedge',0.5,'The rear stop, can 7 below and can 9 ahead on the upper rail all contact can 8. The gap opens farther down the lower rail.'],
-['B-011','Lip climb',0.8,'Can 2 rides up the retaining lip. Its centre settles at z 44.3 mm, above the 43 mm acceptance limit. It remains in the rack.'],
-['B-059','Late movement',6.3,'The queue closes late. The last movement leaves less than the required continuous settling time before the eight-second deadline.'],
-['C-000','Healthy pair',0.5,'Nominal eight-can start. Can 8 drops after the first removal and rolls clear of the turn after the second.'],
-['C-002','Two-can wedge',0.6,'Can 8 stays between the rear stop and can 7, even with no can behind it. The queue never settles into seven lower stations, so the second pickup is withheld.'],
-['C-028','Step at seam',1.7,'After pickup two, can 7 stops at x 314 mm. The rear module sits 0.31 mm low, creating an uphill step toward the pickup.']
+['A-019','Brace cleared','Can 6 travels past the relieved brace and reaches can 5. The previous design left a 15.8 mm gap here.'],
+['B-003','Healthy pickup','Can 8 replaces can 7 in the lower row. Can 9 rolls into the turn and the queue closes.'],
+['B-000','Nominal wedge','Cans 7, 8 and 9 remain in contact. The front advances but the gap behind can 6 remains about 56 mm.'],
+['B-021','Regression','This matched input passed on the original rack. Can 8 now stays against the guide above can 7.'],
+['B-022','Late movement','The queue closes near the end of the eight-second window without sustaining the required 0.4 s hold.'],
+['C-002','Single upper can','Without can 9 bearing down, can 8 now descends. The queue settles after both pickups.'],
+['C-028','Seam cleared','A previously obstructed lower return crosses the joint. The simulation assumes the keys limit step mismatch.']
 ];
-const player=document.querySelector('#movie'),rows=document.querySelector('#trialRows'),jump=document.querySelector('#moment');
-function change(i){
- const [id,label,at,note]=choices[i];
- player.pause();player.src='turn-'+id+'.mp4';player.setAttribute('aria-label',label);
- document.querySelector('#saveFilm').href=player.src;document.querySelector('#trialId').textContent=id;
+const player=document.querySelector('#movie'),rows=document.querySelector('#trialRows'),angles=document.querySelector('#angles');
+let selected=2,cam=0,request=0,held=0;
+const sources=new Map();
+async function show(i,k){
+ const token=++request;
+ const [id,label,note]=choices[i],at=i===selected?(player.readyState?player.currentTime:held):0,play=i===selected&&!player.paused;
+ selected=i;cam=k;held=at;player.pause();const url='r2-'+id+['','-oblique','-top'][k]+'.mp4';player.setAttribute('aria-label',label);
+
+ document.querySelector('#saveFilm').href=url;document.querySelector('#trialId').textContent=id;
  document.querySelector('#trialNote').textContent=note;
- jump.textContent='Play from '+at+' s';jump.onclick=()=>{player.currentTime=at;player.play()};
- rows.querySelectorAll('button').forEach((b,j)=>b.setAttribute('aria-pressed',j===i))
+ rows.querySelectorAll('button').forEach((b,j)=>b.setAttribute('aria-pressed',j===i));
+ angles.querySelectorAll('button').forEach((b,j)=>b.setAttribute('aria-pressed',j===k));
+ player.removeAttribute('src');player.load();
+ if(!sources.has(url))sources.set(url,fetch(url).then(r=>{if(!r.ok)throw Error(r.status);return r.blob()}).then(b=>URL.createObjectURL(b)).catch(()=>url));
+ const src=await sources.get(url);
+ if(request!==token)return;
+ player.onloadedmetadata=()=>{if(request===token){player.currentTime=at;if(play)player.play()}};
+ player.src=src;
 }
 for(const group of ['A','B','C']){
  const row=document.createElement('div');row.className='row';row.style='gap:6px;margin:.5em 0';rows.append(row);
  const tag=document.createElement('strong');tag.textContent=group;tag.style.width='1.4em';row.append(tag);
- choices.forEach(([id,label],i)=>{if(id[0]===group){const b=document.createElement('button');b.textContent=label;b.onclick=()=>change(i);row.append(b)}})
+ choices.forEach(([id,label],i)=>{if(id[0]===group){const b=document.createElement('button');b.textContent=label;b.onclick=()=>show(i,cam);row.append(b)}})
 }
-change(3)
+['Side','Oblique','Top'].forEach((label,k)=>{const b=document.createElement('button');b.textContent=label;b.onclick=()=>show(selected,k);angles.append(b)});
+document.querySelector('#moment').onclick=()=>{player.currentTime=0;player.play()};
+show(selected,cam)
 }
 </script>
-<h3>Where the queue stopped</h3>
-<p><strong>Can 8 touched the rear stop in all 59 transfer timeouts.</strong> In B, 26 of 36 were held against can 9 with no remaining support from can 7. Ten touched both neighbours. In C, all 23 transfer timeouts had can 8 against can 7. These counts use the final pose and a contact force threshold of 0.01 N.</p>
-<p>The first pickup reached its target in a median 0.59 s in B and 0.58 s in C among the 59 arrivals in each. Each profile also had one lip climb. Among the 36 attempted second pickups in C, all reached the front. Can 8 contacted the brace in one of the two remaining gap failures. The other occurred near the seam.</p>
-<details><summary>Protocol, scoring and assumptions</summary>
-<p>The initial rack must settle before any action. For A, one can is placed 62.4 mm from the front with random yaw, offset, push and release height. Each subsequent addition waits for the previous queue to settle. For B and C the leading can is removed instantaneously. A second removal in C requires a complete first transfer. This isolates feed behaviour and omits lifting by hand.</p>
-<p>At 10 ms sampling intervals the front centre must be within x 42 mm and z 43 mm with longitudinal speed below 40 mm/s. Arrival is the beginning of a 0.4 s uninterrupted hold and has a four-second target. The whole queue must also stay below 40 mm/s translational speed for 0.4 s, in order with up to seven lower centres below 65 mm, the rest above, and adjacent centre distances no more than the sum of radii plus 5 mm. The gap and station thresholds are diagnostic choices. Each action has eight seconds to settle. All starting queues passed. No escape or height limit was triggered.</p>
-<p>Nominal length was fixed at 140 mm. The diameter varied from 57.4 to 57.8 mm around the measured 57.6 mm. Filled mass was estimated at 337–347 g. Shelf tilt, seam offset, friction and inertia were varied. Can ends are cylindrical approximations, and the liquid is represented by effective inertia. The physical friction coefficients have not been measured.</p>
+<h3>What changed</h3>
+<p>The rear guide rises continuously to 118 mm, with a rounded top in place of the exposed 86 mm stop. This makes the outside rear corner squarer. Moving the divider tip forward 2 mm opens the throat to 64 mm. The frame now includes brace relief, two locating keys per side and a 21.5 mm pickup lip. The original mirrored construction, twelve M3 × 16 screws and 418 mm depth remain.</p>
+<aside><strong>Where it still jams</strong><br>In all 29 randomized transfer timeouts, can 8 was supported by can 7 and pressed against the rear guide and can 9. One more trial closed too late. This points to pressure from the upper queue. My next test would be a removable escapement that holds can 9 back until can 8 clears the turn. Check release timing and condensation before committing to a moving part.</aside>
+<details><summary>Test method and assumptions</summary>
+<p>Trials start with settled queues. Each new can is placed on the upper rails. Pickup removes the leading can instantly. Scoring requires the next can at the front within four seconds, plus a complete queue within eight seconds. The lower row must have the expected count, centre gaps must be at most 5 mm beyond touching and all translational speeds must remain under 40 mm/s for 0.4 s. The pickup centre must be below x 42 mm and z 43 mm. Results are sampled every 10 ms.</p>
+<p>Can length was fixed at 140 mm and diameter varied from 57.4 to 57.8 mm. Both revisions used identical random draws. The new contact model resolves the rounded lip and tip in more detail. Rear rail height offsets are bounded at ±0.15 mm per side to model the keys. That clearance needs a printed fit check. The model treats the rack as rigid and liquid coupling as effective inertia. Hand clearance and extraction force remain untested.</p>
+<p>These are combined changes. The experiment cannot isolate their individual contributions. The lower half of the sliding friction range by sampled rank passed 23/30 full-rack trials, compared with 7/30 in the upper half. Measured friction is needed before estimating reliability. Maximum sampled contact overlap reached 1.17 mm. Treat impact forces as simulation diagnostics.</p>
 </details>
-<details><summary>Verification, forces and sensitivity</summary>
-<p>Three additional nominal controls gave a gap in A, a transfer timeout in B and a pass in C. Repeating the nominal and first ten draws per profile at 0.0625 ms reproduced all B and C classifications. Four of eleven A results switched, including nominal A. Treat individual loading failures cautiously. The 33 checks are excluded from the rates.</p>
-<p>Dividing the paired draws at the median sliding coefficient (about 0.254), B passed 19/30 in the lower half versus 3/30 in the upper half. C passed 26/30 versus 8/30. The same coefficient applies to rail and can contacts, so this association cannot identify a surface to change.</p>
-<table><tr><th>Profile</th><th>Peak skew</th><th>Peak normal force</th><th>Full settling time</th></tr><tr><td>A</td><td>1.69°</td><td>71 N</td><td>2.10 s for can 6</td></tr><tr><td>B</td><td>0.12°</td><td>38 N</td><td>1.58 s</td></tr><tr><td>C</td><td>0.18°</td><td>49 N</td><td>1.53 s then 1.10 s</td></tr></table>
-<p>Median trial maxima across randomized runs, including initial placement. Settling times use successful transitions only. The 10 ms force samples can miss impact peaks and depend on contact compliance. Use them for comparisons only.</p>
-</details>
-<aside><strong>First change to prototype</strong><br>Replace the exposed top of the 86 mm rear stop with a continuous guide face. Keep its inside surface at x 414 mm through the upper can centreline, then round it away from the lane. Test a removable insert first. The goal is to remove the ledge while keeping the 62 mm throat and 418 mm depth. A taller square stop alone still wedged in earlier trials.</aside>
-<div class="grid"><div><h3>Release the rear can</h3>Compare the guide alone with a divider tip 2 mm farther forward. That increases the throat to 64 mm. Check for bounce, extra drop and loading clearance. Keep the existing module as the control.</div><div><h3>Keep the lane aligned</h3>Blend a local relief into the inside of the rear brace and register the modules at rail height with a locating tongue. Check that the lower seam presents no uphill edge. Keep both sides mirrored and test the pickup lip separately before changing its height.</div></div>
 <h3>Explore the evidence</h3>
-<div class="row"><a class="btn" href="turn-explorer.html">All 183 trials →</a><a href="turn-check.html">33 verification replays</a><a href="turn-inputs.json" download>Inputs</a><a href="turn-results.csv" download>Results CSV</a><a href="turn-verification.csv" download>Checks CSV</a></div>
-<p style="margin-top:1em"><a href="archive.html">Earlier simulation analysis and six replays →</a></p>
+<div class="row"><a class="btn" href="r2-explorer.html">All 183 trials →</a><a href="r2-results.csv" download>Results and contacts</a><a href="turn-inputs.json" download>Sampling settings</a></div>
+<p style="margin-top:1em">Archive &nbsp; <a href="study01.html">Original matched study</a> &nbsp; · &nbsp; <a href="archive.html">Early full-cycle analysis</a></p>
 </section>
 <section id="files"><small>04 &nbsp; / &nbsp; Project files</small><h2>Build the prototype</h2>
-<p>Print one of each of the seven parts. The left and right frames are mirror images. The assembly still needs physical testing.</p>
-<div class="row"><a class="btn" download href="Dispenser.sc?v=ribbon1">SolidCraft model ↓</a><a class="btn" download href="Dispenser-print.zip?v=ribbon1">7 STLs + guide ↓</a><a download href="Dispenser.json?v=ribbon1">CLI source</a><a href="Assembly.md?v=ribbon1">Assembly notes</a></div>
+<p>Print one of each of the seven parts. The left and right frames are mirror images. Use matching Revision 2 parts. The assembly still needs physical testing, especially when full.</p>
+<div class="row"><a class="btn" download href="Dispenser.sc?v=ribbon2">SolidCraft model ↓</a><a class="btn" download href="Dispenser-print.zip?v=ribbon2">7 STLs + guide ↓</a><a download href="Dispenser.json?v=ribbon2">CLI source</a><a href="Assembly.md?v=ribbon2">Assembly notes</a></div>
 <p style="margin-top:1.5em">Rebuild from the command file with<br><code>solidcraft-cli run Dispenser.json --save Rebuilt.sc</code></p>
 <footer>Dimensions in millimetres. After edits, verify the envelope, entry, screw locations and feed clearance before exporting fresh meshes.</footer></section></main>
 <script>
 const views=[['Loaded','loaded','Seven lower positions and six upper positions.'],['Profile','profile','The seam runs through the rear brace at 312 mm.'],['Empty','empty','Two stretchers and the splice bridge tie the sides together.'],['Pickup','pickup','The two stops leave the centre open for a hand.'],['Return','rear','The removable rear module carries the turn.']];
 const tabs=document.querySelector('#tabs'),scene=document.querySelector('#scene');
-views.forEach(([label,file,note],index)=>{const b=document.createElement('button');b.textContent=label;b.setAttribute('aria-pressed',index===0);tabs.append(b);b.onclick=()=>{for(const item of tabs.children)item.setAttribute('aria-pressed',item===b);scene.src=file+'.png?v=ribbon1';scene.alt=label;document.querySelector('#zoom').href=scene.src;document.querySelector('#caption').textContent=note+' Select the image for full resolution.'}})
+views.forEach(([label,file,note],index)=>{const b=document.createElement('button');b.textContent=label;b.setAttribute('aria-pressed',index===0);tabs.append(b);b.onclick=()=>{for(const item of tabs.children)item.setAttribute('aria-pressed',item===b);scene.src=file+'.png?v=ribbon2';scene.alt=label;document.querySelector('#zoom').href=scene.src;document.querySelector('#caption').textContent=note+' Select the image for full resolution.'}})
 </script></html>

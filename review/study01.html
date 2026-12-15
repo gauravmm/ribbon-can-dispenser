@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>100PLUS • Gravity dispenser | Study 01 archive</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:1210px;padding:0 5vw 5em;background:#faf9f5;color:#163d45;font:17px/1.55 system-ui,sans-serif}
+header,nav,.row{display:flex;flex-wrap:wrap;align-items:center;gap:1em}header{justify-content:space-between;padding:24px 0;border-bottom:1px solid #bccacc}a{color:inherit;text-underline-offset:4px}nav a{text-decoration:none;font-size:14px}
+section{padding:3.5rem 0;border-bottom:1px solid #bccacc}small,b.label{font: bold 13px monospace;letter-spacing:.09em;text-transform:uppercase;color:#a44109}
+h1,h2,h3{line-height:1.06;letter-spacing:-.045em}h1{font-size:clamp(40px,5.2vw,76px);margin:.25em 0}h2{font-size:clamp(31px,4vw,52px);margin:.4em 0}h3{font-size:22px;margin:.9em 0 .3em}p{max-width:76ch;margin:.4em 0 1em}
+.grid,.hero{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem 2rem}.hero{grid-template-columns:4fr 6fr;align-items:center}
+img{display:block;width:100%;border-radius:12px}figure{margin:1.4em 0}figcaption,footer{font-size:14px;color:#4e656a;margin-top:12px}
+.btn,button{display:inline-block;background:#125260;color:white;border:0;border-radius:6px;padding:.8em 1.1em;text-decoration:none;font:bold 15px system-ui;cursor:pointer}
+button{background:#e0e9e8;color:inherit;padding:.6em .8em;font-size:13px}button[aria-pressed=true],button:hover,.btn:hover{background:#f98226;color:#162f36}
+#tabs{gap:5px;margin-top:10px}#scene{aspect-ratio:3/2;object-fit:contain;background:#e1e6ee}
+aside{background:#e6eeeb;border-left:5px solid #f98226;padding:1.25em;margin:1em 0}details{padding:1em 0;border-top:1px solid #bccacc}summary{font-weight:bold;cursor:pointer}td{padding:.55em;border-bottom:1px solid #ccd6d5}table{width:100%;border-collapse:collapse;font-size:15px}code{overflow-wrap:anywhere}i{display:inline-block;width:1em;height:1em;border-radius:50%;vertical-align:middle;margin-right:6px}
+@media(max-width:800px){.grid,.hero{grid-template-columns:1fr;gap:0}section{padding:2rem 0}body{font-size:16px}td{padding:.4em .15em}}
+.results{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:1.2em;margin-top:2em}.results h3{font-size:36px;margin:.3em 0}.results p{font-size:15px;margin-top:1em}.rail{height:7px;background:#e0e6df;border-radius:6px;overflow:hidden;margin-bottom:.6em}.rail b{display:block;height:100%;background:#217672}th{text-align:left;padding:6px}</style>
+<header><strong>100PLUS / ARCHIVE · REVISION 1</strong><a href="./#replays">Current study →</a></header><main><section id="replays">
+<small>03 &nbsp; / &nbsp; MuJoCo · Turnaround study 01</small>
+<h2>The front advances. Does the back refill?</h2>
+<p>After one pickup from a full rack, the next can reached the front in <strong>59 of 60</strong> randomized trials. Only <strong>22 of 60</strong> also refilled the lower row and settled the whole queue within eight seconds. Watch can 8 in the two full-rack clips to see the difference.</p>
+<div class="results">
+<div><small>A &nbsp; / &nbsp; Load 5 → 9</small><h3>56 / 60</h3><div class="rail"><b style="width:93.33%"></b></div>93% · 95% interval 84–97%<p>All four failures occurred on adding can 6. The remaining 56 trials completed all four additions.</p></div>
+<div><small>B &nbsp; / &nbsp; Remove 1 from 13</small><h3>22 / 60</h3><div class="rail"><b style="width:36.67%"></b></div>37% · 95% interval 26–49%<p>36 transfer timeouts, one front can riding up the lip and one queue still moving at the deadline.</p></div>
+<div><small>C &nbsp; / &nbsp; Remove 2 from 8</small><h3>34 / 60</h3><div class="rail"><b style="width:56.67%"></b></div>57% · 95% interval 44–68%<p>36 queues settled after pickup one. The second pickup left two more queues with a gap.</p></div>
+</div>
+<figcaption>Each profile used the same 60 sampled conditions at 0.125 ms. Wilson intervals describe sampling uncertainty under these assumptions. Physical reliability remains unmeasured.</figcaption>
+<h3 id="films">Compare the recordings</h3>
+<div id="trialRows"></div>
+<video id="movie" controls playsinline muted preload="metadata" style="width:100%;aspect-ratio:960/452;background:#000;border-radius:12px;display:block;margin:1em 0" src="turn-B-000.mp4"></video>
+<div class="row"><button id="moment">Play from pickup</button><a id="saveFilm" download href="turn-B-000.mp4">Save MP4 ↓</a><small id="trialId"></small></div>
+<p id="trialNote" style="margin-top:1em" aria-live="polite"></p>
+<figcaption>Recorded MuJoCo poses at normal speed. Orange highlights the cans discussed. The side webs are hidden for visibility but participate in contact. Dots track spin. The dashed line marks the 312 mm joint.</figcaption>
+<script>
+{
+const choices=[
+['A-001','Healthy fill',0,'Five cans settle before cans 6 through 9 are placed individually. The lower row fills and two cans wait above. This test ends before any pickup.'],
+['A-019','Brace contact',1.4,'Can 6 stops at x 333 mm with a 15.8 mm gap to can 5. The can end is touching the rear brace. No seventh can is introduced to push it free.'],
+['B-003','Healthy pickup',0.7,'After can 1 is removed, can 8 descends and can 9 takes its place. The queue closes and settles.'],
+['B-000','Perched at stop',0.7,'Nominal full rack. Can 2 reaches pickup in 0.61 s. Can 8 stays on the rear stop, pressed against can 9 even after can 7 rolls away. The gap is 37.2 mm.'],
+['B-002','Three-can wedge',0.5,'The rear stop, can 7 below and can 9 ahead on the upper rail all contact can 8. The gap opens farther down the lower rail.'],
+['B-011','Lip climb',0.8,'Can 2 rides up the retaining lip. Its centre settles at z 44.3 mm, above the 43 mm acceptance limit. It remains in the rack.'],
+['B-059','Late movement',6.3,'The queue closes late. The last movement leaves less than the required continuous settling time before the eight-second deadline.'],
+['C-000','Healthy pair',0.5,'Nominal eight-can start. Can 8 drops after the first removal and rolls clear of the turn after the second.'],
+['C-002','Two-can wedge',0.6,'Can 8 stays between the rear stop and can 7, even with no can behind it. The queue never settles into seven lower stations, so the second pickup is withheld.'],
+['C-028','Step at seam',1.7,'After pickup two, can 7 stops at x 314 mm. The rear module sits 0.31 mm low, creating an uphill step toward the pickup.']
+];
+const player=document.querySelector('#movie'),rows=document.querySelector('#trialRows'),jump=document.querySelector('#moment');
+function change(i){
+ const [id,label,at,note]=choices[i];
+ player.pause();player.src='turn-'+id+'.mp4';player.setAttribute('aria-label',label);
+ document.querySelector('#saveFilm').href=player.src;document.querySelector('#trialId').textContent=id;
+ document.querySelector('#trialNote').textContent=note;
+ jump.textContent='Play from '+at+' s';jump.onclick=()=>{player.currentTime=at;player.play()};
+ rows.querySelectorAll('button').forEach((b,j)=>b.setAttribute('aria-pressed',j===i))
+}
+for(const group of ['A','B','C']){
+ const row=document.createElement('div');row.className='row';row.style='gap:6px;margin:.5em 0';rows.append(row);
+ const tag=document.createElement('strong');tag.textContent=group;tag.style.width='1.4em';row.append(tag);
+ choices.forEach(([id,label],i)=>{if(id[0]===group){const b=document.createElement('button');b.textContent=label;b.onclick=()=>change(i);row.append(b)}})
+}
+change(3)
+}
+</script>
+<h3>Where the queue stopped</h3>
+<p><strong>Can 8 touched the rear stop in all 59 transfer timeouts.</strong> In B, 26 of 36 were held against can 9 with no remaining support from can 7. Ten touched both neighbours. In C, all 23 transfer timeouts had can 8 against can 7. These counts use the final pose and a contact force threshold of 0.01 N.</p>
+<p>The first pickup reached its target in a median 0.59 s in B and 0.58 s in C among the 59 arrivals in each. Each profile also had one lip climb. Among the 36 attempted second pickups in C, all reached the front. Can 8 contacted the brace in one of the two remaining gap failures. The other occurred near the seam.</p>
+<details><summary>Protocol, scoring and assumptions</summary>
+<p>The initial rack must settle before any action. For A, one can is placed 62.4 mm from the front with random yaw, offset, push and release height. Each subsequent addition waits for the previous queue to settle. For B and C the leading can is removed instantaneously. A second removal in C requires a complete first transfer. This isolates feed behaviour and omits lifting by hand.</p>
+<p>At 10 ms sampling intervals the front centre must be within x 42 mm and z 43 mm with longitudinal speed below 40 mm/s. Arrival is the beginning of a 0.4 s uninterrupted hold and has a four-second target. The whole queue must also stay below 40 mm/s translational speed for 0.4 s, in order with up to seven lower centres below 65 mm, the rest above, and adjacent centre distances no more than the sum of radii plus 5 mm. The gap and station thresholds are diagnostic choices. Each action has eight seconds to settle. All starting queues passed. No escape or height limit was triggered.</p>
+<p>Nominal length was fixed at 140 mm. The diameter varied from 57.4 to 57.8 mm around the measured 57.6 mm. Filled mass was estimated at 337–347 g. Shelf tilt, seam offset, friction and inertia were varied. Can ends are cylindrical approximations, and the liquid is represented by effective inertia. The physical friction coefficients have not been measured.</p>
+</details>
+<details><summary>Verification, forces and sensitivity</summary>
+<p>Three additional nominal controls gave a gap in A, a transfer timeout in B and a pass in C. Repeating the nominal and first ten draws per profile at 0.0625 ms reproduced all B and C classifications. Four of eleven A results switched, including nominal A. Treat individual loading failures cautiously. The 33 checks are excluded from the rates.</p>
+<p>Dividing the paired draws at the median sliding coefficient (about 0.254), B passed 19/30 in the lower half versus 3/30 in the upper half. C passed 26/30 versus 8/30. The same coefficient applies to rail and can contacts, so this association cannot identify a surface to change.</p>
+<table><tr><th>Profile</th><th>Peak skew</th><th>Peak normal force</th><th>Full settling time</th></tr><tr><td>A</td><td>1.69°</td><td>71 N</td><td>2.10 s for can 6</td></tr><tr><td>B</td><td>0.12°</td><td>38 N</td><td>1.58 s</td></tr><tr><td>C</td><td>0.18°</td><td>49 N</td><td>1.53 s then 1.10 s</td></tr></table>
+<p>Median trial maxima across randomized runs, including initial placement. Settling times use successful transitions only. The 10 ms force samples can miss impact peaks and depend on contact compliance. Use them for comparisons only.</p>
+</details>
+<aside><strong>First change to prototype</strong><br>Replace the exposed top of the 86 mm rear stop with a continuous guide face. Keep its inside surface at x 414 mm through the upper can centreline, then round it away from the lane. Test a removable insert first. The goal is to remove the ledge while keeping the 62 mm throat and 418 mm depth. A taller square stop alone still wedged in earlier trials.</aside>
+<div class="grid"><div><h3>Release the rear can</h3>Compare the guide alone with a divider tip 2 mm farther forward. That increases the throat to 64 mm. Check for bounce, extra drop and loading clearance. Keep the existing module as the control.</div><div><h3>Keep the lane aligned</h3>Blend a local relief into the inside of the rear brace and register the modules at rail height with a locating tongue. Check that the lower seam presents no uphill edge. Keep both sides mirrored and test the pickup lip separately before changing its height.</div></div>
+<h3>Explore the evidence</h3>
+<div class="row"><a class="btn" href="turn-explorer.html">All 183 trials →</a><a href="turn-check.html">33 verification replays</a><a href="turn-inputs.json" download>Inputs</a><a href="turn-results.csv" download>Results CSV</a><a href="turn-verification.csv" download>Checks CSV</a></div>
+<p style="margin-top:1em"><a href="archive.html">Earlier simulation analysis and six replays →</a></p>
+</section>
+</main></html>

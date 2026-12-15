@@ -117,3 +117,11 @@ See runs/first/report.html, runs/first_verify/report.html and the corresponding 
 ## Replay standard
 
 Export at **50 fps** from the 100 Hz recorded state history. The default command creates three MP4s with identical frame times. Side shows the rail profile with webs hidden, oblique shows depth and top shows skew. Use `--view side`, `--view oblique` or `--view top` for one view. Labels use one-based IDs. Simulation timestep, recording interval and encoded video rate are independent. Keep archived 25 fps replays at their original speed.
+
+## Combined revision • Study 02
+
+Use the same first.json sample definitions. Run one set with `python run.py --config first.json --cad ribbon2.json --out runs/new-combined --samples 60 --jobs 12`. The completed set lives in runs/combined. Run `python -c 'from analyse import Path, summarize; summarize(Path("runs/combined"))'` to refresh its audit from saved poses. Use `bash combined_films.sh` for all 21 clips. The committed source commands are in ../revision2/Dispenser.json. The original CAD in the project root remains the reference for ../revision2/build.py.
+
+Relative to the original CAD the stop reaches 118 mm, the divider ends at x 350 mm, the rear brace has 0.9 mm inward relief, each side has two 5 mm locating keys and the lip rises 21.5 mm. The new collision approximation explicitly rounds the guide, lip contact and divider tip. The rigid simulation limits residual step per side to ±0.15 mm, representing the key fit. It does not model the key flexing or interference during assembly. The setup height uses that same bound. During development the initial height used an unclipped step and B-009 and C-009 failed to initialise. The 68 affected packed cases were regenerated with corrected placement and the same inputs. Only one result per input is counted.
+
+The 60 random cases per profile gave 60 loading successes, 30 full-rack successes and 60 two-pickup successes. The nominal controls passed A and C only. All 29 full-rack transfer timeouts ended with can 8 in contact with cans 7 and 9 and the rear guide. B-022 had a motion timeout. The timestep was 0.125 ms throughout. Use the native histories to review sensitivity before interpreting any individual stall. The contact approximation changed along with the CAD, so differences cannot be attributed to any one modification.

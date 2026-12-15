@@ -53,6 +53,9 @@ def xml(case):
         y = side * (half - p.RailReach / 2)
         dz = a["step"] + side * a["twist"]
 
+        if hasattr(p, "KeyGap"):
+            dz = float(np.clip(dz, -p.KeyGap, p.KeyGap))
+
         def box(label, x, z, l, h, angle=0, web=False):
             w = p.SideWall if web else p.RailReach
             cy = side * (half + w / 2) if web else y
@@ -77,12 +80,17 @@ def xml(case):
         tx = heel_x + p.ReturnRadius * sin(p.LowerSlope)
         start = p.FrontCentre + p.CanDia / 2 * tan(p.LowerSlope / 2)
         rail("pickup", 0, p.BaseRise, start, p.BaseRise, p.BaseRise)
+        lip_radius = p.EndWall * 0.42 if hasattr(p, "KeyGap") else 0
+        if lip_radius:
+            out.append(
+                f'<geom name="lipRound_{side}" type="cylinder" size="{mm(lip_radius, p.RailReach / 2)}" pos="{mm(p.EndWall - lip_radius, y, p.BaseRise + p.LipRise - lip_radius)}" euler="{pi / 2} 0 0"/>'
+            )
         box(
             "lip",
             p.EndWall / 2,
-            (p.BaseRise + p.LipRise) / 2,
+            (p.BaseRise + p.LipRise - lip_radius) / 2,
             p.EndWall,
-            p.BaseRise + p.LipRise,
+            p.BaseRise + p.LipRise - lip_radius,
         )
         rail("lower", start, lower(p, start), split, lower(p, split), 2)
         rail("return", split, lower(p, split) + dz, tx, lower(p, tx) + dz, 2)
@@ -100,12 +108,17 @@ def xml(case):
                 3,
                 t,
             )
+        fillet = getattr(p, "GuideRound", 0)
+        if fillet:
+            out.append(
+                f'<geom name="stopRound_{side}" type="cylinder" size="{mm(fillet, p.RailReach / 2)}" pos="{mm(wall + fillet, y, p.StopTop + dz - fillet + a["stop_delta"])}" euler="{pi / 2} 0 0"/>'
+            )
         box(
             "stop",
             wall + p.EndWall / 2,
-            (p.StopTop + a["stop_delta"] + heel_z) / 2 + dz,
+            (p.StopTop - fillet + a["stop_delta"] + heel_z) / 2 + dz,
             p.EndWall,
-            p.StopTop + a["stop_delta"] - heel_z,
+            p.StopTop - fillet + a["stop_delta"] - heel_z,
         )
         r = 0.44 * p.Divider
         nx = p.NoseX - r
@@ -119,9 +132,20 @@ def xml(case):
         )
         rail("nose", split, upper(p, split) + dz, nx, upper(p, nx) + dz, p.Divider)
         nz = upper(p, nx) - p.Divider / 2 / cos(p.UpperSlope) + dz
-        out.append(
-            f'<geom name="tip_{side}" type="cylinder" size="{mm(p.Divider / 2, p.RailReach / 2)}" pos="{mm(nx, y, nz)}" euler="{pi / 2} 0 0"/>'
-        )
+        if hasattr(p, "KeyGap"):
+            # Two tangent radii on the end of the 5 mm divider.
+            for sign in [-1, 1]:
+                ztip = nz + sign * (
+                    p.Divider / (2 * cos(p.UpperSlope)) - r / cos(p.UpperSlope)
+                )
+                out.append(
+                    f'<geom name="tip{sign}_{side}" type="cylinder" size="{mm(r, p.RailReach / 2)}" pos="{mm(nx, y, ztip)}" euler="{pi / 2} 0 0"/>'
+                )
+            box("noseFlat", nx + r / 2, nz, r, p.Divider - 2 * r)
+        else:
+            out.append(
+                f'<geom name="tip_{side}" type="cylinder" size="{mm(p.Divider / 2, p.RailReach / 2)}" pos="{mm(nx, y, nz)}" euler="{pi / 2} 0 0"/>'
+            )
         # End guidance at the two bands and braces. Window edges are simplified.
         for label, x, u, shift in [
             ("front", 0, split, 0),
@@ -142,16 +166,18 @@ def xml(case):
 
         # Subdivide each inward semicircle into convex trapezoids, split at the seam.
         def wedge(name, points, shift):
+            relief = getattr(p, "BraceRelief", 0) if name.startswith("seam") else 0
+            thickness = p.SideWall - relief
             points = np.array(points)
             center = points.mean(0)
             if side == -1:
                 vertices = " ".join(
                     mm(x, t, z)
-                    for t in (-p.SideWall / 2, p.SideWall / 2)
+                    for t in (-thickness / 2, thickness / 2)
                     for x, z in points - center
                 )
                 assets.append(f'<mesh name="{name}" vertex="{vertices}"/>')
-            cy = side * (half + p.SideWall / 2)
+            cy = side * (half + relief + thickness / 2)
             out.append(
                 f'<geom name="{name}_{side}" type="mesh" mesh="{name}" pos="{mm(center[0], cy, center[1] + shift)}"/>'
             )

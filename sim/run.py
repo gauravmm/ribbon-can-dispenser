@@ -106,7 +106,10 @@ def run(case, folder=None):
             p.LowerSlope if is_low else p.UpperSlope
         )
         if x >= p.SplitAt:
-            z += a["step"] + abs(a["twist"])
+            shift = a["step"] + abs(a["twist"])
+            if hasattr(p, "KeyGap"):
+                shift = min(p.KeyGap, max(-p.KeyGap, shift))
+            z += shift
         yaw = 0 if packed else radians(c["yaw_deg"])
         q[i, :3] = (
             np.array([x, c["offset"], z + (0.15 if packed else c["drop"])]) * 0.001

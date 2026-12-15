@@ -1,0 +1,96 @@
+"""Sample the design path against assembled STL edges clipped to a 140 mm axial slab."""
+
+import numpy as np
+from math import pi, radians, cos, tan
+import sys
+from pathlib import Path
+
+
+def edges(path):
+    t = np.fromfile(path, dtype="3f4,(3,3)f4,u2", offset=84)["f1"].astype(float)
+    segments = []
+    for side in [-1, 1]:
+        points = []
+        for a, b in zip(t.transpose(1, 0, 2), np.roll(t, 1, axis=1).transpose(1, 0, 2)):
+            cross = (a[:, 1] * side > 70) != (b[:, 1] * side > 70)
+            p, q = a[cross], b[cross]
+            points.append(
+                (
+                    np.where(cross)[0],
+                    p + (q - p) * ((side * 70 - p[:, 1:2]) / (q[:, 1:2] - p[:, 1:2])),
+                )
+            )
+            if side == 1:
+                d = b - a
+                u = np.divide(
+                    [-70, 70] - a[:, 1:2],
+                    d[:, 1:2],
+                    out=np.tile([0.0, 1.0], (len(a), 1)),
+                    where=d[:, 1:2] != 0,
+                )
+                keep = (np.minimum(a[:, 1], b[:, 1]) <= 70) & (
+                    np.maximum(a[:, 1], b[:, 1]) >= -70
+                )
+                segments.append(
+                    (a[:, None, :] + np.clip(u, 0, 1)[:, :, None] * d[:, None, :])[keep]
+                )
+        ids = np.concatenate([p[0] for p in points])
+        segments.append(
+            np.concatenate([p[1] for p in points])[ids.argsort()].reshape(-1, 2, 3)
+        )
+    return np.concatenate(segments)[:, :, [0, 2]]
+
+
+def line(p, q):
+    return np.linspace(p, q, 501)
+
+
+def arc(x, y, r, a, b):
+    t = line(a, b)
+    return np.stack([x + r * np.cos(t), y + r * np.sin(t)], axis=1)
+
+
+base = Path(sys.argv[1])
+s = np.unique(
+    np.concatenate(
+        [edges(base / (name + ".stl")) for name in ["Front", "Turnaround"]]
+    ).round(5),
+    axis=0,
+)
+a = s[:, 0]
+d = s[:, 1] - a
+dd = np.maximum((d * d).sum(1), 1e-15)
+A = radians(3)
+Z = 114.259572536
+R = 31.2
+X = 347.8
+Y = Z + (350 - X) * tan(A) - R / cos(A)
+P = 381.5
+Q = 33 + (P - 33) * tan(A) + 3.5 / cos(A)
+top = arc(X, Y, R, pi / 2 - A, 0)
+heel = arc(P, Q, 3.5, 0, A - pi / 2)
+for name, section in zip(
+    ["feed", "turn", "drop", "heel", "return", "lift", "exit"],
+    [
+        line((64, Z + 286 * tan(A)), top[0]),
+        top,
+        line(top[-1], heel[0]),
+        heel,
+        line(heel[-1], (33, 33)),
+        line((33, 33), (33, 55.5)),
+        line((33, 55.5), (-30, 55.5)),
+    ],
+):
+    worst = 100
+    for p in section:
+        delta = p - a
+        u = np.clip((delta * d).sum(1) / dd, 0, 1)
+        residual = delta - u[:, None] * d
+        dist = np.linalg.norm(residual, axis=1)
+        if dist.min() < worst:
+            i = dist.argmin()
+            worst = dist[i]
+            loc = p
+            hit = p - residual[i]
+    print(name, round(worst - 29, 4), loc, hit)
+    assert worst >= 28.95

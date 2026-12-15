@@ -11,6 +11,7 @@ from types import SimpleNamespace
 import mujoco as mj
 import numpy as np
 
+from focused import Focus
 from recording import Recorder
 from model import lower, upper, xml
 
@@ -54,6 +55,7 @@ def make(cfg, cad, name, k):
     rack = {key: sample(key) for key in sorted(cfg["nominal"].keys() - PER_CAN)}
     cans = [{key: sample(key) for key in sorted(PER_CAN)} for i in range(spec["count"])]
     return dict(
+        **({"plan": spec["plan"]} if "plan" in spec else {}),
         id=f"{name}-{k:03}",
         seed=seed,
         mode=spec["mode"],
@@ -76,6 +78,7 @@ def run(case, folder=None):
     v = d.qvel.reshape(-1, 6)
     cans = case["cans"]
     n = len(cans)
+    focus = Focus(case) if "plan" in case else None
     packed = case["mode"] == "packed"
     events = []
     trace = []
@@ -94,7 +97,7 @@ def run(case, folder=None):
     def emit(event, i):
         events.append([round(d.time, 5), event, i])
 
-    def insert(i):
+    def insert(i, packed=packed):
         c = cans[i]
         r = c["diameter"] / 2
         x = case["cad"]["positions"][i][0] if packed else entry
@@ -122,7 +125,7 @@ def run(case, folder=None):
         active.append(i)
         emit("insert", i)
         if recorder:
-            recorder.capture(d,active)
+            recorder.capture(d, active)
         return True
 
     def finish(status, i=-1):
@@ -157,7 +160,7 @@ def run(case, folder=None):
             folder.mkdir(exist_ok=True, parents=True)
             (folder / "case.json").write_text(json.dumps(case, indent=2))
             (folder / "model.xml").write_text(model)
-            recorder.capture(d,active)
+            recorder.capture(d, active)
             recorder.save(folder)
             (folder / "events.json").write_text(json.dumps(events))
             (folder / "trace.json").write_text(json.dumps(trace, separators=(",", ":")))
@@ -170,6 +173,7 @@ def run(case, folder=None):
             skew = ""
         pos = (q[i, :3] * 1000).round(2).tolist() if i >= 0 else [""] * 3
         return {
+            **(focus.finish(folder, d, q, active, status) if focus else {}),
             "id": case["id"],
             "status": status,
             "loaded": loaded,
@@ -190,7 +194,7 @@ def run(case, folder=None):
     if packed:
         if n > len(case["cad"]["positions"]):
             return finish("invalid_start")
-        for i in range(n):
+        for i in range(focus.begin if focus else n):
             if not insert(i):
                 return finish("invalid_start")
             loaded += 1
@@ -199,7 +203,7 @@ def run(case, folder=None):
     while served < n:
         if d.time > (2 * n + 1) * timeout:
             return finish("invalid")
-        if loaded < n and d.time >= next_load:
+        if not focus and loaded < n and d.time >= next_load:
             if insert(loaded):
                 loaded += 1
                 next_load = d.time + case["load_interval_s"]
@@ -213,7 +217,7 @@ def run(case, folder=None):
         if d.ncon:
             worst = max(worst, -1000 * d.contact.dist.min())
         if recorder:
-            recorder.capture(d,active)
+            recorder.capture(d, active)
         if tick % 3 == 1:
             trace.append(
                 [round(d.time, 4), [[i, *q[i].round(7).tolist()] for i in active]]
@@ -236,6 +240,31 @@ def run(case, folder=None):
                 return finish("escape", i)
             if top > p.HeightLimit:
                 return finish("overheight", i)
+        if focus:
+            signal = focus.sample(m, d, active, q, v)
+            if signal == "wait":
+                continue
+            if signal != "advance":
+                return finish(
+                    signal, active[0] if signal == "pickup_timeout" else focus.largest
+                )
+            if loaded < n:
+                if not insert(loaded, packed=False):
+                    return finish("entry_blocked", active[-1])
+                focus.reset(d.time, "add", loaded)
+                loaded += 1
+            elif served < focus.targets:
+                i = active.pop(0)
+                emit("pickup", i)
+                q[i, :3] = [i, 0, -1]
+                v[i] = 0
+                if recorder:
+                    recorder.capture(d, active)
+                served += 1
+                focus.reset(d.time, "remove", i)
+            else:
+                return finish("late" if focus.late else "pass")
+            continue
         if loaded < n:
             continue
         i = active[0]
@@ -249,7 +278,7 @@ def run(case, folder=None):
                 q[i, :3] = [i, 0, -1]
                 v[i] = 0
                 if recorder:
-                    recorder.capture(d,active)
+                    recorder.capture(d, active)
                 served += 1
                 ready_since = None
                 deadline = d.time + timeout

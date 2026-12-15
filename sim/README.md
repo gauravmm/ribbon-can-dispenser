@@ -99,3 +99,17 @@ bash films.sh /tmp/ribbon-films
 This loads recorded frames into [Studio history](https://mujoco.readthedocs.io/en/latest/studio/) in bounded windows. It uses [MuJoCo's state API](https://mujoco.readthedocs.io/en/stable/programming/simulation.html) and forward kinematics with no time integration. The renderer hides the side walls. Labels count from one. By contrast run.py --replay and backfill.py integrate the physics again.
 
 The supplemental runs/bounds directory has 78 tests with the assumptions in plausibility.json. Treat them as sensitivity cases. A water-like 325 ml fill weighs about 325 g. Adding an illustrative 12 g shell and up to 10 g extra fluid mass suggests 337–347 g. [F&N](https://www.fnnfoods.com/business-support/) reports gross carton weights, which include packaging. No measured single-can mass is available. The liquid may rotate only partly with the shell. A thin 12 g shell alone gives an axial factor near 0.035. Approximating the remainder as a rigid filled cylinder gives about 0.52. The two limits motivate testing 0.04–0.51. The true effective factor can vary during a roll. The original upper bound 0.65 is an aggressive stress case. The contact coefficients are estimates. All 78 tests retain a nominal 140 mm length. Only the study inputs change.
+
+## Focused turnaround study 01
+
+The 183 primary cases and 33 matched checks use the same sampled rack and matching can IDs across profiles, with length fixed at 140 mm. Execute the following in sim to reproduce into fresh folders.
+
+```sh
+python run.py --config first.json --out runs/repeat1 --samples 60 --jobs 12
+python run.py --config first.json --dt .0000625 --out runs/recheck1 --samples 10 --jobs 10
+python analyse.py runs/repeat1 runs/recheck1
+```
+
+The primary timestep is 0.125 ms. A places cans 6 through 9 individually after five settle. B removes one from thirteen. C removes two from eight, waiting for can 8 to join the bottom row before pickup two. Each action must close the queue within eight seconds. For 0.4 s, the leading centre must be below x 42 mm and z 43 mm, all centre speeds below 40 mm/s, up to seven lower centres below z 65 mm in order, remaining centres above and in upper queue order, and adjacent gaps no more than 5 mm by centre distance less radii. The four-second pickup target uses the start of a confirmed 0.4 s hold, independent of the full queue check. A timeout stops all further actions. Analysis includes final contacts above 0.01 N. Diagnostic maxima are sampled every 10 ms including setup.
+
+See runs/first/report.html, runs/first_verify/report.html and the corresponding audit.csv files. For the existing folders, bash first_films.sh regenerates the numbered clips from stored states. Profile A passed 56/60, B 22/60 and C 34/60. The nominal cases are separate. Fine verification changed four A outcomes including the nominal and no B or C outcomes.

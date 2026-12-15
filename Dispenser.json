@@ -1,0 +1,1776 @@
+[
+    {
+        "command": "parameters.add",
+        "params": {
+            "name": "CanDia",
+            "expression": "58 mm"
+        }
+    },
+    {
+        "command": "parameters.add",
+        "params": {
+            "name": "CanLength",
+            "expression": "140 mm"
+        }
+    },
+    {
+        "command": "parameters.add",
+        "params": {
+            "name": "DepthLimit",
+            "expression": "420 mm"
+        }
+    },
+    {
+        "command": "parameters.add",
+        "params": {
+            "name": "InstallGap",
+            "expression": "2 mm"
+        }
+    },
+    {
+        "command": "parameters.add",
+        "params": {
+            "name": "RackDepth",
+            "expression": "DepthLimit-InstallGap"
+        }
+    },
+    {
+        "command": "parameters.add",
+        "params": {
+            "name": "HeightLimit",
+            "expression": "165 mm"
+        }
+    },
+    {
+        "command": "parameters.add",
+        "params": {
+            "name": "EndWall",
+            "expression": "4 mm"
+        }
+    },
+    {
+        "command": "parameters.add",
+        "params": {
+            "name": "BaseRise",
+            "expression": "4 mm"
+        }
+    },
+    {
+        "command": "parameters.add",
+        "params": {
+            "name": "Divider",
+            "expression": "5 mm"
+        }
+    },
+    {
+        "command": "parameters.add",
+        "params": {
+            "name": "TurnExtra",
+            "expression": "4 mm"
+        }
+    },
+    {
+        "command": "parameters.add",
+        "params": {
+            "name": "LowerSlope",
+            "expression": "3 deg"
+        }
+    },
+    {
+        "command": "parameters.add",
+        "params": {
+            "name": "UpperSlope",
+            "expression": "3 deg"
+        }
+    },
+    {
+        "command": "parameters.add",
+        "params": {
+            "name": "LowerCount",
+            "expression": "7",
+            "unit": ""
+        }
+    },
+    {
+        "command": "parameters.add",
+        "params": {
+            "name": "UpperCount",
+            "expression": "6",
+            "unit": ""
+        }
+    },
+    {
+        "command": "parameters.add",
+        "params": {
+            "name": "NoseX",
+            "expression": "RackDepth-EndWall-CanDia-TurnExtra"
+        }
+    },
+    {
+        "command": "parameters.add",
+        "params": {
+            "name": "TopStart",
+            "expression": "BaseRise+CanDia+6*CanDia*sin(LowerSlope)+(Divider+CanDia/2)/cos(UpperSlope)"
+        }
+    },
+    {
+        "command": "component.create",
+        "params": {
+            "name": "100PLUS - reference cans"
+        }
+    },
+    {
+        "command": "component.create",
+        "params": {
+            "name": "Lower row",
+            "grounded": false
+        }
+    },
+    {
+        "command": "solid.cylinder",
+        "params": {
+            "name": "Lower can",
+            "axis": [
+                0,
+                1,
+                0
+            ],
+            "base": [
+                0,
+                "-CanLength/2",
+                0
+            ],
+            "height": "CanLength",
+            "diameter": "CanDia",
+            "body_name": "Lower can"
+        }
+    },
+    {
+        "command": "sketch.create",
+        "params": {
+            "plane": "XZ",
+            "name": "Lower path"
+        }
+    },
+    {
+        "command": "sketch.line",
+        "params": {
+            "points": [
+                [
+                    0,
+                    0
+                ],
+                [
+                    "RackDepth*cos(LowerSlope)",
+                    "-RackDepth*sin(LowerSlope)"
+                ]
+            ],
+            "infer": false
+        }
+    },
+    {
+        "command": "sketch.solve",
+        "params": {}
+    },
+    {
+        "command": "sketch.finish",
+        "params": {}
+    },
+    {
+        "command": "solid.pattern.path",
+        "params": {
+            "path_sketch": "Lower path",
+            "path": [
+                "l1"
+            ],
+            "count": "LowerCount",
+            "spacing": "CanDia",
+            "bodies": [
+                "Lower can"
+            ],
+            "orientation": "identical",
+            "name": "Lower queue"
+        }
+    },
+    {
+        "command": "component.activate",
+        "params": {
+            "component": "100PLUS - reference cans"
+        }
+    },
+    {
+        "command": "occurrence.move",
+        "params": {
+            "occurrence": "Lower row",
+            "translate": [
+                "EndWall+CanDia/2",
+                0,
+                "BaseRise+CanDia/2"
+            ],
+            "capture": true
+        }
+    },
+    {
+        "command": "component.create",
+        "params": {
+            "name": "Upper row",
+            "grounded": false
+        }
+    },
+    {
+        "command": "solid.cylinder",
+        "params": {
+            "name": "Upper can",
+            "axis": [
+                0,
+                1,
+                0
+            ],
+            "base": [
+                0,
+                "-CanLength/2",
+                0
+            ],
+            "height": "CanLength",
+            "diameter": "CanDia",
+            "body_name": "Upper can"
+        }
+    },
+    {
+        "command": "sketch.create",
+        "params": {
+            "plane": "XZ",
+            "name": "Upper path"
+        }
+    },
+    {
+        "command": "sketch.line",
+        "params": {
+            "points": [
+                [
+                    0,
+                    0
+                ],
+                [
+                    "-RackDepth*cos(UpperSlope)",
+                    "-RackDepth*sin(UpperSlope)"
+                ]
+            ],
+            "infer": false
+        }
+    },
+    {
+        "command": "sketch.solve",
+        "params": {}
+    },
+    {
+        "command": "sketch.finish",
+        "params": {}
+    },
+    {
+        "command": "solid.pattern.path",
+        "params": {
+            "path_sketch": "Upper path",
+            "path": [
+                "l1"
+            ],
+            "count": "UpperCount",
+            "spacing": "CanDia",
+            "bodies": [
+                "Upper can"
+            ],
+            "orientation": "identical",
+            "name": "Upper queue"
+        }
+    },
+    {
+        "command": "component.activate",
+        "params": {
+            "component": "100PLUS - reference cans"
+        }
+    },
+    {
+        "command": "occurrence.move",
+        "params": {
+            "occurrence": "Upper row",
+            "translate": [
+                "NoseX",
+                0,
+                "TopStart"
+            ],
+            "capture": true
+        }
+    },
+    {
+        "command": "component.activate",
+        "params": {
+            "component": "root"
+        }
+    },
+    {
+        "command": "parameters.add",
+        "params": {
+            "name": "SplitAt",
+            "expression": "312 mm"
+        }
+    },
+    {
+        "command": "parameters.add",
+        "params": {
+            "name": "SideGap",
+            "expression": "2 mm"
+        }
+    },
+    {
+        "command": "parameters.add",
+        "params": {
+            "name": "SideWall",
+            "expression": "4 mm"
+        }
+    },
+    {
+        "command": "parameters.add",
+        "params": {
+            "name": "HalfLane",
+            "expression": "CanLength/2+SideGap"
+        }
+    },
+    {
+        "command": "parameters.add",
+        "params": {
+            "name": "RailReach",
+            "expression": "12 mm"
+        }
+    },
+    {
+        "command": "parameters.add",
+        "params": {
+            "name": "LipRise",
+            "expression": "16 mm"
+        }
+    },
+    {
+        "command": "parameters.add",
+        "params": {
+            "name": "FrontCentre",
+            "expression": "EndWall+CanDia/2"
+        }
+    },
+    {
+        "command": "parameters.add",
+        "params": {
+            "name": "ReturnRadius",
+            "expression": "CanDia/2+3.5 mm"
+        }
+    },
+    {
+        "command": "parameters.add",
+        "params": {
+            "name": "PilotDia",
+            "expression": "2.6 mm"
+        }
+    },
+    {
+        "command": "parameters.add",
+        "params": {
+            "name": "ClearDia",
+            "expression": "3.4 mm"
+        }
+    },
+    {
+        "command": "parameters.add",
+        "params": {
+            "name": "HeadDia",
+            "expression": "6.6 mm"
+        }
+    },
+    {
+        "command": "parameters.add",
+        "params": {
+            "name": "Span",
+            "expression": "2*(HalfLane-RailReach)"
+        }
+    },
+    {
+        "command": "parameters.add",
+        "params": {
+            "name": "GuideTop",
+            "expression": "118 mm"
+        }
+    },
+    {
+        "command": "parameters.add",
+        "params": {
+            "name": "FrontTie",
+            "expression": "180 mm"
+        }
+    },
+    {
+        "command": "parameters.add",
+        "params": {
+            "name": "RearTie",
+            "expression": "RackDepth-39 mm"
+        }
+    },
+    {
+        "command": "parameters.add",
+        "params": {
+            "name": "BraceAt",
+            "expression": "92 mm"
+        }
+    },
+    {
+        "command": "parameters.add",
+        "params": {
+            "name": "BraceWaist",
+            "expression": "16 mm"
+        }
+    },
+    {
+        "command": "parameters.add",
+        "params": {
+            "name": "BraceRadius",
+            "expression": "26.5 mm"
+        }
+    },
+    {
+        "command": "parameters.add",
+        "params": {
+            "name": "BraceZ",
+            "expression": "53 mm"
+        }
+    },
+    {
+        "command": "parameters.add",
+        "params": {
+            "name": "RibbonBend",
+            "expression": "50 mm"
+        }
+    },
+    {
+        "command": "parameters.add",
+        "params": {
+            "name": "CrownRadius",
+            "expression": "44 mm"
+        }
+    },
+    {
+        "command": "parameters.add",
+        "params": {
+            "name": "StopTop",
+            "expression": "GuideTop-CrownRadius+12 mm"
+        }
+    },
+    {
+        "command": "parameters.add",
+        "params": {
+            "name": "JawInset",
+            "expression": "20 mm"
+        }
+    },
+    {
+        "command": "parameters.add",
+        "params": {
+            "name": "FeedInset",
+            "expression": "JawInset+14 mm"
+        }
+    },
+    {
+        "command": "component.create",
+        "params": {
+            "name": "Gravity dispenser - PLA"
+        }
+    },
+    {
+        "command": "solid.box",
+        "params": {
+            "name": "Long cheek",
+            "corner": [
+                0,
+                "-HalfLane-SideWall",
+                0
+            ],
+            "length": "SplitAt",
+            "width": "SideWall",
+            "height": "GuideTop",
+            "operation": "new",
+            "body_name": "Front frame L"
+        }
+    },
+    {
+        "command": "solid.box",
+        "params": {
+            "name": "Pickup opening",
+            "corner": [
+                "-2 mm",
+                "-HalfLane-SideWall-1 mm",
+                "BraceZ-BraceRadius"
+            ],
+            "length": "(BraceAt-BraceWaist/2-BraceRadius)-(-2 mm)",
+            "width": "SideWall+2 mm",
+            "height": "2*BraceRadius",
+            "operation": "cut",
+            "targets": [
+                "Front frame L"
+            ]
+        }
+    },
+    {
+        "command": "solid.cylinder",
+        "params": {
+            "name": "Pickup opening right arc",
+            "base": [
+                "BraceAt-BraceWaist/2-BraceRadius",
+                "-HalfLane-SideWall-1 mm",
+                "BraceZ"
+            ],
+            "axis": [
+                0,
+                1,
+                0
+            ],
+            "diameter": "2*BraceRadius",
+            "height": "SideWall+2 mm",
+            "operation": "cut",
+            "targets": [
+                "Front frame L"
+            ]
+        }
+    },
+    {
+        "command": "solid.box",
+        "params": {
+            "name": "Centre opening",
+            "corner": [
+                "BraceAt+BraceWaist/2+BraceRadius",
+                "-HalfLane-SideWall-1 mm",
+                "BraceZ-BraceRadius"
+            ],
+            "length": "(SplitAt-BraceWaist/2-BraceRadius)-(BraceAt+BraceWaist/2+BraceRadius)",
+            "width": "SideWall+2 mm",
+            "height": "2*BraceRadius",
+            "operation": "cut",
+            "targets": [
+                "Front frame L"
+            ]
+        }
+    },
+    {
+        "command": "solid.cylinder",
+        "params": {
+            "name": "Centre opening left arc",
+            "base": [
+                "BraceAt+BraceWaist/2+BraceRadius",
+                "-HalfLane-SideWall-1 mm",
+                "BraceZ"
+            ],
+            "axis": [
+                0,
+                1,
+                0
+            ],
+            "diameter": "2*BraceRadius",
+            "height": "SideWall+2 mm",
+            "operation": "cut",
+            "targets": [
+                "Front frame L"
+            ]
+        }
+    },
+    {
+        "command": "solid.cylinder",
+        "params": {
+            "name": "Centre opening right arc",
+            "base": [
+                "SplitAt-BraceWaist/2-BraceRadius",
+                "-HalfLane-SideWall-1 mm",
+                "BraceZ"
+            ],
+            "axis": [
+                0,
+                1,
+                0
+            ],
+            "diameter": "2*BraceRadius",
+            "height": "SideWall+2 mm",
+            "operation": "cut",
+            "targets": [
+                "Front frame L"
+            ]
+        }
+    },
+    {
+        "command": "solid.box",
+        "params": {
+            "name": "Set back upper jaw",
+            "corner": [
+                -1,
+                "-HalfLane-SideWall-1 mm",
+                "BraceZ"
+            ],
+            "length": "JawInset+1 mm",
+            "width": "SideWall+2 mm",
+            "height": "GuideTop",
+            "operation": "cut",
+            "targets": [
+                "Front frame L"
+            ]
+        }
+    },
+    {
+        "command": "solid.fillet",
+        "params": {
+            "name": "Swept loading end",
+            "radius": "GuideTop-BraceZ-BraceRadius-2 mm",
+            "edges": [
+                [
+                    20,
+                    -74,
+                    118
+                ]
+            ],
+            "body": "Front frame L"
+        }
+    },
+    {
+        "command": "solid.fillet",
+        "params": {
+            "name": "Lower jaw rounding",
+            "radius": 5,
+            "edges": [
+                [
+                    0,
+                    -74,
+                    26.5
+                ]
+            ],
+            "body": "Front frame L"
+        }
+    },
+    {
+        "command": "sketch.create",
+        "params": {
+            "name": "Pickup and lower track profile",
+            "plane": "XZ",
+            "offset": "-HalfLane"
+        }
+    },
+    {
+        "command": "sketch.line",
+        "params": {
+            "points": [
+                [
+                    0,
+                    0
+                ],
+                [
+                    "SplitAt",
+                    0
+                ],
+                [
+                    "SplitAt",
+                    "-(BaseRise+CanDia/2-CanDia/2/cos(LowerSlope)+(SplitAt-FrontCentre)*tan(LowerSlope))"
+                ],
+                [
+                    "FrontCentre+CanDia/2*tan(LowerSlope/2)",
+                    "-(BaseRise)"
+                ],
+                [
+                    "EndWall",
+                    "-(BaseRise)"
+                ],
+                [
+                    "EndWall",
+                    "-(BaseRise+LipRise)"
+                ],
+                [
+                    0,
+                    "-(BaseRise+LipRise)"
+                ]
+            ],
+            "closed": true,
+            "infer": false
+        }
+    },
+    {
+        "command": "sketch.solve",
+        "params": {}
+    },
+    {
+        "command": "sketch.finish",
+        "params": {}
+    },
+    {
+        "command": "solid.extrude",
+        "params": {
+            "name": "Pickup and lower track",
+            "distance": "RailReach",
+            "operation": "join",
+            "targets": [
+                "Front frame L"
+            ]
+        }
+    },
+    {
+        "command": "sketch.create",
+        "params": {
+            "name": "Upper feed track profile",
+            "plane": "XZ",
+            "offset": "-HalfLane"
+        }
+    },
+    {
+        "command": "sketch.line",
+        "params": {
+            "points": [
+                [
+                    "FeedInset",
+                    "-(TopStart-CanDia/2/cos(UpperSlope)+(NoseX-(FeedInset))*tan(UpperSlope)-Divider/cos(UpperSlope))"
+                ],
+                [
+                    "SplitAt",
+                    "-(TopStart-CanDia/2/cos(UpperSlope)+(NoseX-(SplitAt))*tan(UpperSlope)-Divider/cos(UpperSlope))"
+                ],
+                [
+                    "SplitAt",
+                    "-(TopStart-CanDia/2/cos(UpperSlope)+(NoseX-(SplitAt))*tan(UpperSlope))"
+                ],
+                [
+                    "FeedInset",
+                    "-(TopStart-CanDia/2/cos(UpperSlope)+(NoseX-(FeedInset))*tan(UpperSlope))"
+                ]
+            ],
+            "closed": true,
+            "infer": false
+        }
+    },
+    {
+        "command": "sketch.solve",
+        "params": {}
+    },
+    {
+        "command": "sketch.finish",
+        "params": {}
+    },
+    {
+        "command": "solid.extrude",
+        "params": {
+            "name": "Upper feed track",
+            "distance": "RailReach",
+            "operation": "join",
+            "targets": [
+                "Front frame L"
+            ]
+        }
+    },
+    {
+        "command": "solid.fillet",
+        "params": {
+            "name": "Loading rail edge",
+            "radius": 2,
+            "edges": [
+                [
+                    34,
+                    -66,
+                    102
+                ]
+            ],
+            "body": "Front frame L"
+        }
+    },
+    {
+        "command": "solid.box",
+        "params": {
+            "name": "Rear cheek",
+            "corner": [
+                "SplitAt",
+                "-HalfLane-SideWall",
+                0
+            ],
+            "length": "RackDepth-SplitAt",
+            "width": "SideWall",
+            "height": "GuideTop",
+            "operation": "new",
+            "body_name": "Return frame L"
+        }
+    },
+    {
+        "command": "solid.box",
+        "params": {
+            "name": "Return opening",
+            "corner": [
+                "SplitAt+BraceWaist/2+BraceRadius",
+                "-HalfLane-SideWall-1 mm",
+                "BraceZ-BraceRadius"
+            ],
+            "length": "(RackDepth-RibbonBend)-(SplitAt+BraceWaist/2+BraceRadius)",
+            "width": "SideWall+2 mm",
+            "height": "2*BraceRadius",
+            "operation": "cut",
+            "targets": [
+                "Return frame L"
+            ]
+        }
+    },
+    {
+        "command": "solid.cylinder",
+        "params": {
+            "name": "Return opening left arc",
+            "base": [
+                "SplitAt+BraceWaist/2+BraceRadius",
+                "-HalfLane-SideWall-1 mm",
+                "BraceZ"
+            ],
+            "axis": [
+                0,
+                1,
+                0
+            ],
+            "diameter": "2*BraceRadius",
+            "height": "SideWall+2 mm",
+            "operation": "cut",
+            "targets": [
+                "Return frame L"
+            ]
+        }
+    },
+    {
+        "command": "solid.cylinder",
+        "params": {
+            "name": "Return opening right arc",
+            "base": [
+                "RackDepth-RibbonBend",
+                "-HalfLane-SideWall-1 mm",
+                "BraceZ"
+            ],
+            "axis": [
+                0,
+                1,
+                0
+            ],
+            "diameter": "2*BraceRadius",
+            "height": "SideWall+2 mm",
+            "operation": "cut",
+            "targets": [
+                "Return frame L"
+            ]
+        }
+    },
+    {
+        "command": "sketch.create",
+        "params": {
+            "name": "Return channel profile",
+            "plane": "XZ",
+            "offset": "-HalfLane"
+        }
+    },
+    {
+        "command": "sketch.line",
+        "params": {
+            "points": [
+                [
+                    "SplitAt",
+                    0
+                ],
+                [
+                    "RackDepth",
+                    0
+                ],
+                [
+                    "RackDepth",
+                    "-(GuideTop-CrownRadius)"
+                ],
+                [
+                    "RackDepth-2 mm",
+                    "-StopTop"
+                ],
+                [
+                    "RackDepth-EndWall",
+                    "-StopTop"
+                ],
+                [
+                    "RackDepth-EndWall",
+                    "-(BaseRise+CanDia/2-CanDia/2/cos(LowerSlope)+(RackDepth-EndWall-FrontCentre)*tan(LowerSlope))"
+                ],
+                [
+                    "SplitAt",
+                    "-(BaseRise+CanDia/2-CanDia/2/cos(LowerSlope)+(SplitAt-FrontCentre)*tan(LowerSlope))"
+                ]
+            ],
+            "closed": true,
+            "infer": false
+        }
+    },
+    {
+        "command": "sketch.solve",
+        "params": {}
+    },
+    {
+        "command": "sketch.finish",
+        "params": {}
+    },
+    {
+        "command": "solid.extrude",
+        "params": {
+            "name": "Return channel",
+            "distance": "RailReach",
+            "operation": "join",
+            "targets": [
+                "Return frame L"
+            ]
+        }
+    },
+    {
+        "command": "sketch.create",
+        "params": {
+            "name": "Divider nose profile",
+            "plane": "XZ",
+            "offset": "-HalfLane"
+        }
+    },
+    {
+        "command": "sketch.line",
+        "params": {
+            "points": [
+                [
+                    "SplitAt",
+                    "-(TopStart-CanDia/2/cos(UpperSlope)+(NoseX-(SplitAt))*tan(UpperSlope)-Divider/cos(UpperSlope))"
+                ],
+                [
+                    "NoseX",
+                    "-(TopStart-CanDia/2/cos(UpperSlope)+(NoseX-(NoseX))*tan(UpperSlope)-Divider/cos(UpperSlope))"
+                ],
+                [
+                    "NoseX",
+                    "-(TopStart-CanDia/2/cos(UpperSlope)+(NoseX-(NoseX))*tan(UpperSlope))"
+                ],
+                [
+                    "SplitAt",
+                    "-(TopStart-CanDia/2/cos(UpperSlope)+(NoseX-(SplitAt))*tan(UpperSlope))"
+                ]
+            ],
+            "closed": true,
+            "infer": false
+        }
+    },
+    {
+        "command": "sketch.solve",
+        "params": {}
+    },
+    {
+        "command": "sketch.finish",
+        "params": {}
+    },
+    {
+        "command": "solid.extrude",
+        "params": {
+            "name": "Divider nose",
+            "distance": "RailReach",
+            "operation": "join",
+            "targets": [
+                "Return frame L"
+            ]
+        }
+    },
+    {
+        "command": "solid.fillet",
+        "params": {
+            "body": "Return frame L",
+            "name": "Swept heel",
+            "radius": "ReturnRadius",
+            "edges": [
+                [
+                    416,
+                    -66,
+                    24.03
+                ]
+            ]
+        }
+    },
+    {
+        "command": "solid.fillet",
+        "params": {
+            "name": "Ribbon base",
+            "radius": "RibbonBend",
+            "edges": [
+                [
+                    418,
+                    -66,
+                    0
+                ]
+            ],
+            "body": "Return frame L"
+        }
+    },
+    {
+        "command": "solid.fillet",
+        "params": {
+            "name": "Ribbon crown",
+            "radius": "CrownRadius",
+            "edges": [
+                [
+                    418,
+                    -74,
+                    118
+                ]
+            ],
+            "body": "Return frame L"
+        }
+    },
+    {
+        "command": "solid.fillet",
+        "params": {
+            "body": "Return frame L",
+            "name": "Bullnose",
+            "radius": "Divider*0.44",
+            "edges": [
+                [
+                    354,
+                    -66,
+                    80.21
+                ],
+                [
+                    354,
+                    -66,
+                    85.22
+                ]
+            ]
+        }
+    },
+    {
+        "command": "solid.fillet",
+        "params": {
+            "body": "Front frame L",
+            "name": "Pickup rim",
+            "radius": "EndWall*0.42",
+            "edges": [
+                [
+                    0,
+                    -66,
+                    20
+                ],
+                [
+                    4,
+                    -66,
+                    20
+                ]
+            ]
+        }
+    },
+    {
+        "command": "solid.box",
+        "params": {
+            "name": "Front stretcher",
+            "body_name": "Front stretcher",
+            "corner": [
+                "FrontTie-11 mm",
+                "-Span/2",
+                0
+            ],
+            "length": 22,
+            "width": "Span",
+            "height": 10
+        }
+    },
+    {
+        "command": "solid.cylinder",
+        "params": {
+            "name": "Screw FrontTie 0",
+            "base": [
+                "FrontTie + 0 mm",
+                "-HalfLane-SideWall-1 mm",
+                5
+            ],
+            "axis": [
+                0,
+                1,
+                0
+            ],
+            "diameter": "ClearDia",
+            "height": "RailReach+SideWall+2 mm",
+            "operation": "cut",
+            "targets": [
+                "Front frame L"
+            ]
+        }
+    },
+    {
+        "command": "solid.cylinder",
+        "params": {
+            "name": "Head FrontTie 0",
+            "base": [
+                "FrontTie + 0 mm",
+                "-HalfLane-SideWall-1 mm",
+                5
+            ],
+            "axis": [
+                0,
+                1,
+                0
+            ],
+            "diameter": "HeadDia",
+            "height": "RailReach+SideWall-4 mm",
+            "operation": "cut",
+            "targets": [
+                "Front frame L"
+            ]
+        }
+    },
+    {
+        "command": "solid.cylinder",
+        "params": {
+            "name": "Pilot FrontTie 0 L",
+            "base": [
+                "FrontTie + 0 mm",
+                "-Span/2-1 mm",
+                5
+            ],
+            "axis": [
+                0,
+                1,
+                0
+            ],
+            "diameter": "PilotDia",
+            "height": 15,
+            "operation": "cut",
+            "targets": [
+                "Front stretcher"
+            ]
+        }
+    },
+    {
+        "command": "solid.cylinder",
+        "params": {
+            "name": "Pilot FrontTie 0 R",
+            "base": [
+                "FrontTie + 0 mm",
+                "Span/2+1 mm",
+                5
+            ],
+            "axis": [
+                0,
+                -1,
+                0
+            ],
+            "diameter": "PilotDia",
+            "height": 15,
+            "operation": "cut",
+            "targets": [
+                "Front stretcher"
+            ]
+        }
+    },
+    {
+        "command": "solid.box",
+        "params": {
+            "name": "Splice bridge",
+            "body_name": "Splice bridge",
+            "corner": [
+                "SplitAt-34 mm",
+                "-Span/2",
+                0
+            ],
+            "length": 68,
+            "width": "Span",
+            "height": 16
+        }
+    },
+    {
+        "command": "solid.cylinder",
+        "params": {
+            "name": "Screw SplitAt -25",
+            "base": [
+                "SplitAt - 25 mm",
+                "-HalfLane-SideWall-1 mm",
+                8
+            ],
+            "axis": [
+                0,
+                1,
+                0
+            ],
+            "diameter": "ClearDia",
+            "height": "RailReach+SideWall+2 mm",
+            "operation": "cut",
+            "targets": [
+                "Front frame L"
+            ]
+        }
+    },
+    {
+        "command": "solid.cylinder",
+        "params": {
+            "name": "Head SplitAt -25",
+            "base": [
+                "SplitAt - 25 mm",
+                "-HalfLane-SideWall-1 mm",
+                8
+            ],
+            "axis": [
+                0,
+                1,
+                0
+            ],
+            "diameter": "HeadDia",
+            "height": "RailReach+SideWall-4 mm",
+            "operation": "cut",
+            "targets": [
+                "Front frame L"
+            ]
+        }
+    },
+    {
+        "command": "solid.cylinder",
+        "params": {
+            "name": "Pilot SplitAt -25 L",
+            "base": [
+                "SplitAt - 25 mm",
+                "-Span/2-1 mm",
+                8
+            ],
+            "axis": [
+                0,
+                1,
+                0
+            ],
+            "diameter": "PilotDia",
+            "height": 15,
+            "operation": "cut",
+            "targets": [
+                "Splice bridge"
+            ]
+        }
+    },
+    {
+        "command": "solid.cylinder",
+        "params": {
+            "name": "Pilot SplitAt -25 R",
+            "base": [
+                "SplitAt - 25 mm",
+                "Span/2+1 mm",
+                8
+            ],
+            "axis": [
+                0,
+                -1,
+                0
+            ],
+            "diameter": "PilotDia",
+            "height": 15,
+            "operation": "cut",
+            "targets": [
+                "Splice bridge"
+            ]
+        }
+    },
+    {
+        "command": "solid.cylinder",
+        "params": {
+            "name": "Screw SplitAt -9",
+            "base": [
+                "SplitAt - 9 mm",
+                "-HalfLane-SideWall-1 mm",
+                8
+            ],
+            "axis": [
+                0,
+                1,
+                0
+            ],
+            "diameter": "ClearDia",
+            "height": "RailReach+SideWall+2 mm",
+            "operation": "cut",
+            "targets": [
+                "Front frame L"
+            ]
+        }
+    },
+    {
+        "command": "solid.cylinder",
+        "params": {
+            "name": "Head SplitAt -9",
+            "base": [
+                "SplitAt - 9 mm",
+                "-HalfLane-SideWall-1 mm",
+                8
+            ],
+            "axis": [
+                0,
+                1,
+                0
+            ],
+            "diameter": "HeadDia",
+            "height": "RailReach+SideWall-4 mm",
+            "operation": "cut",
+            "targets": [
+                "Front frame L"
+            ]
+        }
+    },
+    {
+        "command": "solid.cylinder",
+        "params": {
+            "name": "Pilot SplitAt -9 L",
+            "base": [
+                "SplitAt - 9 mm",
+                "-Span/2-1 mm",
+                8
+            ],
+            "axis": [
+                0,
+                1,
+                0
+            ],
+            "diameter": "PilotDia",
+            "height": 15,
+            "operation": "cut",
+            "targets": [
+                "Splice bridge"
+            ]
+        }
+    },
+    {
+        "command": "solid.cylinder",
+        "params": {
+            "name": "Pilot SplitAt -9 R",
+            "base": [
+                "SplitAt - 9 mm",
+                "Span/2+1 mm",
+                8
+            ],
+            "axis": [
+                0,
+                -1,
+                0
+            ],
+            "diameter": "PilotDia",
+            "height": 15,
+            "operation": "cut",
+            "targets": [
+                "Splice bridge"
+            ]
+        }
+    },
+    {
+        "command": "solid.cylinder",
+        "params": {
+            "name": "Screw SplitAt 9",
+            "base": [
+                "SplitAt + 9 mm",
+                "-HalfLane-SideWall-1 mm",
+                8
+            ],
+            "axis": [
+                0,
+                1,
+                0
+            ],
+            "diameter": "ClearDia",
+            "height": "RailReach+SideWall+2 mm",
+            "operation": "cut",
+            "targets": [
+                "Return frame L"
+            ]
+        }
+    },
+    {
+        "command": "solid.cylinder",
+        "params": {
+            "name": "Head SplitAt 9",
+            "base": [
+                "SplitAt + 9 mm",
+                "-HalfLane-SideWall-1 mm",
+                8
+            ],
+            "axis": [
+                0,
+                1,
+                0
+            ],
+            "diameter": "HeadDia",
+            "height": "RailReach+SideWall-4 mm",
+            "operation": "cut",
+            "targets": [
+                "Return frame L"
+            ]
+        }
+    },
+    {
+        "command": "solid.cylinder",
+        "params": {
+            "name": "Pilot SplitAt 9 L",
+            "base": [
+                "SplitAt + 9 mm",
+                "-Span/2-1 mm",
+                8
+            ],
+            "axis": [
+                0,
+                1,
+                0
+            ],
+            "diameter": "PilotDia",
+            "height": 15,
+            "operation": "cut",
+            "targets": [
+                "Splice bridge"
+            ]
+        }
+    },
+    {
+        "command": "solid.cylinder",
+        "params": {
+            "name": "Pilot SplitAt 9 R",
+            "base": [
+                "SplitAt + 9 mm",
+                "Span/2+1 mm",
+                8
+            ],
+            "axis": [
+                0,
+                -1,
+                0
+            ],
+            "diameter": "PilotDia",
+            "height": 15,
+            "operation": "cut",
+            "targets": [
+                "Splice bridge"
+            ]
+        }
+    },
+    {
+        "command": "solid.cylinder",
+        "params": {
+            "name": "Screw SplitAt 25",
+            "base": [
+                "SplitAt + 25 mm",
+                "-HalfLane-SideWall-1 mm",
+                8
+            ],
+            "axis": [
+                0,
+                1,
+                0
+            ],
+            "diameter": "ClearDia",
+            "height": "RailReach+SideWall+2 mm",
+            "operation": "cut",
+            "targets": [
+                "Return frame L"
+            ]
+        }
+    },
+    {
+        "command": "solid.cylinder",
+        "params": {
+            "name": "Head SplitAt 25",
+            "base": [
+                "SplitAt + 25 mm",
+                "-HalfLane-SideWall-1 mm",
+                8
+            ],
+            "axis": [
+                0,
+                1,
+                0
+            ],
+            "diameter": "HeadDia",
+            "height": "RailReach+SideWall-4 mm",
+            "operation": "cut",
+            "targets": [
+                "Return frame L"
+            ]
+        }
+    },
+    {
+        "command": "solid.cylinder",
+        "params": {
+            "name": "Pilot SplitAt 25 L",
+            "base": [
+                "SplitAt + 25 mm",
+                "-Span/2-1 mm",
+                8
+            ],
+            "axis": [
+                0,
+                1,
+                0
+            ],
+            "diameter": "PilotDia",
+            "height": 15,
+            "operation": "cut",
+            "targets": [
+                "Splice bridge"
+            ]
+        }
+    },
+    {
+        "command": "solid.cylinder",
+        "params": {
+            "name": "Pilot SplitAt 25 R",
+            "base": [
+                "SplitAt + 25 mm",
+                "Span/2+1 mm",
+                8
+            ],
+            "axis": [
+                0,
+                -1,
+                0
+            ],
+            "diameter": "PilotDia",
+            "height": 15,
+            "operation": "cut",
+            "targets": [
+                "Splice bridge"
+            ]
+        }
+    },
+    {
+        "command": "solid.box",
+        "params": {
+            "name": "Heel stretcher",
+            "body_name": "Heel stretcher",
+            "corner": [
+                "RearTie-11 mm",
+                "-Span/2",
+                0
+            ],
+            "length": 22,
+            "width": "Span",
+            "height": 18
+        }
+    },
+    {
+        "command": "solid.cylinder",
+        "params": {
+            "name": "Screw RearTie 0",
+            "base": [
+                "RearTie + 0 mm",
+                "-HalfLane-SideWall-1 mm",
+                9
+            ],
+            "axis": [
+                0,
+                1,
+                0
+            ],
+            "diameter": "ClearDia",
+            "height": "RailReach+SideWall+2 mm",
+            "operation": "cut",
+            "targets": [
+                "Return frame L"
+            ]
+        }
+    },
+    {
+        "command": "solid.cylinder",
+        "params": {
+            "name": "Head RearTie 0",
+            "base": [
+                "RearTie + 0 mm",
+                "-HalfLane-SideWall-1 mm",
+                9
+            ],
+            "axis": [
+                0,
+                1,
+                0
+            ],
+            "diameter": "HeadDia",
+            "height": "RailReach+SideWall-4 mm",
+            "operation": "cut",
+            "targets": [
+                "Return frame L"
+            ]
+        }
+    },
+    {
+        "command": "solid.cylinder",
+        "params": {
+            "name": "Pilot RearTie 0 L",
+            "base": [
+                "RearTie + 0 mm",
+                "-Span/2-1 mm",
+                9
+            ],
+            "axis": [
+                0,
+                1,
+                0
+            ],
+            "diameter": "PilotDia",
+            "height": 15,
+            "operation": "cut",
+            "targets": [
+                "Heel stretcher"
+            ]
+        }
+    },
+    {
+        "command": "solid.cylinder",
+        "params": {
+            "name": "Pilot RearTie 0 R",
+            "base": [
+                "RearTie + 0 mm",
+                "Span/2+1 mm",
+                9
+            ],
+            "axis": [
+                0,
+                -1,
+                0
+            ],
+            "diameter": "PilotDia",
+            "height": 15,
+            "operation": "cut",
+            "targets": [
+                "Heel stretcher"
+            ]
+        }
+    },
+    {
+        "command": "solid.mirror",
+        "params": {
+            "name": "Opposite frames",
+            "bodies": [
+                "Front frame L",
+                "Return frame L"
+            ],
+            "plane": "XZ",
+            "body_names": [
+                "Front frame R",
+                "Return frame R"
+            ]
+        }
+    },
+    {
+        "command": "component.activate",
+        "params": {
+            "component": "root"
+        }
+    },
+    {
+        "command": "body.print_face",
+        "params": {
+            "body": "Front frame L",
+            "point": [
+                40,
+                -76,
+                12
+            ]
+        }
+    },
+    {
+        "command": "body.print_face",
+        "params": {
+            "body": "Front frame R",
+            "point": [
+                40,
+                76,
+                12
+            ]
+        }
+    },
+    {
+        "command": "body.print_face",
+        "params": {
+            "body": "Return frame L",
+            "point": [
+                370,
+                -76,
+                12
+            ]
+        }
+    },
+    {
+        "command": "body.print_face",
+        "params": {
+            "body": "Return frame R",
+            "point": [
+                370,
+                76,
+                12
+            ]
+        }
+    },
+    {
+        "command": "body.print_face",
+        "params": {
+            "body": "Splice bridge",
+            "point": [
+                312,
+                0,
+                0
+            ]
+        }
+    },
+    {
+        "command": "body.print_face",
+        "params": {
+            "body": "Front stretcher",
+            "point": [
+                180,
+                0,
+                0
+            ]
+        }
+    },
+    {
+        "command": "body.print_face",
+        "params": {
+            "body": "Heel stretcher",
+            "point": [
+                389,
+                0,
+                0
+            ]
+        }
+    },
+    {
+        "command": "appearance.assign",
+        "params": {
+            "bodies": [
+                "Front frame L",
+                "Front frame R"
+            ],
+            "color": "#EFE5D7"
+        }
+    },
+    {
+        "command": "appearance.assign",
+        "params": {
+            "bodies": [
+                "Return frame L",
+                "Return frame R"
+            ],
+            "color": "#EFE5D7"
+        }
+    },
+    {
+        "command": "appearance.assign",
+        "params": {
+            "bodies": [
+                "Splice bridge",
+                "Front stretcher",
+                "Heel stretcher"
+            ],
+            "color": "#C6B9AA"
+        }
+    },
+    {
+        "command": "browser.visibility",
+        "params": {
+            "items": [
+                "Upper path",
+                "Lower path"
+            ],
+            "visible": false
+        }
+    },
+    {
+        "command": "inspect.interference",
+        "params": {}
+    }
+]

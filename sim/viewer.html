@@ -1,0 +1,78 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ribbon / Feed trials</title>
+<style>
+*{box-sizing:border-box}body{background:#f6f6ef;color:#133637;margin:0;font:16px/1.45 system-ui,sans-serif}main{max-width:1080px;margin:auto;padding:3vw 4vw 6em}h1{font-size:clamp(34px,6vw,62px);letter-spacing:-.055em;line-height:1.05;margin:.3em 0}h2{letter-spacing:-.03em}small{font:600 12px monospace;letter-spacing:.11em;color:#30685d}button,select{background:white;color:inherit;padding:.65em .9em;border:1px solid #b8cac4;border-radius:.6em;font:inherit;max-width:100%;cursor:pointer}button{background:#154949;color:white}#controls,.bar{display:flex;gap:.65em;align-items:center;flex-wrap:wrap}#scrub{flex:1;min-width:100px;accent-color:#dc7128}#clock{font-variant-numeric:tabular-nums}canvas{width:100%;display:block;margin:14px 0;border-radius:14px;background:#123639}#metrics{margin:14px 0;font-weight:600}table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}td,th{text-align:right;padding:.5em;border-bottom:1px solid #cedad3;white-space:nowrap}td:first-child,th:first-child{text-align:left}section{overflow:auto}details{margin:1em 0}summary{cursor:pointer}pre{font-size:13px;overflow:auto;background:#fff;padding:1em}p{max-width:79ch}a{color:#136961}#note{color:#804422}
+</style>
+<main><small>RIBBON &nbsp; / &nbsp; MUJOCO TRIALS</small><h1>Through the turn</h1>
+<p>Replay the simulated queue from loading to pickup. The side view projects the can centres onto the rails. The orange can is next for pickup. The dashed line marks the assembly seam.</p>
+<div id="controls"><select id="filter" aria-label="Outcome"><option value="">All outcomes</option></select><select id="pick" aria-label="Trial"></select><button id="end">See last frame</button></div>
+<canvas width="1800" height="748" id="board"></canvas>
+<div class="bar"><button id="play">Play</button><input aria-label="Time" type="range" min="0" value="0" id="scrub"><span id="clock"></span><select id="speed" aria-label="Speed"><option>0.25</option><option>0.5</option><option selected>1</option><option>2</option><option>4</option></select>×</div>
+<div id="metrics"></div><div id="note"></div>
+<details><summary>Trial inputs, timing and final measurements</summary><pre id="inputs"></pre></details>
+<h2>Outcomes by profile</h2>
+<p>Each row separates the nominal run (000) from the randomized runs. A pass requires every can to settle at pickup in order. Timeouts are observations within a fixed window. These counts depend on contact assumptions and timestep.</p>
+<section><table><thead id="head"></thead><tbody id="body"></tbody></table></section>
+<p>Single, partial and cycle load 1, 5 and 13 cans in sequence. Packed starts from the CAD queue. Can_only changes can dimensions and mass. Shoulders reduces the width of the full-diameter barrel. Forward shifts insertion 10 mm toward the pickup. Tall_stop adds 25 mm at the rear. Numeric profile suffixes denote added stop height in the stop study.</p>
+<small id="source"></small></main>
+<script>
+const trials=/*DATA*/;
+const $=id=>document.getElementById(id), ctx=$('board').getContext('2d');
+const labels=[...new Set(trials.map(t=>t.result.status))].sort();
+for(const v of labels)$('filter').add(new Option(v,v));
+const groups={};
+for(const t of trials){let name=t.id.slice(0,t.id.lastIndexOf('-'));(groups[name]??=[]).push(t)}
+function row(parent,values,tag){let r=document.createElement('tr');for(const v of values){let cell=document.createElement(tag);cell.textContent=v;r.append(cell)}$(parent).append(r)}
+row('head',['Profile','Nominal','Random',...labels],'th')
+for(const [name,list] of Object.entries(groups)){
+ let random=list.filter(t=>!t.id.endsWith('-000'))
+ row('body',[name,list.find(t=>t.id.endsWith('-000'))?.result.status??'—',random.length,...labels.map(v=>random.filter(t=>t.result.status===v).length)],'td')
+}
+let cur,frame=0,playing=false,last=0,elapsed=0;
+function pause(){playing=false;$('play').textContent='Play'}
+function line(x,y,u,v,color,w){ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(u,v);ctx.strokeStyle=color;ctx.lineWidth=w;ctx.stroke()}
+function draw(){
+ const p=cur.cad.params,A=cur.rack,F=cur.frames[frame]||[0,[]], [t,cans]=F;
+ $('clock').textContent=t.toFixed(2)+' s';$('scrub').value=frame;
+ ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,1800,748);
+ let scale=Math.min(1660/p.RackDepth,650/p.HeightLimit);
+ ctx.setTransform(scale,0,0,-scale,68,694);
+ const D=p.RackDepth,W=D-p.EndWall,S=p.SplitAt,U=p.UpperSlope,L=p.LowerSlope,
+ lower=x=>p.BaseRise+p.CanDia/2*(1-1/Math.cos(L))+(x-p.FrontCentre)*Math.tan(L),
+ upper=x=>p.TopStart-p.CanDia/2/Math.cos(U)+(p.NoseX-x)*Math.tan(U),
+ ink='#f5e6ca',r=p.ReturnRadius,x=W-r,z=lower(x)+r/Math.cos(L),dz=A.step;
+ ctx.setLineDash([3,3]);line(S,0,S,p.HeightLimit,'#83b9b1',.7);line(0,p.HeightLimit,D,p.HeightLimit,'#83b9b1',.55);ctx.setLineDash([]);
+ line(0,0,D,0,'#739b91',.6);
+ line(0,p.BaseRise-1,34,p.BaseRise-1,ink,2);line(2,0,2,p.BaseRise+p.LipRise,ink,4);
+ line(34,lower(34)-1,S,lower(S)-1,ink,2);line(S,lower(S)+dz-1,x,lower(x)+dz-1,ink,2);
+ ctx.beginPath();ctx.arc(x,z+dz,r+1,-Math.PI/2,0);ctx.strokeStyle=ink;ctx.lineWidth=2;ctx.stroke();
+ line(W+2,z+dz,W+2,p.StopTop+A.stop_delta+dz,ink,4);
+ for(let [a,b,h] of [[p.FeedInset,S,0],[S,p.NoseX,dz]])line(a,upper(a)-p.Divider/2+h,b,upper(b)-p.Divider/2+h,ink,p.Divider);
+ for(const [i,cx,y,cz,yaw,tilt] of cans){
+   ctx.save();ctx.translate(cx,cz);ctx.beginPath();ctx.arc(0,0,cur.cans[i].diameter/2,0,Math.PI*2);ctx.fillStyle=i===cans[0][0]?'#ffa468':'#a9ded0';ctx.fill();ctx.lineWidth=.7;ctx.strokeStyle='#133637';ctx.stroke();
+   ctx.scale(1,-1);ctx.fillStyle='#103838';ctx.textAlign='center';ctx.font='bold 11px system-ui';ctx.fillText(i+1,0,2);ctx.font='6px monospace';ctx.fillText((Math.asin(yaw)*180/Math.PI).toFixed(1)+'°',0,12);ctx.restore()
+ }
+ $('note').textContent='Numbers show loading order and axial skew. Projection omits the side webs. Pickups remove the settled can instantly.';
+}
+function seek(i){frame=Math.max(0,i);elapsed=cur.frames[frame]?.[0]??0;draw()}
+function select(){
+ pause();cur=trials[+$('pick').value];let r=cur.result;$('scrub').max=Math.max(0,cur.frames.length-1);
+ $('metrics').textContent=r.status+'   ·   '+r.loaded+' loaded   ·   '+r.served+' served   ·   '+r.seconds+' s   ·   peak skew '+r.max_skew_deg+'°   ·   '+cur.dt*1000+' ms step';
+ const {frames,...rest}=cur;$('inputs').textContent=JSON.stringify(rest,null,2);
+ $('source').textContent='CAD  '+cur.cad.sha256.slice(0,16)+'   /   '+trials.length+' trials';seek(0)
+}
+function filter(){
+ $('pick').replaceChildren();trials.forEach((t,i)=>{if(!$('filter').value||t.result.status===$('filter').value)$('pick').add(new Option(t.id+' · '+t.result.status,i))});select()
+}
+function loop(now){
+ if(!playing)return;elapsed+=(now-last)*.001*Number($('speed').value);last=now;
+ while(frame+1<cur.frames.length&&cur.frames[frame+1][0]<=elapsed)frame++;
+ draw();if(frame+1>=cur.frames.length)pause();else requestAnimationFrame(loop)
+}
+$('play').onclick=()=>{if(playing)return pause();if(frame+1>=cur.frames.length)seek(0);playing=true;$('play').textContent='Pause';last=performance.now();requestAnimationFrame(loop)};
+$('end').onclick=()=>{pause();seek(cur.frames.length-1)};
+$('scrub').oninput=()=>{pause();seek(+$('scrub').value)};
+$('pick').onchange=select;$('filter').onchange=filter;filter();
+let first=trials.findIndex(t=>t.id.startsWith('cycle-')&&t.result.status==='timeout_turn');
+if(first>=0){$('pick').value=first;select();seek(cur.frames.length-1)}
+</script></html>

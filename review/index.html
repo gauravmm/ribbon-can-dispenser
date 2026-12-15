@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>100PLUS • Gravity dispenser | Design review</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:1210px;padding:0 5vw 5em;background:#faf9f5;color:#163d45;font:17px/1.55 system-ui,sans-serif}
+header,nav,.row{display:flex;flex-wrap:wrap;align-items:center;gap:1em}header{justify-content:space-between;padding:24px 0;border-bottom:1px solid #bccacc}a{color:inherit;text-underline-offset:4px}nav a{text-decoration:none;font-size:14px}
+section{padding:3.5rem 0;border-bottom:1px solid #bccacc}small,b.label{font: bold 13px monospace;letter-spacing:.09em;text-transform:uppercase;color:#a44109}
+h1,h2,h3{line-height:1.06;letter-spacing:-.045em}h1{font-size:clamp(40px,5.2vw,76px);margin:.25em 0}h2{font-size:clamp(31px,4vw,52px);margin:.4em 0}h3{font-size:22px;margin:.9em 0 .3em}p{max-width:76ch;margin:.4em 0 1em}
+.grid,.hero{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem 2rem}.hero{grid-template-columns:4fr 6fr;align-items:center}
+img{display:block;width:100%;border-radius:12px}figure{margin:1.4em 0}figcaption,footer{font-size:14px;color:#4e656a;margin-top:12px}
+.btn,button{display:inline-block;background:#125260;color:white;border:0;border-radius:6px;padding:.8em 1.1em;text-decoration:none;font:bold 15px system-ui;cursor:pointer}
+button{background:#e0e9e8;color:inherit;padding:.6em .8em;font-size:13px}button[aria-pressed=true],button:hover,.btn:hover{background:#f98226;color:#162f36}
+#tabs{gap:5px;margin-top:10px}#scene{aspect-ratio:3/2;object-fit:contain;background:#e1e6ee}
+aside{background:#e6eeeb;border-left:5px solid #f98226;padding:1.25em;margin:1em 0}details{padding:1em 0;border-top:1px solid #bccacc}summary{font-weight:bold;cursor:pointer}td{padding:.55em;border-bottom:1px solid #ccd6d5}table{width:100%;border-collapse:collapse;font-size:15px}code{overflow-wrap:anywhere}i{display:inline-block;width:1em;height:1em;border-radius:50%;vertical-align:middle;margin-right:6px}
+@media(max-width:800px){.grid,.hero{grid-template-columns:1fr;gap:0}section{padding:2rem 0}body{font-size:16px}td{padding:.4em .15em}}
+</style>
+<header><strong>100PLUS &nbsp; / &nbsp; DESIGN REVIEW</strong><nav><a href="#viewer">3D</a><a href="#feed">Mechanism</a><a href="#files">Files ↓</a></nav></header>
+<main>
+<section class="hero"><div><small>01 &nbsp; / &nbsp; SolidCraft prototype</small>
+<h1>Thirteen cans.<br>One lane.</h1>
+<p>Load a sleek 325 ml can at the top. It rolls to the back of the fridge, turns down and returns to the front. Lift the first can out and gravity advances the queue.</p>
+<p><strong>418 × 152 × 158.4 mm</strong><br>Depth × width × loaded height</p>
+<a class="btn" href="Dispenser.sc?v=ribbon1" download>Download SolidCraft model ↓</a></div>
+<figure><a id="zoom" href="loaded.png?v=ribbon1"><img id="scene" src="loaded.png?v=ribbon1" alt="Loaded dispenser"></a>
+<div class="row" id="tabs"></div><figcaption id="caption">Seven lower positions and six upper positions. Select the image for full resolution.</figcaption></figure></section>
+<section id="viewer" style="padding:2em 0"><div class="row" style="justify-content:space-between"><h3 style="margin:0">Explore the assembly</h3><a download href="Dispenser.glb?v=ribbon1">Download 3D model (.glb) ↓</a></div>
+<div id="stage" style="margin:1em 0;border-radius:14px;overflow:hidden;height:clamp(320px,52vw,570px);background:#e8edf0 url(empty.png?v=ribbon1) center/contain no-repeat"></div>
+<div class="row" id="actions" style="display:none"><button id="cans">Hide cans</button><button id="back">Inspect turn</button><button id="home">Reset view</button></div>
+<figcaption id="status">Loading 3D preview. If unavailable, use the views above or download the GLB.</figcaption></section>
+<script type="module">
+import * as T from './three.module.min.js'
+import {OrbitControls} from './OrbitControls.js'
+import {GLTFLoader} from './GLTFLoader.js'
+const el=document.querySelector('#stage'), scene=new T.Scene(), cam=new T.PerspectiveCamera(34,1,.001,5), r=new T.WebGLRenderer({antialias:true})
+const model=(await new GLTFLoader().loadAsync('./Dispenser.glb?v=ribbon1')).scene
+scene.background=new T.Color(0xe8edf0)
+scene.add(model,new T.HemisphereLight(0xffffff,0xd1d9ed,1.8))
+for(const [x,y,z,k] of [[-3,5,2,2.1],[2,3,-4,1.3],[4,1,3,.6]]){
+const l=new T.DirectionalLight(0xffffff,k);l.position.set(x,y,z);scene.add(l)}
+r.setPixelRatio(Math.min(devicePixelRatio,2));el.append(r.domElement)
+const ctrl=new OrbitControls(cam,r.domElement)
+ctrl.minDistance=.06;ctrl.maxDistance=2
+function render(){r.render(scene,cam)}
+ctrl.addEventListener('change',render)
+const cans=document.querySelector('#cans')
+function show(v){model.children.slice(7).forEach(o=>o.visible=v);cans.textContent=v?'Hide cans':'Show cans';render()}
+function pose(rear){
+ctrl.target.set(rear?.362:.209,.073,0)
+cam.position.copy(ctrl.target).add(new T.Vector3(...(rear?[.22,.30,.26]:[-.43,.32,.55])).multiplyScalar(Math.max(1,1.46/cam.aspect)))
+ctrl.update();render()}
+function resize(){cam.aspect=el.clientWidth/el.clientHeight;cam.updateProjectionMatrix();r.setSize(el.clientWidth,el.clientHeight);pose(false)}
+resize();new ResizeObserver(resize).observe(el)
+cans.onclick=()=>show(!model.children[7].visible)
+document.querySelector('#back').onclick=()=>{show(false);pose(true)}
+document.querySelector('#home').onclick=()=>{show(true);pose(false)}
+document.querySelector('#actions').style.display='flex'
+document.querySelector('#status').textContent='Drag to orbit, scroll or pinch to zoom, and right-drag or use two fingers to pan. Hide the cans to see the mirrored side frames.'
+</script>
+<section id="feed"><small>02 &nbsp; / &nbsp; Mechanical design</small><h2>Making the turn in 106 mm</h2>
+<p>The 420 mm depth limit leaves little room for a generous bend. Splitting the frame at 312 mm keeps the long rails together and lets the short return be revised independently. The assembled rack reserves 2 mm for installation.</p>
+<figure><a href="profile.png?v=ribbon1"><img src="profile.png?v=ribbon1" alt="Loaded dispenser in profile with the rear brace split at the joint"></a><figcaption>The front brace sits 92 mm from the pickup. The rear brace straddles the joint at 312 mm. The cans illustrate the available space.</figcaption></figure>
+<div class="grid"><div><h3>Entry and pickup</h3>Two opposing 3° tracks trade rolling force against height. A steeper slope could help damp cans move, but leaves less room to load the top row. Place the can fully on both rails, which start 34 mm behind the front edge. Allow for roughly 3 mm overhead clearance at entry. Rounded 16 mm stops on the lower rails hold the queue while leaving the middle open for fingers.</div>
+<div><h3>From rolling to dropping</h3>The upper divider ends at 352 mm with a 2.2 mm tip radius. The inside rear wall is at 414 mm, giving a 62 mm throat for a 58 mm envelope. The 32.5 mm heel radius guides the can onto the lower run. A tighter passage risks wedging a skewed can. More space allows a harder drop and more bounce.</div>
+<div><h3>Load and alignment</h3>Each 12 mm rail transfers weight to a 4 mm side web and then to the shelf. Two bow-tie braces on each side support the upper track. The rear brace splits into two 8 mm halves at its waist, so the return can come off independently. Two stretchers and a 68 mm splice bridge hold the mirrored sides apart. The bridge aligns the bases, so the upper butt joints still need a step check in both rolling directions.</div>
+<div><h3>Serviceable joint</h3>Twelve recessed M3 × 16 mm socket screws thread directly into PLA. Removing the four rear bridge screws frees the return without disturbing the long frames. One screw length simplifies assembly and avoids glue. For frequent swaps, consider captive side nuts in a future revision to prevent thread wear.</div></div>
+<aside><strong>What the checks establish</strong><br>The default 20 bodies showed zero static interferences. A sampled single-can path cleared the measured 57.8 mm maximum by as little as about 0.09 mm radially at the turn. That small margin makes the return the first part to prototype. A geometric sweep cannot predict print variation, can-to-can impacts, condensation, shelf tilt or PLA creep.</aside>
+<details><summary>Parametric controls and fit</summary>
+<table><tr><td>CanDia · CanLength</td><td>58 × 140 mm envelope. Measured diameter 57.6 mm nominal, 57.8 mm maximum.</td></tr>
+<tr><td>SideGap · SideWall</td><td>2 mm per end and 4 mm walls give a 144 mm lane and 152 mm overall width.</td></tr>
+<tr><td>DepthLimit · InstallGap · HeightLimit</td><td>420 mm less 2 mm installation gap. Height limit 165 mm.</td></tr>
+<tr><td>LowerCount · UpperCount</td><td>7 + 6 reference cans. Changing counts alone does not resize the tracks. TopStart assumes seven lower stations.</td></tr>
+<tr><td>LowerSlope · UpperSlope</td><td>3° each, independently adjustable.</td></tr>
+<tr><td>SplitAt · Divider · LipRise</td><td>312 mm from pickup, 5 mm divider, 16 mm stop.</td></tr>
+<tr><td>BraceAt · BraceWaist</td><td>Front brace at 92 mm. Both braces narrow to 16 mm.</td></tr>
+<tr><td>BraceRadius · BraceZ</td><td>26.5 mm inward arcs centred 53 mm above the shelf.</td></tr>
+<tr><td>RibbonBend · CrownRadius · StopTop</td><td>50 mm lower bend, 44 mm upper bend and 86 mm rear stop height.</td></tr>
+<tr><td>TurnExtra · ReturnRadius</td><td>4 mm beyond diameter at throat. Heel radius equals half the can diameter plus 3.5 mm.</td></tr></table></details>
+<details><summary>PLA print strategy and prototype sequence</summary>
+<ol><li>On the Bambu H2C, align the 312 mm frames with the 320 mm bed axis, outside face down. Check the slicer’s usable area before adding a brim. Start with 0.24 mm layers, four walls and 15% infill. Check bridging at screw seats and pilots.</li>
+<li>Print the return pair, heel stretcher and bridge first. Check a 2.6 mm pilot with a screw by hand. The 3.4 mm clearance hole and 6.6 mm recess leave a 5 mm seat and 11 mm engagement in a 14 mm pilot. Stop at whitening or cracking.</li>
+<li>Check that the 86 mm rear stop contains a moving can as it drops through the turn before committing to both long frames. Assemble flat, check for snags at both seams, then test chilled damp cans with one, several and all thirteen in place. Check door clearance, bounce, skew and sag under sustained load.</li></ol></details></section>
+<section id="files"><small>03 &nbsp; / &nbsp; Project files</small><h2>Build the prototype</h2>
+<p>Print one of each of the seven parts. The left and right frames are mirror images. The assembly still needs physical testing.</p>
+<div class="row"><a class="btn" download href="Dispenser.sc?v=ribbon1">SolidCraft model ↓</a><a class="btn" download href="Dispenser-print.zip?v=ribbon1">7 STLs + guide ↓</a><a download href="Dispenser.json?v=ribbon1">CLI source</a><a href="Assembly.md?v=ribbon1">Assembly notes</a></div>
+<p style="margin-top:1.5em">Rebuild from the command file with<br><code>solidcraft-cli run Dispenser.json --save Rebuilt.sc</code></p>
+<footer>Dimensions in millimetres. After edits, verify the envelope, entry, screw locations and feed clearance before exporting fresh meshes.</footer></section></main>
+<script>
+const views=[['Loaded','loaded','Seven lower positions and six upper positions.'],['Profile','profile','The seam runs through the rear brace at 312 mm.'],['Empty','empty','Two stretchers and the splice bridge tie the sides together.'],['Pickup','pickup','The two stops leave the centre open for a hand.'],['Return','rear','The removable rear module carries the turn.']];
+const tabs=document.querySelector('#tabs'),scene=document.querySelector('#scene');
+views.forEach(([label,file,note],index)=>{const b=document.createElement('button');b.textContent=label;b.setAttribute('aria-pressed',index===0);tabs.append(b);b.onclick=()=>{for(const item of tabs.children)item.setAttribute('aria-pressed',item===b);scene.src=file+'.png?v=ribbon1';scene.alt=label;document.querySelector('#zoom').href=scene.src;document.querySelector('#caption').textContent=note+' Select the image for full resolution.'}})
+</script></html>

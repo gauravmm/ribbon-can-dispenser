@@ -84,3 +84,18 @@ A pass requires all requested cans to be served in order. Entry_blocked means th
 The rack is fixed. The collision model includes both rail pairs, the lip, segmented heel, rear stop, rounded nose proxy, braces and side bands. It simplifies outer corners, lips, nose and stop taper. The semicircles use 16 convex slices each. Screw details and noncontact ties are omitted. Six-degree-of-freedom cylinders contact the rack. A separate capsule per can models barrel contact with other cans only, avoiding unreliable cylinder end contacts in close packing. Do not use this proxy for large rotation or end-on collisions. Contact compliance permits small numerical overlaps. Sampled excursions reached about 1.13 mm, larger than the static clearance margin. These trials cannot certify fit or reliability.
 
 Future measured inputs worth adding include end chime and neck profiles, dent depth and ovality, side-specific wet friction, track warping and upper-rail deflection. Liquid slosh, PLA creep, actual moisture films and refrigerator shocks are outside this rigid-body model. The inertia range only approximates liquid coupling.
+
+## Native replay and video
+
+The stored 502 original trials were reproduced and compared against the original trace, event log, MJCF and result before adding history.npz. Each new trial stores native mjSTATE_INTEGRATION snapshots at the runner's 10 ms sampling interval plus queue events and final state. These include velocities, warm starts, time and positions. Active membership is separate. Simultaneous changes retain the last pose. Use the matching XML and MuJoCo 4.1.0. The controller timers are external, so these records support viewing rather than resuming the queue controller at an arbitrary point.
+
+From sim with the environment active, export existing states using FFmpeg and a working MuJoCo graphics backend.
+
+```sh
+MUJOCO_GL=egl python playback.py runs/check/cycle-002 jam.mp4 --focus 7 8 --start 14
+bash films.sh /tmp/ribbon-films
+```
+
+This loads recorded frames into [Studio history](https://mujoco.readthedocs.io/en/latest/studio/) in bounded windows. It uses [MuJoCo's state API](https://mujoco.readthedocs.io/en/stable/programming/simulation.html) and forward kinematics with no time integration. The renderer hides the side walls. Labels count from one. By contrast run.py --replay and backfill.py integrate the physics again.
+
+The supplemental runs/bounds directory has 78 tests with the assumptions in plausibility.json. Treat them as sensitivity cases. A water-like 325 ml fill weighs about 325 g. Adding an illustrative 12 g shell and up to 10 g extra fluid mass suggests 337–347 g. [F&N](https://www.fnnfoods.com/business-support/) reports gross carton weights, which include packaging. No measured single-can mass is available. The liquid may rotate only partly with the shell. A thin 12 g shell alone gives an axial factor near 0.035. Approximating the remainder as a rigid filled cylinder gives about 0.52. The two limits motivate testing 0.04–0.51. The true effective factor can vary during a roll. The original upper bound 0.65 is an aggressive stress case. The contact coefficients are estimates. All 78 tests retain a nominal 140 mm length. Only the study inputs change.

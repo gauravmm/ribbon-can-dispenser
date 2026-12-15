@@ -14,7 +14,7 @@ button{background:#e0e9e8;color:inherit;padding:.6em .8em;font-size:13px}button[
 aside{background:#e6eeeb;border-left:5px solid #f98226;padding:1.25em;margin:1em 0}details{padding:1em 0;border-top:1px solid #bccacc}summary{font-weight:bold;cursor:pointer}td{padding:.55em;border-bottom:1px solid #ccd6d5}table{width:100%;border-collapse:collapse;font-size:15px}code{overflow-wrap:anywhere}i{display:inline-block;width:1em;height:1em;border-radius:50%;vertical-align:middle;margin-right:6px}
 @media(max-width:800px){.grid,.hero{grid-template-columns:1fr;gap:0}section{padding:2rem 0}body{font-size:16px}td{padding:.4em .15em}}
 </style>
-<header><strong>100PLUS &nbsp; / &nbsp; DESIGN REVIEW</strong><nav><a href="#viewer">3D</a><a href="#feed">Mechanism</a><a href="#files">Files ↓</a></nav></header>
+<header><strong>100PLUS &nbsp; / &nbsp; DESIGN REVIEW</strong><nav><a href="#viewer">3D</a><a href="#feed">Mechanism</a><a href="#replays">Replays</a><a href="#files">Files ↓</a></nav></header>
 <main>
 <section class="hero"><div><small>01 &nbsp; / &nbsp; SolidCraft prototype</small>
 <h1>Thirteen cans.<br>One lane.</h1>
@@ -79,7 +79,47 @@ document.querySelector('#status').textContent='Drag to orbit, scroll or pinch to
 <ol><li>On the Bambu H2C, align the 312 mm frames with the 320 mm bed axis, outside face down. Check the slicer’s usable area before adding a brim. Start with 0.24 mm layers, four walls and 15% infill. Check bridging at screw seats and pilots.</li>
 <li>Print the return pair, heel stretcher and bridge first. Check a 2.6 mm pilot with a screw by hand. The 3.4 mm clearance hole and 6.6 mm recess leave a 5 mm seat and 11 mm engagement in a 14 mm pilot. Stop at whitening or cracking.</li>
 <li>Check that the 86 mm rear stop contains a moving can as it drops through the turn before committing to both long frames. Assemble flat, check for snags at both seams, then test chilled damp cans with one, several and all thirteen in place. Check door clearance, bounce, skew and sag under sustained load.</li></ol></details></section>
-<section id="files"><small>03 &nbsp; / &nbsp; Project files</small><h2>Build the prototype</h2>
+<section id="replays"><small>03 &nbsp; / &nbsp; MuJoCo trials</small><h2>What happens after pickup six?</h2>
+<p>Watch cans 7 and 8 in orange. In the healthy run both roll through. In the repeatable stall, can 8 rests against the rear stop above can 7. The next can stays on the upper rail. This configuration occurred at 0.5, 0.25 and 0.125 ms timesteps.</p>
+<div class="row" id="trials"></div>
+<video id="movie" controls playsinline muted preload="metadata" style="width:100%;aspect-ratio:960/452;background:#000;border-radius:12px;display:block;margin:1em 0" src="healthy.mp4"></video>
+<div class="row"><button id="moment">Jump to pickup six</button><a id="saveFilm" download href="healthy.mp4">Save MP4 ↓</a><small id="trialId"></small></div>
+<p id="trialNote" style="margin-top:1em"></p>
+<figcaption>Rendered from recorded MuJoCo states with side webs hidden. Numbers follow insertion order. The dashed line marks the split at 312 mm. Dots track rotation. The two short clips play at quarter speed. Each timer shows simulated time.</figcaption>
+<script>
+{
+const movies=[
+['Healthy','healthy','check / cycle-000',15,'Jump to pickup six','All 13 load and reach pickup in order. The model removes the final can at 23.26 s. Compare with the turn stall at the same timestep.'],
+['Turn stall','jam','check / cycle-002',15,'Jump to pickup six','After six pickups, can 7 stays at x 374.6 mm and can 8 perches on the rear stop. The eight-second wait expires at 24.67 s.'],
+['Seam stall','seam','check / cycle-005',13,'Watch can 6','With the rear track about 0.31 mm low, can 6 stops at x 312.69 mm after five pickups. This is an uphill step on the way out.'],
+['Rear escape','escape','sweep / can_only-001',5.5,'Watch the climb','Quarter speed. Can 12 climbs over the 86 mm stop. The trial ends as its centre crosses the back at 14.76 s. This was one observed escape.'],
+['Blocked loading','entry','small_step / cycle-000',7,'Watch the last insertion','The eleventh can leaves too little space for the twelfth at the fixed release point. This nominal case used 0.125 ms steps. The different outcome from the healthy run shows numerical sensitivity.'],
+['Height flag','height','sweep / shoulders-006',6,'Watch can 9','Quarter speed. With a 4 mm end inset, can 9 triggers the 165 mm envelope check at 11.40 s. The calculation bounds the whole tilted can as a full cylinder, so it can overestimate height near the reduced ends. The side projection omits tilt.']
+];
+const movie=document.getElementById('movie'),bar=document.getElementById('trials'),jump=document.getElementById('moment');
+function choose(i){
+ const [label,file,id,at,action,desc]=movies[i];
+ movie.pause();movie.src=file+'.mp4';movie.setAttribute('aria-label',label);
+ document.getElementById('saveFilm').href=movie.src;
+ document.getElementById('trialId').textContent=id;
+ document.getElementById('trialNote').textContent=desc;
+ jump.textContent=action;jump.onclick=()=>{movie.currentTime=at;movie.play()};
+ Array.from(bar.children).forEach((b,j)=>b.setAttribute('aria-pressed',j===i))
+}
+movies.forEach(([label],i)=>{const b=document.createElement('button');b.textContent=label;b.onclick=()=>choose(i);bar.append(b)});choose(0)
+}
+</script>
+<details><summary>How a run passes or stops</summary>
+<p>In the packed test, cans begin at their CAD queue positions. The sequential test places each can on the upper track at x 62.4 mm, waiting at least 0.85 s between placements. A penetrating placement is rejected and retried. The timer for the next insertion expires eight seconds after the last success. Pickup starts only once the target count is loaded.</p>
+<p>The oldest can must have centre x below 42 mm and height below 43 mm with absolute longitudinal speed below 40 mm/s continuously for 0.4 s. It then disappears from the lane. All requested cans must complete this sequence. The simulation omits the hand and lifting motion. Eight seconds without pickup flags a timeout. The recorded position locates the waiting can and may not identify the obstruction.</p>
+<p>Every 10 ms the runner checks for a centre outside the frame, below the shelf or laterally beyond the lane, and for a tilted envelope above 165 mm. It also checks numerical warnings. These are discrete tests. They may miss brief excursions.</p></details>
+<details><summary>Parameter checks and limits</summary>
+<p>The diameter is based on measurements of 57.6 mm nominal and 57.8 mm maximum. The 140 mm length is an estimate. The 144 mm lane leaves 2 mm at each end when centred. A 57.6 × 140 mm bounding cylinder holds 365 ml before allowing for the neck, base and headspace. The stated 325 ml fill is geometrically plausible.</p>
+<p>At 3° the ideal rolling resistance limit is 28.8 × tan(3°) ≈ 1.51 mm. The tested 0.04–0.50 mm range stays below it, including the ±0.75° shelf tilt. This only checks an isolated can on a straight track. <a href="https://mujoco.readthedocs.io/en/latest/computation.html">MuJoCo models rolling resistance as a length</a>. The 0.12–0.40 sliding coefficients remain unmeasured.</p>
+<p>The original 334–348 g range and axial inertia factors of 0.32–0.65 were exploratory. A separate check used 337–347 g and 0.04–0.51 to span weak liquid coupling through nearly rigid rotation. Of 12 paired trials per setting, 1 completed at factor 0.04 and 6 at 0.50. Results also changed with timestep. Bench measurements of full-can mass, end shape and rolling time are needed before estimating reliability.</p></details>
+<aside><strong>Prototype priorities</strong><br>Check both seam heights, then film the turn during the sixth pickup. Compare the existing rear stop with a temporary taller guard. The 111 mm virtual stop still stalled in the matched turn case. A timeout can include a slow-moving queue.</aside>
+</section>
+<section id="files"><small>04 &nbsp; / &nbsp; Project files</small><h2>Build the prototype</h2>
 <p>Print one of each of the seven parts. The left and right frames are mirror images. The assembly still needs physical testing.</p>
 <div class="row"><a class="btn" download href="Dispenser.sc?v=ribbon1">SolidCraft model ↓</a><a class="btn" download href="Dispenser-print.zip?v=ribbon1">7 STLs + guide ↓</a><a download href="Dispenser.json?v=ribbon1">CLI source</a><a href="Assembly.md?v=ribbon1">Assembly notes</a></div>
 <p style="margin-top:1.5em">Rebuild from the command file with<br><code>solidcraft-cli run Dispenser.json --save Rebuilt.sc</code></p>

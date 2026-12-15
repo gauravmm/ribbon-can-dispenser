@@ -8,7 +8,17 @@ from pathlib import Path
 import numpy as np
 
 
-def export(folder, target, start=0, end=None, fps=25, focus=(), speed=1.0, width=960):
+def export(
+    folder,
+    target,
+    start=0,
+    end=None,
+    fps=50,
+    focus=(),
+    speed=1.0,
+    width=960,
+    view="side",
+):
     import mujoco as mj
     from recording import History
     from PIL import Image, ImageDraw, ImageFont
@@ -31,9 +41,15 @@ def export(folder, target, start=0, end=None, fps=25, focus=(), speed=1.0, width
     m.vis.rgba.haze[:] = [0.07, 0.18, 0.20, 1]
     m.vis.global_.orthographic = 1
     m.vis.global_.fovy = 24
+    azimuth, elevation, fovy = {
+        "side": (90, 0, 24),
+        "oblique": (60, -28, 38),
+        "top": (90, -90, 23),
+    }[view]
+    m.vis.global_.fovy = fovy
     camera = mj.MjvCamera()
     mj.mjv_defaultFreeCamera(m, camera)
-    camera.azimuth, camera.elevation, camera.distance = 90, 0, 0.6
+    camera.azimuth, camera.elevation, camera.distance = azimuth, elevation, 0.6
     camera.lookat[:] = [0.215, 0, 0.08]
     for i in range(m.ngeom):
         g = m.geom(i)
@@ -44,7 +60,7 @@ def export(folder, target, start=0, end=None, fps=25, focus=(), speed=1.0, width
             )
         elif not g.name.startswith("pair"):
             if abs(g.pos[1]) > 0.072:
-                g.rgba[3] = 0
+                g.rgba[:] = [0.92, 0.88, 0.76, 0 if view == "side" else 0.26]
             else:
                 g.rgba[:] = [0.99, 0.91, 0.74, 1]
     params = json.loads((Path(folder) / "case.json").read_text())["cad"]["params"]
@@ -95,9 +111,17 @@ def export(folder, target, start=0, end=None, fps=25, focus=(), speed=1.0, width
         mj.Renderer(m, height, width) as renderer,
         subprocess.Popen(cmd, stdin=subprocess.PIPE) as process,
     ):
-        for t in np.arange(start, end + speed / fps, speed / fps):
+        # Include the final pose once, even for a fractional end frame.
+        span = (end - start) * fps / speed
+        for frame in range(int(np.ceil(span - 1e-7)) + 1):
+            t = min(end, start + frame * speed / fps)
             idx = min(int(h.times.searchsorted(t - 1e-8)), len(h.times) - 1)
             data = h.seek(idx)
+            if view == "top":
+                for j in np.flatnonzero(h.active[idx]):
+                    m.geom(f"shell{j}").rgba[3] = (
+                        0.52 if data.xpos[j + 1, 2] > 0.065 else 1
+                    )
             renderer.update_scene(data, camera=camera, scene_option=opt)
             renderer.scene.flags[mj.mjtRndFlag.mjRND_SHADOW] = 0
             pix = renderer.render()
@@ -112,6 +136,50 @@ def export(folder, target, start=0, end=None, fps=25, focus=(), speed=1.0, width
                     height * 0.5 - k * (z - camera.lookat[2]),
                 )
 
+            if view != "side":
+                # Project world-space labels through the actual renderer camera.
+                right = np.cross(lens.forward, lens.up)
+
+                def project(point):
+                    delta = point - camera.lookat
+                    return width / 2 + k * np.dot(
+                        right, delta
+                    ), height / 2 - k * np.dot(lens.up, delta)
+
+                line = [
+                    project(np.array([params["SplitAt"] / 1000, y, 0]))
+                    for y in (-0.078, 0.078)
+                ]
+                pen.line(line, fill="#e9ceb2", width=1)
+                for j in np.flatnonzero(h.active[idx]):
+                    anchor = data.xpos[j + 1].copy()
+                    if view == "top":
+                        anchor[1] += 0.038 if anchor[2] > 0.065 else -0.038
+                    pen.text(
+                        project(anchor),
+                        str(j + 1),
+                        font=label,
+                        fill="#ffffff",
+                        stroke_width=2,
+                        stroke_fill="#12363b",
+                        anchor="mm",
+                    )
+                pen.text(
+                    (18, 22),
+                    f"{data.time:05.2f} s",
+                    font=note,
+                    fill="#f7e7c6",
+                    anchor="lm",
+                )
+                pen.text(
+                    (width - 18, 22),
+                    f"{folder.name}   /   {view.upper()}",
+                    font=note,
+                    fill="#c2dada",
+                    anchor="rm",
+                )
+                process.stdin.write(pic.tobytes())
+                continue
             seam = xy(params["SplitAt"] / 1000, 0)[0]
             for y in range(40, height - 34, 10):
                 pen.line((seam, y, seam, y + 4), fill="#748f92", width=1)
@@ -155,12 +223,26 @@ if __name__ == "__main__":
     p.add_argument("video", type=Path)
     p.add_argument("--start", type=float, default=0)
     p.add_argument("--end", type=float)
-    p.add_argument("--fps", type=int, default=25)
+    p.add_argument("--fps", type=int, default=50)
     p.add_argument("--speed", type=float, default=1)
     p.add_argument("--focus", nargs="+", type=int, default=[])
+    p.add_argument("--view", choices=["side", "oblique", "top", "all"], default="all")
     args = p.parse_args()
     if os.name == "posix" and not os.environ.get("DISPLAY"):
         os.environ.setdefault("MUJOCO_GL", "egl")
-    export(
-        args.case, args.video, args.start, args.end, args.fps, args.focus, args.speed
-    )
+    for view in ["side", "oblique", "top"] if args.view == "all" else [args.view]:
+        output = (
+            args.video
+            if view == "side" or args.view != "all"
+            else args.video.with_name(args.video.stem + "-" + view + args.video.suffix)
+        )
+        export(
+            args.case,
+            output,
+            args.start,
+            args.end,
+            args.fps,
+            args.focus,
+            args.speed,
+            view=view,
+        )

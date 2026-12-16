@@ -1,0 +1,49 @@
+import json
+import unittest
+
+import mujoco as mj
+import numpy as np
+from model import xml
+from run import ROOT
+from search import CONFIG, design, key, sample
+
+
+class SearchTests(unittest.TestCase):
+    def test_common_input_contract(self):
+        c = sample(100326, "A", 44)
+        self.assertEqual(c["dt"], 0.000125)
+        self.assertEqual(c["plan"]["gap_mm"], 5)
+        self.assertTrue(c["closed_turnaround"])
+        self.assertEqual(len(c["cans"]), 9)
+        self.assertTrue(0.58 < c["cans"][7]["yaw_deg"] < 0.6)
+        a, b = sample(100326, "A", 0), sample(100325, "A", 0)
+        self.assertEqual(key(a, []), key(b, []))
+        self.assertNotEqual(key(c, []), key(b, []))
+        self.assertEqual(CONFIG["ranges"]["width_delta"], [-0.5, 0.5])
+
+    def test_guide(self):
+        g = [2, 351, 13, 0.45, 1.35, 108.5]
+        cad = design(g)
+        self.assertEqual(cad["params"]["HalfLane"], 72)
+        case = sample(100325, "B", 0) | {"cad": cad}
+        model = mj.MjModel.from_xml_string(xml(case))
+        for i in range(3):
+            a = model.geom(f"entry{i}_1").pos
+            b = model.geom(f"entry{i}_-1").pos
+            np.testing.assert_allclose(a, b * [1, -1, 1])
+            self.assertTrue(0.042 <= a[0] <= 0.106)
+        self.assertGreater(model.geom("lead_1").size[0], 0.006)
+        with self.assertRaises(AssertionError):
+            design([3, *g[1:]])
+
+    def test_locked_model(self):
+        path = ROOT / "ribbon11.json"
+        if not path.exists():
+            self.skipTest("No selected CAD yet")
+        ref = json.loads(path.read_text())
+        g = json.loads((ROOT.parent / "revision11" / "geometry.json").read_text())
+        candidate = design(g)
+        np.testing.assert_allclose(candidate["positions"], ref["positions"], atol=1e-9)
+        for k in range(3):
+            case = sample(100326, "B", k)
+            self.assertEqual(xml(case | {"cad": candidate}), xml(case | {"cad": ref}))

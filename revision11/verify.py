@@ -1,0 +1,51 @@
+"""Rebuild the selected design and check its SolidCraft bodies, gauges and STLs."""
+
+import json
+import os
+import subprocess
+import sys
+from pathlib import Path
+
+here = Path(__file__).resolve().parent
+repo = here.parent
+os.chdir(here)
+py = sys.executable
+env = os.environ | {"RIBBON_SNAPSHOT": str(repo / "sim" / "ribbon11.json")}
+
+
+def run(*args):
+    subprocess.run(args, check=True, env=env)
+
+
+def solid(commands, *args):
+    run(
+        "solidcraft-cli",
+        "run",
+        commands,
+        *args,
+        "--results",
+        "--json-out",
+        "checks.json",
+    )
+    return json.loads(Path("checks.json").read_text())[-1]
+
+
+run(py, "build.py")
+check = solid("Dispenser.json", "--save", "Dispenser.sc")
+assert not check["count"] and not check["unchecked"]
+d = json.loads(subprocess.check_output(["solidcraft-cli", "eval", "Dispenser.sc"]))
+assert all(b["closed"] for b in d["bodies"]) and len(d["bodies"]) == 15
+for b in d["bodies"]:
+    box = b["bbox"]
+    assert box["max"][0] <= 418.0001 and box["min"][0] >= -0.0001
+    assert box["max"][1] <= 76.0001 and box["min"][1] >= -76.0001
+    assert box["max"][2] < 165
+    print(b["name"], box["max"])
+snap = subprocess.check_output([py, repo / "sim" / "snapshot.py", "Dispenser.sc"])
+Path(env["RIBBON_SNAPSHOT"]).write_bytes(snap)
+run(py, repo / "revision5" / "check_joint.py")
+Path("print").mkdir(exist_ok=True)
+solid(repo / "revision9" / "export.json", "--in", "Dispenser.sc")
+run(py, repo / "revision3" / "check.py")
+solid(repo / "revision9" / "assembled.json", "--in", "Dispenser.sc")
+run(py, repo / "revision4" / "check_webs.py", "--joint")

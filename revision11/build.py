@@ -1,0 +1,167 @@
+"""Generate a closed turnaround with loading guides from the locked v9 history."""
+
+import json
+import math
+import sys
+from pathlib import Path
+
+here = Path(__file__).resolve().parent
+gap, nose, heel, lead, inset, top, *options = json.loads(
+    sys.argv[1] if len(sys.argv) > 1 else (here / "geometry.json").read_text()
+)
+rise, relief, mouth = (options + [0, 0, 0])[:3]
+assert gap == 2
+steps = json.loads((here.parent / "revision9" / "Dispenser.json").read_text())
+commands = []
+
+
+def add(command, **params):
+    commands.append({"command": command, "params": params})
+
+
+def param(name, expression):
+    add("parameters.add", name=name, expression=expression)
+
+
+def extrude(name, plane, offset, points, distance, op, body):
+    add("sketch.create", name=name + " profile", plane=plane, offset=offset)
+    add("sketch.line", points=points, closed=True, infer=False)
+    add("sketch.solve")
+    add("sketch.finish")
+    add("solid.extrude", name=name, distance=distance, operation=op, targets=[body])
+
+
+for step in steps:
+    p = step["params"]
+    name = p.get("name", "")
+    if name.startswith("Return opening"):
+        continue
+    if name == "TurnExtra":
+        p["expression"] = f"{356 - nose:g} mm"
+    if name == "HeelSlope":
+        p["expression"] = f"{heel:g} deg"
+    if name == "Bullnose":
+        for edge in p["edges"]:
+            edge[0] = nose
+    if name == "Loading rail edge":
+        p["edges"][0][2] += (nose - 350) * math.tan(math.radians(2.25))
+    if name == "Swept heel":
+        p["edges"][0][2] += 58 * (
+            math.tan(math.radians(heel)) - math.tan(math.radians(11.5))
+        )
+    if name == "Rear brace relief":
+        p["length"] = "SeamReach+2 mm"
+    if name == "Symmetric half":
+        param("EntryInset", f"{inset:g} mm")
+        param("EntryTop", f"{top:g} mm")
+        param("LeadDepth", f"{lead:g} mm")
+        param("LeadRun", "12 mm")
+        if mouth:
+            param("FeedRelief", f"{relief:g} mm")
+            param("MouthInset", f"{mouth:g} mm")
+            add(
+                "solid.box",
+                name="Upper wall clearance",
+                corner=[80, "-HalfLane-FeedRelief", 104],
+                length="RackDepth-80 mm+1 mm",
+                width="FeedRelief",
+                height=28,
+                operation="cut",
+                targets=["Ribbon"],
+            )
+            extrude(
+                "Entrance cheeks",
+                "XY",
+                "104 mm",
+                [
+                    [41, "-HalfLane-0.2 mm"],
+                    [41, "-HalfLane"],
+                    [57, "-HalfLane+MouthInset"],
+                    [73, "-HalfLane+MouthInset"],
+                    [80, "-HalfLane"],
+                    [80, "-HalfLane-0.2 mm"],
+                ],
+                "18 mm",
+                "join",
+                "Ribbon",
+            )
+        if rise:
+            param("EntryRise", f"{rise:g} mm")
+
+            def surface(x):
+                return f"FeedLipZ-({x} mm-FeedCutoff)*tan(UpperSlope)"
+
+            add("sketch.create", plane="YZ", name="Guide section", offset=89)
+            add(
+                "sketch.line",
+                closed=True,
+                infer=False,
+                points=[
+                    ["-HalfLane", surface(89)],
+                    ["-HalfLane+EntryInset", surface(89)],
+                    ["-HalfLane", surface(89) + "+EntryRise"],
+                ],
+            )
+            add("sketch.solve")
+            add("sketch.finish")
+            for station in (64, 111):
+                apex = f"Guide station {station}"
+                add("sketch.create", plane="YZ", name=apex, offset=station)
+                add("sketch.point", id="apex", point=["-HalfLane", surface(station)])
+                add("sketch.solve")
+                add("sketch.finish")
+                add(
+                    "solid.loft",
+                    name=f"Loading bevel {station}",
+                    sections=[
+                        {"sketch": "Guide section"},
+                        {"sketch": apex, "point": "apex"},
+                    ],
+                    operation="join",
+                    targets=["Ribbon"],
+                )
+        elif inset:
+            extrude(
+                "Loading guide",
+                "XY",
+                "103 mm",
+                [
+                    [42, "-HalfLane-0.2 mm"],
+                    [42, "-HalfLane"],
+                    [75, "-HalfLane+0.6 mm"],
+                    [89, "-HalfLane+EntryInset"],
+                    [106, "-HalfLane"],
+                    [106, "-HalfLane-0.2 mm"],
+                ],
+                "EntryTop-103 mm",
+                "join",
+                "Ribbon",
+            )
+    commands.append(step)
+    if name == "Front" and lead:
+        param(
+            "SeamRailX",
+            "(JointBase-(RampZ-RampStart*tan(LowerSlope))*tan(SeamAngle))/(1+tan(LowerSlope)*tan(SeamAngle))",
+        )
+        param("SeamRailZ", "RampZ+(SeamRailX-RampStart)*tan(LowerSlope)")
+        # Extend the cutting plane slightly beyond the seam so that the cut
+        # reaches the inclined face. Only the front half is machined.
+        extrude(
+            "Return lead-in",
+            "XZ",
+            "-HalfLane",
+            [
+                ["SeamRailX-LeadRun", "-(SeamRailZ-LeadRun*tan(LowerSlope))"],
+                [
+                    "SeamRailX+1 mm",
+                    "-(SeamRailZ-LeadDepth+1 mm*(tan(LowerSlope)-LeadDepth/LeadRun))",
+                ],
+                ["SeamRailX+1 mm", "-(SeamRailZ+1 mm)"],
+                ["SeamRailX-LeadRun", "-(SeamRailZ+1 mm)"],
+            ],
+            "2*HalfLane",
+            "cut",
+            "Front",
+        )
+add("inspect.interference")
+Path("Dispenser.json").write_text(json.dumps(commands, indent=2))

@@ -68,9 +68,12 @@ def xml(case):
         if hasattr(p, "KeyGap"):
             dz = float(np.clip(dz, -p.KeyGap, p.KeyGap))
 
-        def box(label, x, z, l, h, angle=0, web=False):
+        def box(label, x, z, l, h, angle=0, web=False, relief=0):
             w = p.SideWall if web else p.RailReach
             cy = side * (half + w / 2) if web else y
+            if relief:
+                w -= relief
+                cy += side * relief / 2
             out.append(
                 f'<geom name="{label}_{side}" type="box" size="{mm(l / 2, w / 2, h / 2)}" pos="{mm(x, cy, z)}" euler="0 {-angle} 0" rgba=".84 .78 .68 1"/>'
             )
@@ -121,7 +124,23 @@ def xml(case):
                     2,
                     -angle,
                 )
-        rail("lower", start, lower(p, start), low, lower(p, low), 2)
+        lead = getattr(p, "LeadDepth", 0)
+        if lead:
+            # Shave the receiving edge of the front rail at the inclined joint.
+            x = low - p.LeadRun
+            rail("lower", start, lower(p, start), x, lower(p, x), 2)
+            slope = tan(p.LowerSlope) - lead / p.LeadRun
+            extra = lead * tan(p.SeamAngle) / (1 + slope * tan(p.SeamAngle))
+            rail(
+                "lead",
+                x,
+                lower(p, x),
+                low + extra,
+                lower(p, low) - lead + extra * slope,
+                2,
+            )
+        else:
+            rail("lower", start, lower(p, start), low, lower(p, low), 2)
         knee = getattr(p, "RampStart", tx)
         rail("return", low, lower(p, low) + dz, knee, lower(p, knee) + dz, 2)
         if knee < tx:
@@ -163,6 +182,36 @@ def xml(case):
             p.Divider,
         )
         rail("nose", high, upper(p, high) + dz, nx, upper(p, nx) + dz, p.Divider)
+        if getattr(p, "EntryRise", 0):
+            # A tapered bevel on the lip. If one rim drifts outward it rides
+            # up the bevel instead of running into a vertical obstruction.
+            name = f"bank_{side}"
+            corners = [
+                (64, 0, 0),
+                (89, p.EntryInset, 0),
+                (111, 0, 0),
+                (89, 0, p.EntryRise),
+            ]
+            vertices = " ".join(
+                mm(x, side * (half - inset), upper(p, x) + rise)
+                for x, inset, rise in corners
+            )
+            assets.append(f'<mesh name="{name}" vertex="{vertices}"/>')
+            out.append(f'<geom name="{name}" type="mesh" mesh="{name}"/>')
+        elif getattr(p, "EntryInset", 0):
+            # Low guide on each loading lip. The throat lies between the two
+            # frontmost packed stations. The last facet releases the can.
+            points = [(42, 0), (75, 0.6), (89, p.EntryInset), (106, 0)]
+            for j, ((x0, a0), (x1, a1)) in enumerate(zip(points, points[1:])):
+                name = f"entry{j}_{side}"
+                corners = [(x0, -0.2), (x0, a0), (x1, a1), (x1, -0.2)]
+                vertices = " ".join(
+                    mm(x, side * (half - inset), z)
+                    for x, inset in corners
+                    for z in (103, p.EntryTop)
+                )
+                assets.append(f'<mesh name="{name}" vertex="{vertices}"/>')
+                out.append(f'<geom name="{name}" type="mesh" mesh="{name}"/>')
         nz = upper(p, nx) - p.Divider / 2 / cos(p.UpperSlope) + dz
         if modern or hasattr(p, "KeyGap"):
             # Two tangent radii on the end of the 5 mm divider.
@@ -187,6 +236,47 @@ def xml(case):
             hi = p.BraceZ + p.BraceRadius
             box(label + "base", (x + u) / 2, lo / 2 + shift, u - x, lo, web=True)
             x = max(x, p.JawInset)
+            if hasattr(p, "FeedRelief"):
+                # Square the can in the loading bay, then release both ends.
+                relief = p.FeedRelief
+                if label == "front":
+                    box(
+                        "mouthWall",
+                        (x + 80) / 2,
+                        (hi + p.GuideTop) / 2,
+                        80 - x,
+                        p.GuideTop - hi,
+                        web=True,
+                    )
+                    points = [(41, 0), (57, p.MouthInset), (73, p.MouthInset), (80, 0)]
+                    for j, ((x0, d0), (x1, d1)) in enumerate(zip(points, points[1:])):
+                        name = f"mouth{j}_{side}"
+                        vertices = " ".join(
+                            mm(xx, side * (half - dd), z)
+                            for xx, dd in [(x0, -0.2), (x0, d0), (x1, d1), (x1, -0.2)]
+                            for z in (104, 122)
+                        )
+                        assets.append(f'<mesh name="{name}" vertex="{vertices}"/>')
+                        out.append(f'<geom name="{name}" type="mesh" mesh="{name}"/>')
+                    x = 80
+                box(
+                    label + "sill",
+                    (x + u) / 2,
+                    (hi + 104) / 2 + shift,
+                    u - x,
+                    104 - hi,
+                    web=True,
+                )
+                box(
+                    label + "top",
+                    (x + u) / 2,
+                    (104 + p.GuideTop) / 2 + shift,
+                    u - x,
+                    p.GuideTop - 104,
+                    web=True,
+                    relief=relief,
+                )
+                continue
             box(
                 label + "top",
                 (x + u) / 2,
@@ -199,8 +289,12 @@ def xml(case):
         if case.get("closed_turnaround"):
             end = p.RackDepth - p.RibbonBend + p.BraceRadius
             box(
-                "closed", (split + end) / 2, p.BraceZ + dz,
-                end - split, 2 * p.BraceRadius, web=True,
+                "closed",
+                (split + end) / 2,
+                p.BraceZ + dz,
+                end - split,
+                2 * p.BraceRadius,
+                web=True,
             )
 
         if hasattr(p, "KeeperHeight"):
@@ -273,7 +367,7 @@ def xml(case):
         # The raised heel belongs to the narrow supporting lips only.
         # Keep the original v9 approximation reproducible for archived runs.
         def base_web(p, x):
-            if hasattr(p, "KeeperHeight"):
+            if hasattr(p, "KeeperHeight") or hasattr(p, "LeadDepth"):
                 return p.RampZ + (x - p.RampStart) * tan(p.LowerSlope)
             return lower(p, x)
 

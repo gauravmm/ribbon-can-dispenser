@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360" viewBox="0 0 640 360">
+<title>Can sweep · 5,010 positions</title>
+<defs>
+<pattern id="grid" width="28" height="28" patternUnits="userSpaceOnUse"><path d="M28 0H0V28" stroke="#d9e4db" fill="none" stroke-width="1.5"/></pattern>
+<pattern id="hatch" patternUnits="userSpaceOnUse" width="15" height="15"><rect width="15" height="15" fill="#afd6c8"/><path d="M-1 1L1 -1M0 15L15 0M14 16L16 14" stroke="#8cc3b2" stroke-width="2"/></pattern>
+</defs>
+<rect width="640" height="360" fill="#f6f7ef"/>
+<rect width="640" y="80" height="280" fill="url(#grid)"/>
+<g fill="#103b40" font-family="DejaVu Sans, sans-serif" font-weight="bold" font-size="32">
+<text x="26" y="51">Can sweep</text>
+<text x="614" y="50" font-size="26" fill="#a33d18" text-anchor="end">5,010 positions</text>
+<path d="M0 79H640" stroke="#bbd2c9" stroke-width="2"/>
+<g transform="translate(89 320) scale(1.245 -1.245)" stroke-linejoin="round" stroke="#103b40" stroke-width="2">
+<path d="M-52 165H418" stroke-dasharray="7 5" stroke="#53827d"/>
+<path fill="#337b74" d="M0 0V25.5H4V4H34L356 29.05L388 35.55A32.5 32.5 0 0 1 414 67.4V130H418V50A50 50 0 0 0 368 0Z M34 106.54L350.8 94.1Q355.2 91.9 350.8 89.1L34 101.54Z"/>
+<g transform="translate(64 134.38)" stroke="#34776e"><circle r="29" fill="#d6ebe0"/><circle r="24.5" stroke-width="1.1" fill="none"/></g>
+<g transform="translate(190 129.43)" stroke="#34776e"><circle r="29" fill="#d6ebe0"/><circle r="24.5" stroke-width="1.1" fill="none"/></g>
+<g transform="translate(310 124.72)" stroke="#34776e"><circle r="29" fill="#d6ebe0"/><circle r="24.5" stroke-width="1.1" fill="none"/></g>
+<g transform="translate(382 91.89)" stroke="#923518"><circle r="29" fill="#ff9960"/><circle r="24.5" stroke-width="1.1" fill="none"/></g>
+<g transform="translate(298 53.62)" stroke="#34776e"><circle r="29" fill="#d6ebe0"/><circle r="24.5" stroke-width="1.1" fill="none"/></g>
+<g transform="translate(175 44.05)" stroke="#34776e"><circle r="29" fill="#d6ebe0"/><circle r="24.5" stroke-width="1.1" fill="none"/></g>
+<g transform="translate(33 33)" stroke="#34776e"><circle r="29" fill="#d6ebe0"/><circle r="24.5" stroke-width="1.1" fill="none"/></g>
+<path d="M-40 136H64V134.38L352 123.07A31.2 31.2 0 0 0 382 91.89L385 67.4Q385 64.5 382 64L352 57.83L33 33V55.5H-40" fill="none" stroke="#b0441c" stroke-width="3.2" stroke-dasharray="6 4"/>
+<path d="M135 131.6l-15 8v-16zM263 126.5l-15 8v-16zM382 83l-8 15h16zM228 48l15 8v-16zM96 38l15 8v-16zM-42 55.5l15 8v-16z" stroke="none" fill="#a33d18"/>
+</g>
+</g></svg>

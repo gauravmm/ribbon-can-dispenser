@@ -40,7 +40,7 @@ for side, sign in [("left", "-"), ("right", "")]:
         "SeatX-BoltLength",
         sign + "BoltY",
         "BoltZ",
-        3.3,
+        params.get("ThreadBore", 3.4) - 0.1,
         "BoltLength-Grip+2 mm",
     )
 # A flat gauge directly below the top of the central window covers both bevels.

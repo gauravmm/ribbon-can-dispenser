@@ -18,13 +18,17 @@ cases = json.loads((here / "lineage/witnesses.json").read_text())
 files = []
 
 
+for asset in ("rear.png", "rear-v14.png", "span.svg"):
+    shutil.copyfile(root / "revision15" / asset, here / "lineage" / asset)
+
+
 def page(path, title, body):
     base = "../" if "/" in path else ""
     tab = title if path == "index.html" else f"{title} · Ribbon can dispenser"
     html = f"""<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{escape(tab)}</title><link rel="stylesheet" href="{base}lineage/style.css"></head>
 <body><header><a class="brand" href="{base}index.html"><b>◉</b> Ribbon can dispenser</a><nav><a href="{base}index.html#map">Feature map</a><a href="{base}notes/index.html">Notebook</a><a href="{base}notes/skill.html">Design skill</a><a href="{repo}">GitHub ↗</a></nav></header>
-<main>{body}</main><footer><a href="{base}index.html">Ribbon history</a><a href="{base}versions/v14.html">Current design · v14</a><a href="{base}notes/archive.html">Study archive</a></footer></body></html>"""
+<main>{body}</main><footer><a href="{base}index.html">Ribbon history</a><a href="{base}versions/v15.html">Current design · v15</a><a href="{base}notes/archive.html">Study archive</a></footer></body></html>"""
     target = here / path
     target.parent.mkdir(exist_ok=True)
     target.write_text(html + "\n")
@@ -41,7 +45,7 @@ def label(k):
 
 
 def node(k, title, note, branch=False):
-    cls = "branch" if branch else "last" if k == "14" else ""
+    cls = "branch" if branch else "last" if k == "15" else ""
     return f'<a class="node {cls}" href="versions/v{k}.html"><strong>{label(k)} · {title}</strong><span>{note}</span></a>'
 
 
@@ -156,6 +160,14 @@ graph = [
         ),
         None,
     ),
+    (
+        (
+            "15",
+            "Final tweaks and DFM check",
+            "Close rear slots, follow the ramp and give each M4 pilot a flat entry. Repeat all four simulation panels.",
+        ),
+        None,
+    ),
 ]
 flow = "".join(
     '<div class="row">'
@@ -164,6 +176,98 @@ flow = "".join(
     + "</div>"
     for main, alt in graph
 )
+
+
+# Compare only numbered releases with the same 360 original randomized cases.
+# Fresh validation uses other inputs and stays separate from this series.
+def hero_player():
+    modes = '<option value="solid">Solid</option><option value="ghost">Ghost</option><option value="hidden">Hide</option>'
+    return f"""<div class="player">
+<div id="fallback">{video("successful-v15", "Three successful v15 simulations. Four cans load, then separate trials show one and two pickups. Seed 720102.")}</div>
+<figure id="replay" hidden>
+<div class="deck">
+<div class="toolbar"><select id="trial" aria-label="Simulation"></select><strong>✓ PASS</strong></div>
+<canvas aria-label="Rotatable 3D replay of the v15 dispenser" tabindex="0"></canvas>
+<div class="toolbar"><button id="play" type="button">Play</button>
+<input id="seek" type="range" min="0" step="any" value="0" aria-label="Replay time">
+<output id="clock"></output>
+<select id="speed" aria-label="Playback speed"><option value=".25">¼×</option><option value=".5">½×</option><option value="1" selected>1×</option><option value="2">2×</option></select>
+</div></div>
+<div class="layers">
+<label>Cans <select id="cans">{modes}</select></label>
+<label>Dispenser <select id="parts">{modes}</select></label>
+<button type="button" id="reset">Reset view</button>
+<button type="button" id="expand" hidden>Fullscreen</button>
+</div>
+<figcaption>Drag to rotate. Scroll or pinch to zoom. Three separate v15 simulations from seed 720102.</figcaption>
+</figure></div>
+<script src="lineage/viewer.js" defer></script>
+<script src="lineage/player.js" defer></script>"""
+
+
+def success_plot():
+    points = []
+    grid = []
+    marks = []
+
+    def y(rate):
+        return 175 - (rate - 93) * 18
+
+    for rate in (94, 96, 98, 100):
+        grid.append(
+            f'<path d="M64 {y(rate)}H380" stroke="#c1d4cc"/><text x="54" y="{y(rate) + 5}" text-anchor="end">{rate}%</text>'
+        )
+    for i in range(8, 16):
+        count = sum(data[str(i)][3])
+        rate = 100 * count / 360
+        x = 74 + (i - 8) * 42
+        h = y(rate)
+        points.append(f"{x},{h:.2f}")
+        summary = f"v{i} · {count}/360 passed ({rate:.2f}%)"
+        marks.append(f"""<a href="versions/v{i}.html" aria-label="{summary}" data-score="{summary}">
+        <title>{summary}</title><rect x="{x - 20}" y="39" width="40" height="159" fill="transparent"/>
+        <circle cx="{x}" cy="{h:.2f}" r="5.6" fill="#07655f" stroke="#fff" stroke-width="2"/>
+        <text x="{x}" y="195" text-anchor="middle">v{i}</text></a>""")
+    return f"""<figure class="method-media">
+    <svg class="results-plot" viewBox="0 0 400 225" aria-label="Success by version on the original 360 randomized cases. Select a point to see the version." role="group">
+    <text x="17" y="25" font-weight="700">Success rate</text>
+    <path d="M223 20h35" stroke="#ac420d" stroke-dasharray="6 4" stroke-width="2.4"/><text x="265" y="25" fill="#983c12" font-weight="650">99.5% target</text>
+    {"".join(grid)}
+    <path d="M64 {y(99.5)} H380" stroke="#ac420d" stroke-dasharray="6 4" stroke-width="2"/>
+    <polyline points="{" ".join(points)}" stroke="#07655f" stroke-width="3.5" fill="none" stroke-linejoin="round"/>
+    {"".join(marks)}
+    <text x="218" y="217" text-anchor="middle" font-size="13">Design generation</text>
+    </svg><figcaption id="score-label">v15 · 360/360 passed (100.00%)</figcaption></figure>"""
+
+
+def carousel():
+    tests = [
+        (
+            "Can path",
+            "A 58 mm can follows the upper rail, rounds the bend and exits along the lower rail in 5,010 sampled positions.",
+        ),
+        (
+            "Entry bevel",
+            "Four probes check the inlet bevel at x = 94 mm, where it rises 1.2 mm over 1.65 mm.",
+        ),
+        (
+            "Dowel fit",
+            "A 2 mm diameter, 12 mm long pin spans the rail joint inside a 2.1 mm bore.",
+        ),
+        (
+            "M4 fit · v15",
+            "v15 checks both screws. The turnaround has a Ø9 × 3.2 mm head recess and Ø4.5 mm clearance. The clearance extends 2 mm into the front on axis before a flat shoulder and a Ø3.3 mm through pilot extending 5 mm beyond the tip.",
+        ),
+    ]
+    slides = "".join(
+        f'<img src="lineage/method/test-{n}.svg" width="800" height="450" alt="{alt}" data-caption="{name}">'
+        for n, (name, alt) in enumerate(tests, 1)
+    )
+    return f"""<figure class="method-media" id="test-carousel" role="group" aria-label="Geometry tests" aria-roledescription="carousel">
+    <div class="test-strip" tabindex="0" aria-label="{len(tests)} tests. Swipe or use the arrow keys.">{slides}</div>
+    <figcaption><button type="button" aria-label="Previous geometry test">←</button>
+    <span aria-live="polite" aria-atomic="true">1 / {len(tests)} · {tests[0][0]}</span>
+    <button type="button" aria-label="Next geometry test">→</button></figcaption></figure>"""
 
 
 def table():
@@ -177,7 +281,7 @@ def table():
             + f"<td>{sum(scores)}/{3 * n}</td>"
         )
         rows += f'<tr><td><a href="versions/v{k}.html">{label(k)} · {title}</a></td>{stats}</tr>'
-    return f'<div class="scroll"><table><thead><tr><th>Original samples</th><th>Load</th><th>One</th><th>Two</th><th>Total</th></tr></thead><tbody>{rows}<tr class="end"><td>v14 · fresh validation</td><td>197/200</td><td>200/200</td><td>200/200</td><td>597/600</td></tr></tbody></table></div>'
+    return f'<div class="scroll"><table><thead><tr><th>Original samples</th><th>Load</th><th>One</th><th>Two</th><th>Total</th></tr></thead><tbody>{rows}<tr class="end"><td>v14 · fresh validation</td><td>197/200</td><td>200/200</td><td>200/200</td><td>597/600</td></tr><tr class="end"><td>v15 · same inputs</td><td>197/200</td><td>200/200</td><td>200/200</td><td>597/600</td></tr></tbody></table></div>'
 
 
 page(
@@ -185,17 +289,20 @@ page(
     "Agentic CAD",
     f"""
 <div class="hero"><div>
-<h1>Agentic CAD</h1><p>Two printed parts guide cans down a pair of sloping tracks. Explore how the design reached <strong>597 passes in 600 fresh simulations</strong> and where it still jams.</p>
-<div class="buttons"><a class="btn" href="notes/skill.html">Read the design skill ↗</a><a class="btn secondary" href="search/v14.zip">Get v14 CAD + STL</a></div></div>
-{video("successful-v14", "Three successful v14 simulations. Four cans load, then separate trials show one and two pickups. Seed 720102.")}</div>
+<h1>Agentic CAD</h1><p>Two printed parts guide cans down a pair of sloping tracks. Explore how the design reached <strong>597 passes in 600 validation trials</strong> and where it still jams.</p>
+<div class="buttons"><a class="btn" href="notes/skill.html">Read the design skill ↗</a><a class="btn secondary" href="search/v15.zip">Get v15 CAD + STL</a><a href="versions/v15.html">v15 · Final tweaks and DFM check</a></div></div>
+{hero_player()}</div>
 <section id="method" aria-labelledby="method-title">
 <h2 id="method-title">How we make CAD agentic</h2>
 <p>We give the agent an editable model, physical constraints and a definition of success. It can then change a dimension, test the result and use each failure to decide what to try next.</p>
 <ol class="method-steps">
-<li><h3>Test the geometry</h3><p>Turn design rules into <a href="notes/acceptance.html">executable tests</a>. For Ribbon, the agent checks that the parts fit together and moves a virtual can along a fixed path to catch interference before running physics.</p></li>
-<li><h3>Search for jams</h3><p>A <a href="notes/policy.html">simulation fuzzer</a> varies geometry, friction, shelf tilt and loading angle. It samples near known jams while keeping the original cases. We aim for 40–50% failures during discovery so the agent gets plenty of examples to diagnose.</p></li>
-<li><h3>Measure success</h3><p>The agent compares fixes on identical inputs, then tests the best design on fresh trials. Our target was <a href="#results">99.5% successful sequences</a> across three tasks. An escape or a can rising above 165 mm disqualifies the design.</p></li>
+<li><h3>Test the geometry</h3>{carousel()}<p>Turn design rules into <a href="notes/acceptance.html">executable tests</a>. For Ribbon, the agent moves a can along a fixed path and checks the joints. The M4 gauge checks the head recess, shaft clearance and flat entry to the smaller pilot hole.</p></li>
+<li><h3>Search for jams</h3>
+<figure class="method-media"><video id="jams" poster="lineage/method/jams.jpg" controls muted playsinline loop preload="none" src="lineage/method/jams.mp4" aria-label="Rear escape, entrance pinch and seam catch, three seconds each"></video>
+<figcaption>Three failures · 3 seconds each</figcaption></figure><p>A <a href="notes/policy.html">simulation fuzzer</a> varies geometry, friction, shelf tilt and loading angle. It samples near known jams while keeping the original cases. We aim for 40–50% failures during discovery so the agent gets plenty of examples to diagnose.</p></li>
+<li><h3>Measure success</h3>{success_plot()}<p>Each generation faces the same 360 trials. The agent then checks the best design on fresh inputs. v14 passed <a href="#results">597 of 600 fresh trials</a>, meeting the 99.5% target. v15 matched it on the same inputs. An escape or a can rising above 165 mm disqualifies the design.</p></li>
 </ol>
+<script src="lineage/method.js" defer></script>
 <p class="method-example"><strong>One fix in practice.</strong> When a can caught at the joint, the agent tested a shallow lead-in and a wall recess separately. They cleared 43 and 44 of the same 50 difficult cases. A deeper combination cleared 48 and became part of <a href="versions/v14.html">v14</a>.</p>
 </section>
 <section id="map"><h2>How the features evolved</h2><p>Follow the green path down to the current design. Orange branches show alternatives and why they were dropped or partly reused. Select any step for a perspective replay.</p><div class="flow">{flow}</div></section>
@@ -220,7 +327,7 @@ for idx, (k, (title, change, result, scores, clips)) in enumerate(data.items()):
 
     extras = (
         f'<a href="../notes/assembly-{rev}.html">Assembly notes</a>'
-        if rev in ("1", "2", "3", "4", "5", "14")
+        if rev in ("1", "2", "3", "4", "5", "14", "15")
         else ""
     )
     extras += (
@@ -228,8 +335,15 @@ for idx, (k, (title, change, result, scores, clips)) in enumerate(data.items()):
         if k != "9c"
         else '<a href="../closed/public/Comparison.html">Closed-wall study</a>'
     )
-    if k == "14":
-        extras += '<a class="btn" href="../search/v14.zip">CAD and print files</a>'
+    if k in ("14", "15"):
+        extras += f'<a class="btn" href="../search/v{k}.zip">CAD and print files</a>'
+    dfm = ""
+    if k == "15":
+        dfm = """<section><h2>Checking the printed parts</h2>
+<div class="clips"><figure><img src="../lineage/method/test-4.svg" alt="M4 gauge with a perpendicular shoulder inside the front block"><figcaption>The Ø4.5 mm bore extends 2 mm past the joint on axis. The Ø3.3 mm pilot leaves 14 mm for engagement and 5 mm beyond the tip.</figcaption></figure>
+<figure><img src="../lineage/span.svg" alt="Old span falls below the new edge at the ramp"><figcaption>The span now meets the rail along both edges. Its end stays at 379.5 mm, just before the heel curve.</figcaption></figure></div>
+<p>We checked both screw seats, probed the rear skin at 2,352 points and swept a can through 5,010 positions. The <a href="../notes/steps.html">square step check</a> reports 28 sidewall spans under 1 mm for review, including two entrance projections. The recess shoulders remain square.</p>
+<p><a href="../notes/assembly-15.html">See the rear wall before and after the fix</a> · <a href="../notes/acceptance.html">Review the regression results</a></p></section>"""
     links = "".join(
         f'<a href="v{j}.html">{label(j)} · {data[j][0]}</a>'
         for j in list(data)[max(0, idx - 1) : idx + 2]
@@ -238,7 +352,7 @@ for idx, (k, (title, change, result, scores, clips)) in enumerate(data.items()):
     page(
         f"versions/v{k}.html",
         label(k) + " · " + title,
-        f"""<div class="intro"><small>Design history &nbsp; / &nbsp; {label(k)}</small><h1>{title}</h1><p>{change}</p><p>{result}</p><div class="buttons">{extras}</div></div>
+        f"""<div class="intro"><small>Design history &nbsp; / &nbsp; {label(k)}</small><h1>{title}</h1><p>{change}</p><p>{result}</p><div class="buttons">{extras}</div></div>{dfm}
 <h2>Failure replay</h2><p class="muted">Orange marks the affected can. The camera moves around recorded poses to expose depth. Clips show the onset of a failure. The eval follows the full sequence.</p>{caption}<div class="clips">{"".join(clip(t) for t in clips)}</div>
 <p><a href="../index.html#results">Compare results</a> · <a href="../notes/acceptance.html">Check definitions</a></p><section><h3>Nearby revisions</h3><nav>{links}</nav></section>""",
     )
@@ -251,7 +365,8 @@ notes = {
     "search": ("Campaigns and results", here / "search/README.md"),
     "simulation": ("Earlier trials and modeling assumptions", root / "sim/README.md"),
 }
-for n in (1, 2, 3, 4, 5, 14):
+notes["steps"] = ("Square step inspection", root / "revision15/SquareSteps.md")
+for n in (1, 2, 3, 4, 5, 14, 15):
     notes[f"assembly-{n}"] = (f"v{n} assembly", root / f"revision{n}/Assembly.md")
 
 
@@ -269,6 +384,8 @@ for slug, (title, src) in notes.items():
         "../../../studies/search/README.md": "search.html",
         "../../../studies/index.html": "../index.html",
         "references/dispenser.md": "example.html",
+        "SquareSteps.md": "steps.html",
+        **{a: "../lineage/" + a for a in ("rear.png", "rear-v14.png", "span.svg")},
         "v14.zip": "../search/v14.zip",
         "trials.csv": "../search/trials.csv",
         "../../revision14/detail.png": "../lineage/detail.png",
@@ -305,7 +422,7 @@ page(
         )
         + "</ul>"
         for heading, slugs in [
-            ("Method", ["skill", "example", "acceptance", "policy"]),
+            ("Method", ["skill", "example", "acceptance", "steps", "policy"]),
             ("Experiments", ["search", "simulation"]),
             (
                 "Assembly and print notes",
@@ -332,9 +449,27 @@ def stage(dest):
         files
         + [
             "lineage/style.css",
+            "lineage/method.js",
+            "lineage/player.js",
+            "lineage/viewer.js",
+            "lineage/vendor/three-license.txt",
+            "lineage/vendor/three.core.min.js",
+            "lineage/vendor/three.module.min.js",
+            "lineage/hero/motion.json",
+            "lineage/hero/front.bin",
+            "lineage/hero/turn.bin",
+            "lineage/method/jams.mp4",
+            "lineage/method/jams.jpg",
+            *(f"lineage/method/test-{i}.svg" for i in range(1, 5)),
             "lineage/detail.png",
             "lineage/witnesses.json",
             "search/v14.zip",
+            "search/v15.zip",
+            *(
+                f"search/v15-{name}.jsonl.gz"
+                for name in ("original", "validation", "stress", "sensitivity")
+            ),
+            *(f"lineage/{a}" for a in ("rear.png", "rear-v14.png", "span.svg")),
             "search/trials.csv",
             "closed/public/Comparison.html",
             "closed/public/Trial-records.zip",

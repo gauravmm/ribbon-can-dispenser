@@ -45,7 +45,7 @@ class Geometry(unittest.TestCase):
         self.assertGreater(p["RackDepth"] - p["EndWall"] - p["NoseX"], p["CanDia"])
 
     def test_revision_inventory(self):
-        for n in range(1, 15):
+        for n in range(1, 16):
             with self.subTest(revision=n):
                 src = REPO / f"revision{n}"
                 snapshot = json.loads((ROOT / f"ribbon{n}.json").read_text())

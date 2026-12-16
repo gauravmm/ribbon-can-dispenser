@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360" viewBox="0 0 640 360">
+<title>M4 screw gauge · v15</title>
+<desc>The turnaround takes the head and shaft clearances. The clearance continues inside the front and meets the through pilot at a flat shoulder perpendicular to the screw axis.</desc>
+<defs>
+<pattern id="grid" width="28" height="28" patternUnits="userSpaceOnUse"><path d="M28 0H0V28" stroke="#d9e4db" fill="none" stroke-width="1.5"/></pattern>
+<pattern id="hatch" patternUnits="userSpaceOnUse" width="15" height="15"><rect width="15" height="15" fill="#afd6c8"/><path d="M-1 1L1 -1M0 15L15 0M14 16L16 14" stroke="#8cc3b2" stroke-width="2"/></pattern>
+</defs>
+<rect width="640" height="360" fill="#f6f7ef"/>
+<rect width="640" y="80" height="280" fill="url(#grid)"/>
+<g fill="#103b40" font-family="DejaVu Sans, sans-serif" font-weight="bold" font-size="32">
+<text x="26" y="51">M4 screw gauge</text>
+<text x="614" y="50" font-size="25" fill="#a33d18" text-anchor="end">v15</text>
+<path d="M0 79H640" stroke="#bbd2c9" stroke-width="2"/>
+<g stroke="#103b40" stroke-width="3">
+<path d="M35 141H300L385 289H35Z" fill="url(#hatch)"/>
+<path d="M300 141H595V289H385Z" fill="#70b7a9"/>
+</g>
+<path d="M35 190.84H313.5V182.05H548.1V149.04H595V280.96H548.1V247.95H313.5V239.16H35Z" fill="#ffab70" stroke="#a33d18" stroke-width="3"/>
+<path d="M35 193H108V237H35Z" fill="#ffe4c4"/>
+<path d="M108 188V245" stroke="#a33d18" stroke-width="3" stroke-dasharray="6 4"/>
+<g font-size="25" text-anchor="middle">
+<text x="154" y="121">Front · pilot</text>
+<text x="470" y="121">Turnaround</text>
+<text x="216" y="224" fill="#65250e">Ø3.3</text>
+<text x="440" y="224" fill="#65250e">Ø4.5</text>
+<text x="572" y="215" transform="rotate(-90 572 215)" fill="#65250e">Ø9</text>
+<path d="M313.5 240V303M72 222V303H99M571 266V303H544" fill="none" stroke="#103b40" stroke-width="3"/>
+<text x="97" y="334">5 past tip</text>
+<text x="295" y="334">Entry · 2</text>
+<text x="497" y="334">Head · 3.2 deep</text>
+</g></g></svg>

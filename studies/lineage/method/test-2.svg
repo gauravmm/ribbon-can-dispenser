@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360" viewBox="0 0 640 360">
+<title>Inlet profile · x = 94 mm</title>
+<defs>
+<pattern id="grid" width="28" height="28" patternUnits="userSpaceOnUse"><path d="M28 0H0V28" stroke="#d9e4db" fill="none" stroke-width="1.5"/></pattern>
+<pattern id="hatch" patternUnits="userSpaceOnUse" width="15" height="15"><rect width="15" height="15" fill="#afd6c8"/><path d="M-1 1L1 -1M0 15L15 0M14 16L16 14" stroke="#8cc3b2" stroke-width="2"/></pattern>
+</defs>
+<rect width="640" height="360" fill="#f6f7ef"/>
+<rect width="640" y="80" height="280" fill="url(#grid)"/>
+<g fill="#103b40" font-family="DejaVu Sans, sans-serif" font-weight="bold" font-size="32">
+<text x="26" y="51">Inlet profile</text>
+<text x="614" y="50" font-size="26" fill="#a33d18" text-anchor="end">x = 94 mm</text>
+<path d="M0 79H640" stroke="#bbd2c9" stroke-width="2"/>
+<path d="M-4 265H180L400 105V74H645V366H-4Z" fill="url(#hatch)" stroke="#103b40" stroke-width="4"/>
+<path d="M180 265L400 105V265Z" fill="#ffc593" stroke="#a33d18" stroke-width="3"/>
+<path d="M356 98V137" stroke="#a33d18" stroke-width="3" stroke-dasharray="8 6"/><circle cx="356" cy="137" r="8" stroke="#f6f7ef" stroke-width="3" fill="#b64414"/>
+<path d="M323 98V161" stroke="#a33d18" stroke-width="3" stroke-dasharray="8 6"/><circle cx="323" cy="161" r="8" stroke="#f6f7ef" stroke-width="3" fill="#b64414"/>
+<path d="M246 98V217" stroke="#a33d18" stroke-width="3" stroke-dasharray="8 6"/><circle cx="246" cy="217" r="8" stroke="#f6f7ef" stroke-width="3" fill="#b64414"/>
+<path d="M147.00000000000003 98V265" stroke="#a33d18" stroke-width="3" stroke-dasharray="8 6"/><circle cx="147.00000000000003" cy="265" r="8" stroke="#f6f7ef" stroke-width="3" fill="#b64414"/>
+<path d="M180 278V318M400 278V318M180 308H400M412 105H462M412 265H462M451 105V265" stroke="#103b40" stroke-width="3"/>
+<rect x="213" y="287" width="154" height="42" rx="7" fill="#f6f7ef"/><rect x="468" y="164" width="146" height="42" rx="7" fill="#f6f7ef"/>
+<g font-size="26" text-anchor="middle"><text x="290" y="317">1.65 mm</text><text x="541" y="194">1.2 mm</text></g>
+</g></svg>

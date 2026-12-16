@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360" viewBox="0 0 640 360">
+<title>Dowel fit · Ø 2.1 mm bore</title>
+<defs>
+<pattern id="grid" width="28" height="28" patternUnits="userSpaceOnUse"><path d="M28 0H0V28" stroke="#d9e4db" fill="none" stroke-width="1.5"/></pattern>
+<pattern id="hatch" patternUnits="userSpaceOnUse" width="15" height="15"><rect width="15" height="15" fill="#afd6c8"/><path d="M-1 1L1 -1M0 15L15 0M14 16L16 14" stroke="#8cc3b2" stroke-width="2"/></pattern>
+</defs>
+<rect width="640" height="360" fill="#f6f7ef"/>
+<rect width="640" y="80" height="280" fill="url(#grid)"/>
+<g fill="#103b40" font-family="DejaVu Sans, sans-serif" font-weight="bold" font-size="32">
+<text x="26" y="51">Dowel fit</text>
+<text x="614" y="50" font-size="26" fill="#a33d18" text-anchor="end">Ø 2.1 mm bore</text>
+<path d="M0 79H640" stroke="#bbd2c9" stroke-width="2"/>
+<path d="M-4 112L644 138V328L-4 302Z" fill="url(#hatch)" stroke="#103b40" stroke-width="4"/>
+<path d="M264 123L644 138V328L376 317Z" fill="#70b7a9" stroke="#103b40" stroke-width="4"/>
+<rect x="73" y="180.1" width="494" height="79.8" fill="#f6f7ef" stroke="#103b40" stroke-width="3"/>
+<rect x="92" y="182" width="456" height="76" rx="2" fill="#ffab70" stroke="#a33d18" stroke-width="3"/>
+<path d="M95 195H545" stroke="#ffd8aa" stroke-width="9"/>
+<path d="M95 248H545" stroke="#e18046" stroke-width="13"/>
+<path d="M92 170V110M548 170V110M92 119H548M9 182H65M9 258H65M24 182V258" stroke="#103b40" stroke-width="3"/>
+<rect x="251" y="97" width="138" height="44" rx="6" fill="#f6f7ef"/>
+<g font-size="28" text-anchor="middle"><text x="320" y="129">12 mm</text><text x="320" y="230" fill="#65250e">Ø 2 mm</text></g>
+</g></svg>

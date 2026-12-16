@@ -36,7 +36,11 @@ def solid(commands, *args):
     return json.loads(Path("checks.json").read_text())[-1]
 
 
-run(py, here / "build.py", (source / "geometry.json").read_text())
+run(
+    py,
+    (source if rev == 15 else here) / "build.py",
+    (source / "geometry.json").read_text(),
+)
 check = solid("Dispenser.json", "--save", "Dispenser.sc")
 assert not check["count"] and not check["unchecked"]
 d = json.loads(subprocess.check_output(["solidcraft-cli", "eval", "Dispenser.sc"]))
@@ -58,3 +62,5 @@ run(py, repo / "revision4" / "check_webs.py", "--joint")
 run(py, here / "check_inlet.py")
 if rev >= 14:
     run(py, repo / "revision3/sweep.py", ".")
+if rev == 15:
+    run(py, source / "check_cleanup.py")

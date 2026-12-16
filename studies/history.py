@@ -188,6 +188,16 @@ page(
 <h1>Agentic CAD</h1><p>Two printed parts guide cans down a pair of sloping tracks. Explore how the design reached <strong>597 passes in 600 fresh simulations</strong> and where it still jams.</p>
 <div class="buttons"><a class="btn" href="notes/skill.html">Read the design skill ↗</a><a class="btn secondary" href="search/v14.zip">Get v14 CAD + STL</a></div></div>
 {video("successful-v14", "Three successful v14 simulations. Four cans load, then separate trials show one and two pickups. Seed 720102.")}</div>
+<section id="method" aria-labelledby="method-title">
+<h2 id="method-title">How we make CAD agentic</h2>
+<p>We give the agent an editable model, physical constraints and a definition of success. It can then change a dimension, test the result and use each failure to decide what to try next.</p>
+<ol class="method-steps">
+<li><h3>Test the geometry</h3><p>Turn design rules into <a href="notes/acceptance.html">executable tests</a>. For Ribbon, the agent checks that the parts fit together and moves a virtual can along a fixed path to catch interference before running physics.</p></li>
+<li><h3>Search for jams</h3><p>A <a href="notes/policy.html">simulation fuzzer</a> varies geometry, friction, shelf tilt and loading angle. It samples near known jams while keeping the original cases. We aim for 40–50% failures during discovery so the agent gets plenty of examples to diagnose.</p></li>
+<li><h3>Measure success</h3><p>The agent compares fixes on identical inputs, then tests the best design on fresh trials. Our target was <a href="#results">99.5% successful sequences</a> across three tasks. An escape or a can rising above 165 mm disqualifies the design.</p></li>
+</ol>
+<p class="method-example"><strong>One fix in practice.</strong> When a can caught at the joint, the agent tested a shallow lead-in and a wall recess separately. They cleared 43 and 44 of the same 50 difficult cases. A deeper combination cleared 48 and became part of <a href="versions/v14.html">v14</a>.</p>
+</section>
 <section id="map"><h2>How the features evolved</h2><p>Follow the green path down to the current design. Orange branches show alternatives and why they were dropped or partly reused. Select any step for a perspective replay.</p><div class="flow">{flow}</div></section>
 <section><h2>Where the cans stopped</h2><div class="clips">{video("v13", "v13 · A skewed can meets both edges of the rear sill.")}{video("v14", "v14 · A remaining loading failure at the entrance.")}</div></section>
 <section id="results"><h2>Performance by version</h2><p>The original tests load four cans onto five, remove one from thirteen or remove two from eight. Early versions used one sample of 60 per task. From v8 onward the comparison uses two samples. Controls and targeted stress cases are separate.</p>{table()}<p>All three failures in the final validation were loads. The observed 99.5% applies to this equal mix of simulated tasks. A physical prototype still needs friction, fit and shelf clearance checks.</p></section>

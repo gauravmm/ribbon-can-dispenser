@@ -46,6 +46,17 @@ def design(g, exact=True):
         p.update(ReturnRelief=g[13], SillTop=g[14])
     if len(g) > 15:
         p["StopExtra"] = g[15]
+    if len(g) > 19:
+        length, tolerance = g[19:]
+        half = (length + tolerance) / 2 + gap
+        p.update(
+            CanLength=length,
+            LengthTolerance=tolerance,
+            HalfLane=half,
+            BoltY=half - 32,
+            PinY=half - p["RailReach"] / 2,
+            StopY=half - p["RailReach"] / 2,
+        )
     if len(g) > 18:
         p["UpperLead"] = g[18]
     if len(g) > 17:

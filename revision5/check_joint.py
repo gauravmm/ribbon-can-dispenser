@@ -44,7 +44,8 @@ for side, sign in [("left", "-"), ("right", "")]:
         "BoltLength-Grip+2 mm",
     )
 # A flat gauge directly below the top of the central window covers both bevels.
-for y in (-77, 71):
+half = params.get("HalfLane", 72)
+for y in (-half - 5, half - 1):
     name = "Window " + str(y)
     commands.append(
         dict(

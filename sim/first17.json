@@ -1,0 +1,121 @@
+{
+  "seed": 180001,
+  "dt": 0.000125,
+  "time_limit_s": 8.0,
+  "hold_s": 0.4,
+  "load_interval_s": 0.85,
+  "nominal": {
+    "stop_delta": 0,
+    "end_inset": 0,
+    "diameter": 57.6,
+    "length": 146.2,
+    "mass_g": 343,
+    "offset": 0,
+    "yaw_deg": 0,
+    "push_m_s": 0,
+    "drop": 0.15,
+    "pitch_deg": 0,
+    "roll_deg": 0,
+    "step": 0,
+    "twist": 0,
+    "width_delta": 0,
+    "friction": 0.25,
+    "rolling_mm": 0.15,
+    "inertia_factor": 0.5,
+    "entry_delta": 0
+  },
+  "ranges": {
+    "diameter": [
+      57.4,
+      57.8
+    ],
+    "mass_g": [
+      337,
+      347
+    ],
+    "offset": [
+      -0.8,
+      0.8
+    ],
+    "yaw_deg": [
+      -0.6,
+      0.6
+    ],
+    "push_m_s": [
+      0,
+      0.12
+    ],
+    "drop": [
+      0.1,
+      1
+    ],
+    "pitch_deg": [
+      -0.75,
+      0.75
+    ],
+    "roll_deg": [
+      -0.5,
+      0.5
+    ],
+    "step": [
+      -0.35,
+      0.35
+    ],
+    "twist": [
+      -0.12,
+      0.12
+    ],
+    "width_delta": [
+      -0.5,
+      0.5
+    ],
+    "friction": [
+      0.12,
+      0.4
+    ],
+    "rolling_mm": [
+      0.04,
+      0.5
+    ],
+    "inertia_factor": [
+      0.04,
+      0.51
+    ],
+    "length": [
+      145.7,
+      146.7
+    ]
+  },
+  "profiles": {
+    "A": {
+      "mode": "packed",
+      "pair": "turn1",
+      "count": 9,
+      "plan": {
+        "initial": 5,
+        "pickups": 0,
+        "gap_mm": 5
+      }
+    },
+    "B": {
+      "mode": "packed",
+      "pair": "turn1",
+      "count": 13,
+      "plan": {
+        "initial": 13,
+        "pickups": 1,
+        "gap_mm": 5
+      }
+    },
+    "C": {
+      "mode": "packed",
+      "pair": "turn1",
+      "count": 8,
+      "plan": {
+        "initial": 8,
+        "pickups": 2,
+        "gap_mm": 5
+      }
+    }
+  }
+}

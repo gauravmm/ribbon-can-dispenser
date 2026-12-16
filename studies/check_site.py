@@ -45,6 +45,7 @@ def check_player(root):
     cases = [("A-000", 5, 9), ("B-000", 13, 12), ("C-000", 8, 6)]
     for clip, (case, initial, final) in zip(motion["clips"], cases, strict=True):
         assert clip["id"] == case
+        assert all(can[1] == 146.2 for can in clip["cans"])
         frames = clip["frames"]
         assert sum(map(bool, frames[0])) == initial
         assert sum(map(bool, frames[-1])) == final
@@ -90,31 +91,61 @@ def check_release(root):
 def check_campaigns(root):
     witnesses = json.loads((root / "lineage/witnesses.json").read_text())
     motion = json.loads((root / "lineage/hero/motion.json").read_text())
-    for version, seed, scores in (
-        (16, 720103, [197, 200, 200]),
-        (17, 720104, [199, 200, 200]),
+    home = (root / "index.html").read_text()
+    for version, panel, seed in (
+        (16, "fresh", 720103),
+        (17, "previous", 720104),
+        (17, "mixed", 720104),
     ):
         case, status = witnesses[str(version)]
         digest = case["cad"]["sha256"]
         with zipfile.ZipFile(root / f"campaigns/v{version}/Results.zip") as bundle:
-            trials = list(map(json.loads, bundle.open("fresh.jsonl")))
+            if version == 17:
+                outcome = json.loads(bundle.read("outcome.json"))
+                assert outcome["accepted"] is False and outcome["holdout"] == "sealed"
+                assert len(outcome["panels"]["stress"]["misses"]) == 3
+                assert "fresh.jsonl" not in bundle.namelist()
+                assert json.loads(bundle.read("lock.json"))["seed"] == 720105
+                assert (
+                    bundle.read("Trials.csv")
+                    == (root / "campaigns/v17/Trials.csv").read_bytes()
+                )
+            trials = list(map(json.loads, bundle.open(panel + ".jsonl")))
             assert all(
                 r["snapshot"] == digest and r["revision"] == version for r in trials
             )
             assert len(trials) == 603 and all(
                 r["case"]["seed"].split(":")[0] == str(seed) for r in trials
             )
-            for task, count in zip("ABC", scores, strict=True):
+            scores = []
+            for task in "ABC":
                 rows = [r for r in trials if r["case"]["id"].startswith(task)]
-                assert (
-                    len(rows) == 201
-                    and sum(r["result"]["status"] == "pass" for r in rows) == count + 1
-                )
+                assert len(rows) == 201
+                scores.append(sum(r["result"]["status"] == "pass" for r in rows) - 1)
                 assert any(
                     r["case"]["id"] == task + "-000" and r["result"]["status"] == "pass"
                     for r in rows
                 )
-            panel = "stress" if version == 16 else "fresh"
+            if version == 16:
+                assert scores == [197, 200, 200]
+            else:
+                label = (
+                    "146.2 mm · replay"
+                    if panel == "previous"
+                    else "mixed lengths · reused"
+                )
+                cells = "".join(f"<td>{n}/200</td>" for n in scores)
+                assert f"{label} 720104</td>{cells}<td>{sum(scores)}/600</td>" in home
+                lengths = {can["length"] for r in trials for can in r["case"]["cans"]}
+                if panel == "previous":
+                    assert lengths == {146.2}
+                else:
+                    assert (
+                        len(lengths) > 600
+                        and min(lengths) >= 145.7
+                        and max(lengths) <= 146.7
+                    )
+            panel = "stress"
             assert any(
                 row["case"] == {k: v for k, v in case.items() if k != "cad"}
                 and row["result"]["status"] == status
@@ -136,8 +167,12 @@ def check_campaigns(root):
         assert (
             bundle.read("Joint.html") == (root / "lineage/hero/joint.html").read_bytes()
         )
-    home = (root / "index.html").read_text()
-    assert home.count("data-score=") == 10 and "599/600" in home
+        assert (
+            bundle.read("physics/Results.zip")
+            == (root / "campaigns/v17/Results.zip").read_bytes()
+        )
+        assert len(json.loads(bundle.read("Fit.json"))) == 87
+    assert home.count("data-score=") == 10 and "three stress cases" in home
     assert "successful-v17.mp4" in home and (root / "lineage/hero/embed.html").is_file()
 
 

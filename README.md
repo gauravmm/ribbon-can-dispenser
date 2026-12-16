@@ -2,15 +2,15 @@
 
 A gravity-fed dispenser for thirteen cans with two main prints and two keyed pickup stops. The [interactive design history](https://gauravmm.github.io/ribbon-can-dispenser/) follows the design branches and shows the remaining jams.
 
-**[Read the iterative hardware design skill](skills/iterative-hardware-designs/SKILL.md)** · [Get the v17 CAD and print files](studies/search/v17.zip) · [Assembly instructions](revision16/README.md#assemble-the-stops)
+**[Read the iterative hardware design skill](skills/iterative-hardware-designs/SKILL.md)** · [Get the v17 CAD and print files](studies/search/v17.zip) · [Assembly instructions](revision17/README.md#assemble-the-stops)
 
 [![Watch the interactive v17 loading and pickup sequences](studies/lineage/media/v17-leader.png)](https://gauravmm.github.io/ribbon-can-dispenser/)
 
 ## What was verified
 
-[v17 · Lower loading guide](revision17/README.md) passed 599/600 fresh simulated sequences. Loading passed 199/200, single pickup 200/200 and double pickup 200/200. All 360 original trials and all controls passed. The [report](revision17/physics/Report.md) details the remaining jams and sensitivity to timestep. Read [the story behind the project](https://gauravmanek.com/blog/2026/agentic-cad/).
+[v17 · Lower loading guide](revision17/README.md) is a **prototype for 146.2 ± 0.5 mm cans**. All 87 fit trials and 360 original regression cases passed. Three of 165 targeted stress cases stalled, including a new failure near the bend. The mixed-length replay passed 597/600, but two trials reached **165.06 mm**, above the 165 mm limit. The [reliability report](revision17/physics/Report.md) explains why the independent sample stayed sealed and lists the diagnostic replays.
 
-The assembled dispenser measures 420 mm deep and 152 mm wide. A 58 × 140 mm gauge passed the fixed insertion path under a 165 mm shelf by 0.543 mm. Check the closed door, printed fit and real can friction before relying on these modeled results.
+The assembled dispenser measures 420 × 158.7 × 130 mm (depth × width × frame height). Allow 165 mm of shelf height for loading and use. A 58 × 146.7 mm gauge cleared the fixed insertion path by 0.543 mm. Check the closed door, printed fit and actual can friction before relying on these results.
 
 ## Find an earlier design
 
@@ -28,10 +28,12 @@ Run on Linux with Python 3.12, make and `solidcraft-cli` on PATH. The pinned MuJ
 python3.12 -m venv sim/.venv312
 sim/.venv312/bin/python -m pip install -r sim/requirements.txt
 make test
-make evals
+make replay
 ```
 
-`make test` covers geometry, the fixed-path sweep, release consistency and simulator regressions. `make evals` reruns 2,355 v17 panel cases including repeated inputs, 22 paired diagnostic runs and 24 historical witnesses. It prints a temporary output path. Set `EVAL_DIR` to resume that run. `make acceptance` runs both. The replayed validation sample is now known. Reserve a new seed for a new design.
+`make test` covers geometry, the fixed-path sweep, release consistency and simulator regressions. `make replay` reproduces the stress rejection, the known panels, the length and timestep probes, and the historical witnesses. Set `EVAL_DIR` to resume. The [v17 instructions](revision17/README.md#reproduce) cover archive regeneration.
+
+`make evals` is the strict acceptance run. It stops at the stress gate on this build and leaves seed 720105 sealed. `make acceptance` runs the tests followed by that strict check.
 
 ## Browse and rebuild the site
 
@@ -42,7 +44,7 @@ make site
 python3 -m http.server --directory _site 8000
 ```
 
-Open [the local site](http://localhost:8000/). Edit the narrative in [history.py](studies/history.py) and [versions.json](studies/lineage/versions.json). The generator also converts the assembly notes, simulation notes, policy and skill into linked HTML. To regenerate the perspective videos from a completed eval directory, use `sim/.venv312/bin/python sim/lineage_movie.py "$EVAL_DIR/history" /tmp/replays`. The [successful montage](sim/success.py) uses separate successful sequences from seed 720104. Rendering requires an EGL-capable MuJoCo installation and DejaVu Sans.
+Open [the local site](http://localhost:8000/). Edit the narrative in [history.py](studies/history.py) and [versions.json](studies/lineage/versions.json). The generator also converts the assembly notes, simulation notes, policy and skill into linked HTML. To regenerate the perspective videos from a completed eval directory, use `sim/.venv312/bin/python sim/lineage_movie.py "$EVAL_DIR/history" /tmp/replays`. The [successful montage](sim/success.py) uses separate successful sequences from the nominal controls of the 720104 replay. Rendering requires an EGL-capable MuJoCo installation and DejaVu Sans.
 
 The interactive hero uses v17 meshes and recorded MuJoCo poses. Drag to rotate, scroll or pinch to zoom, and use the timeline to inspect a frame. With the canvas focused, use the arrow keys to rotate, + and − to zoom, and Space to toggle playback. Browsers without WebGL 2 get the video. The viewer loads [Three.js](studies/lineage/vendor/three-license.txt) locally.
 

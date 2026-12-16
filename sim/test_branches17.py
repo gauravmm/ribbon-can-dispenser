@@ -99,6 +99,8 @@ class GateTests(unittest.TestCase):
             root = Path(work)
             for name in (
                 "first.json",
+                "first17.json",
+                "campaign17.py",
                 "run.py",
                 "model.py",
                 "search.py",
@@ -144,7 +146,7 @@ class KeyedBuild(unittest.TestCase):
                 json.loads((ROOT / "ribbon17.json").read_text())["params"],
             )
             p = snapshot["params"]
-            self.assertEqual(p["HalfLane"], 72)
+            self.assertEqual(p["HalfLane"], 75.35)
             self.assertEqual(p["RackDepth"] + p["StopExtra"], 420)
             self.assertGreater(
                 2 * (p["HalfLane"] - p["EntryInset"]) - 0.5, p["CanLength"]

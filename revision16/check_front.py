@@ -11,7 +11,7 @@ from revision15.check_cleanup import Rays, triangles
 from revision15.screw_gauges import check
 
 
-def inspect_band(front, xs, depth, profile, label):
+def inspect_band(front, xs, depth, profile, label, half):
     section = front[
         (front[:, :, 0].min(1) <= max(xs)) & (front[:, :, 0].max(1) >= min(xs))
     ]
@@ -21,25 +21,25 @@ def inspect_band(front, xs, depth, profile, label):
         crest = profile(x)
         for side in (-1, 1):
             for offset in (0.01, depth / 2, depth - 0.01):
-                hits = height(x, side * (72 + offset))
+                hits = height(x, side * (half + offset))
                 assert len(hits), (label, x, offset, "missing support")
                 error = abs(hits[-1] - crest)
                 assert error < 0.03, (label, x, offset, crest, hits)
                 worst = max(worst, error)
             # A fill above the lip or bevel would encroach on the relief.
             hits = side * wall(x, crest + 0.04)
-            assert abs(min(hits[hits > 0]) - (72 + depth)) < 0.005, (label, x, hits)
+            assert abs(min(hits[hits > 0]) - (half + depth)) < 0.005, (label, x, hits)
     print(label, len(xs) * 8, "probes, worst height error", round(float(worst), 5))
 
 
-def lip(stops):
+def lip(stops, half):
     # Each independent stop keeps the inner tangent at x=4 and grows
     # towards the door. Check the entire crown, including the rounded edges.
     for name, part in stops.items():
         side = -1 if name == "StopLeft" else 1
         height = Rays(part, 2)
         depth = Rays(part, 0)
-        for y in [60.1, 63, 66, 69, 71.9]:
+        for y in np.linspace(half - 11.9, half - 0.1, 5):
             for x in np.linspace(-1.95, 3.95, 119):
                 r = 1.68
                 expected = 25.5 - r + np.sqrt(r * r - max(0, abs(x - 1) - (3 - r)) ** 2)
@@ -69,7 +69,7 @@ def guide(front, p):
     xs = np.linspace(80.01, c + 1, 169)
     if b > 80:
         xs = np.append(xs, b)
-    inspect_band(front, xs, p["FeedRelief"], crest, "loading guide")
+    inspect_band(front, xs, p["FeedRelief"], crest, "loading guide", p["HalfLane"])
 
     # The wall crest alone cannot detect a bevel that is too wide or narrow.
     local = front[(front[:, :, 0].min(1) <= c) & (front[:, :, 0].max(1) >= 80)]
@@ -81,7 +81,7 @@ def guide(front, p):
                 0, min((x - a) / (b - a), (c - x) / (c - b)) - f
             )
             for side in (-1, 1):
-                hits = top(x, side * (72 - f * p["EntryInset"]))
+                hits = top(x, side * (p["HalfLane"] - f * p["EntryInset"]))
                 assert len(hits) and abs(hits[-1] - target) < 0.025, (
                     "entrance bevel",
                     x,
@@ -112,20 +112,20 @@ def flush_sill(parts, p):
         nose + 0.05,
         end - 0.05,
     ]
-    inspect_band(mesh, xs, p["FeedRelief"], profile, "flush upper sill")
+    inspect_band(mesh, xs, p["FeedRelief"], profile, "flush upper sill", p["HalfLane"])
 
 
 if __name__ == "__main__":
     parts = {n: triangles(n + ".stl") for n in ("Front", "Turnaround")}
-    lip({n: triangles(n + ".stl") for n in ("StopLeft", "StopRight")})
     here = Path.cwd()
     snapshot = here.parent / "sim" / (here.name.replace("revision", "ribbon") + ".json")
     p = json.loads(snapshot.read_text())["params"]
+    lip({n: triangles(n + ".stl") for n in ("StopLeft", "StopRight")}, p["HalfLane"])
     guide(parts["Front"], p)
     if p.get("FlushSill"):
         flush_sill(parts, p)
-    # Reuse the v15 gauges only while the fastener datums stay fixed.
+    # Shift the two gauges with their respective side walls.
     base = Path(__file__).resolve().parents[1]
     old = json.loads((base / "sim/ribbon15.json").read_text())["params"]
-    assert all(p[k] == old[k] for k in ("SeatX", "BoltY", "BoltZ"))
-    print("M4 seats", check(parts))
+    assert all(p[k] == old[k] for k in ("SeatX", "BoltZ"))
+    print("M4 seats", check(parts, offset=p["HalfLane"] - old["HalfLane"]))

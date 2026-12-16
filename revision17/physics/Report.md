@@ -1,56 +1,92 @@
-# Ribbon v17 · Loading guide validation
+# Ribbon v17 · Measured-can reliability replay
 
-The printed entrance guide now rises 0.65 mm above the upper rail and
-projects 1.55 mm on each side. The crest remains at 94 mm. This version
-retains the 144 mm lane and the keyed stops from v16.
+**Prototype. The stress and height checks failed.** All 360 original cases passed with
+146.2 mm cans. One previously passing stress input jammed and another
+changed failure type. The independent sample on seed 720105 stayed sealed.
 
-## Acceptance
+The [CAD snapshot](../../sim/ribbon17.json) binds these results to SolidCraft
+SHA-256 `d277fa54601a607e6c35469a390158ce7d9aa3d17a4e992ed67433ae5b820264`.
+The [trial table](Trials.csv) and [replay bundle](Results.zip) include
+the diagnostic cases. The bundle also includes the configuration lock,
+exact inputs, outcomes and a machine-readable verdict in `outcome.json`.
 
-The [CAD snapshot](../../sim/ribbon17.json) binds the model to SolidCraft
-SHA-256 `c1d4b8e8d9ea2b64bbcf3bda4d4cec72cebcba78397be66ced692ba44f210a80`.
-The [replay bundle](Results.zip) contains full inputs, outcomes and the
-locked configuration. The [trial table](Trials.csv) separates panels and
-timesteps. Some inputs recur across panels. Score each panel separately.
+## How often did it work?
 
-| Panel | v16 | v17 | v17 controls | v17 peak |
-|---|---:|---:|---:|---:|
-| Independent 720104 | — | 599/600 | 3/3 | 163.70 mm |
-| Original bank | 360/360 | 360/360 | 6/6 | 163.70 mm |
-| Replay 720102 | 597/600 | 598/600 | 3/3 | 163.68 mm |
-| Replay 720103 | 597/600 | 600/600 | 3/3 | 163.68 mm |
-| Stress | 161/165 | 163/165 | 3/3 | 163.70 mm |
-| Timestep pairs | 11/12 | 11/12 | — | 163.49 mm |
+The mixed-length replay passed **597/600 (99.50%)** using the retired
+seed 720104. Length varies independently for each can from 145.7 to
+146.7 mm. The extra random draw changes subsequent inputs, so the two
+720104 rows cannot be paired trial by trial. The other panels preserve
+the archived inputs except for replacing 140 mm with 146.2 mm.
 
-The independent sample passed 199/200 loads, 200/200 single pickups and
-200/200 double pickups (99.83% overall). A-113 timed out on the upper
-feed with the reported can at x = 261.26 mm, z = 126.34 mm. All nominal
-controls passed. No trajectory exceeded the height limit.
+| Panel | Load | Remove one | Remove two | Total | Controls | Peak (mm) |
+|---|---:|---:|---:|---:|---:|---:|
+| Original bank | 120/120 | 120/120 | 120/120 | 360/360 | 6/6 | 163.70 |
+| Stress | 133/136 | 13/13 | 16/16 | 162/165 | 3/3 | 163.70 |
+| Timestep pairs | 5/6 | 2/2 | 4/4 | 11/12 | — | 163.49 |
+| Replay 720102 | 200/200 | 199/200 | 200/200 | 599/600 | 3/3 | 164.52 |
+| Replay 720103 | 199/200 | 200/200 | 200/200 | 599/600 | 3/3 | 164.33 |
+| Replay 720104 | 198/200 | 200/200 | 200/200 | 598/600 | 3/3 | 163.70 |
+| Mixed lengths 720104 | 199/200 | 199/200 | 199/200 | 597/600 | 3/3 | 165.06 |
 
-## What changed
+The controls are separate from the scores. Do not pool the rows.
+Several panels reuse cases. The target for the original and validation
+banks is 99.5%, with every control passing, no escape or invalid trial
+and a maximum height of 165 mm. Stress and timestep checks allow only
+previously recorded exceptions with the same input and failure type.
 
-Both new v16 stress failures (A-145 variant c25004a534ec3e5052ea and
-A-168 ef8394c2a778239a0509) cleared at 0.125 ms. Two older A-145 mutations
-still timed out. The timestep gate retained only the known A-056 gap
-timeout. On 720102, A-015 and A-041 recovered, A-172 still stalled at the
-lower joint and A-054 timed out after passing v16. On 720103 the revised
-guide cleared all three v16 misses, A-019, A-118 and A-189.
+## Which cases exceeded the shelf height?
 
-A separate diagnostic repeated all ten v16 misses at 0.0625 ms. A-172
-passed on both models, A-015 and A-118 only on v17. The other seven
-stalled on both. The extra A-054 replay also stalled on both. These
-paired probes target known failures. The difference between the two
-timesteps means physical performance needs checking, especially under
-high rolling resistance or with a misaligned joint.
+B-116 and C-116 shared the same rack and first eight cans. Can eight rose
+to **165.06 mm** about 0.05 s into settling, before either pickup. Its
+length was 146.04 mm. The two outcomes describe one shared starting
+condition. The mixed panel meets the numeric 99.5% target but exceeds the
+hard height limit. A-113 also timed out during loading.
 
-## Scope
+## What stopped the run?
 
-The independent sample weights loading, single removal and double removal
-equally. Some scenarios share rack draws. The target is an observed
-597/600 plus every nominal control, with no escape, invalid trial or
-height above 165 mm. Printed friction, retention strength and user loading
-behavior remain unverified. Check the 420 mm installed depth at the
-closed door and the 0.543 mm centered insertion clearance at the shelf.
+All three stress misses descend from A-145. The short keys below
+distinguish them. In the new failure, 636c2722, can seven stopped near
+the bend. Case 19a9541d repeated a known transfer timeout. Case
+3c94c09a changed from a transfer timeout to a gap timeout.
 
-The [design notes](../README.md) explain the rejected first attempt and
-the matched screens. The [protocol](../../sim/FUZZING.md) records the
-stopping rules. Retire 720104 from independent use for future revisions.
+| Panel | Trial | Key prefix | Outcome | x (mm) | z (mm) |
+|---|---|---|---|---:|---:|
+| Stress | A-145 | 636c2722 | transfer timeout | 323.56 | 124.33 |
+| Stress | A-145 | 19a9541d | transfer timeout | 264.8 | 126.29 |
+| Stress | A-145 | 3c94c09a | gap timeout | 346.02 | 123.4 |
+| Timestep pairs | A-056 | adcbb1fa | gap timeout | 268.57 | 126.18 |
+| Replay 720102 | B-168 | 3e027585 | transfer timeout | 385.12 | 114.06 |
+| Replay 720103 | A-187 | 67a59b60 | setup timeout | 277.68 | 51.83 |
+| Replay 720104 | A-113 | 81312b91 | transfer timeout | 265.8 | 126.16 |
+| Replay 720104 | A-076 | f826c8f2 | transfer timeout | 337.18 | 123.36 |
+| Mixed lengths 720104 | B-116 | 4cf87b05 | overheight | 353.64 | 129.6 |
+| Mixed lengths 720104 | C-116 | 939b6899 | overheight | 353.64 | 129.6 |
+| Mixed lengths 720104 | A-113 | 74154ade | transfer timeout | 338.5 | 123.18 |
+
+## Sensitivity to can size and timestep
+
+Each stress variant was repeated with every can set to the same length.
+The three 146.2 mm cases at 0.125 ms are the original stress
+observations. The other 15 cases appear under `limits` in the archive.
+
+| Timestep | 145.7 mm | 146.2 mm | 146.7 mm |
+|---|---:|---:|---:|
+| 0.125 ms | 2/3 | 0/3 | 0/3 |
+| 0.0625 ms | 0/3 | 0/3 | 0/3 |
+
+In a separate diagnostic at 0.0625 ms, the ten v16 misses and A-054
+gave 1/11 passes on v16 with 140 mm cans and 3/11 on v17 with
+146.2 mm cans. Both geometry and length changed. These targeted probes
+describe numerical sensitivity and cannot estimate a real-world jam rate.
+
+## Before printing
+
+The 87 fit checks passed. The longest can has 0.9 mm total clearance at
+the throat, falling to 0.4 mm if the lane prints 0.5 mm narrow. Check the
+420 × 158.7 mm footprint with the door closed. The centered insertion
+path cleared the shelf by 0.543 mm. The highest simulated can reached
+165.06 mm, exceeding the 165 mm shelf limit by 0.06 mm. Printed friction,
+hand clearance and real can behavior remain unverified.
+
+See the [assembly and design notes](../README.md) and the
+[testing policy](../../sim/FUZZING.md) for the replay procedure.

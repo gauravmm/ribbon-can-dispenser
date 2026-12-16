@@ -124,7 +124,7 @@ def render(job):
             camera.elevation = -9 - orbit * (43 if result["z"] > 95 else 19)
             camera.distance = 0.57 - 0.124 * orbit
             if tag in ("16", "17"):
-                # Follow the sixth can into the stall, then move overhead
+                # Follow the affected can into the stall, then move overhead
                 # to show its yaw relative to the two receiving rails.
                 camera.lookat[:] = [
                     max(0.13, min(x, data.xpos[i + 1, 0]))

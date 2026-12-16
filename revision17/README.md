@@ -2,22 +2,50 @@
 
 [Validation report](physics/Report.md) · [Trial table](physics/Trials.csv)
 
-The entrance bevel peaks at 94 mm from the original front datum, as in
-v16. The peak is 0.65 mm above the rail and projects 1.55 mm
-per side, down from 1.20 and 1.65 mm. The guide still starts at 52 mm and
-ends at 121 mm. Reducing the projection increases nominal clearance for a centered
-140 mm can from 0.70 to 0.90 mm. At the modeled narrow tolerance, that
-leaves 0.40 mm across both sides.
+**Prototype.** The measured-can design cleared the original bank but failed
+the stress check. Three loading trials stalled near the turn or on the
+upper track. Two mixed-length trials reached **165.06 mm** while the
+queue settled. The design exceeds the 165 mm limit and has not passed
+independent validation.
 
-The 144 mm lane, 2.25° upper slope, 4.45° lower slope, 11.5° heel, joint,
-dowels and removable stops are unchanged. The assembled size is 420 mm deep
-and 152 mm wide. Check the closed door and shelf before printing. The
-centered 58 × 140 mm gauge cleared the 165 mm shelf on insertion by only
-0.543 mm. That margin assumes a straight, level approach.
+The frame is 420 mm deep, 158.7 mm wide and 130 mm tall. The 165 mm shelf target
+leaves insufficient margin. A centered 58 × 146.7 mm gauge had
+only 0.543 mm overhead clearance on the fixed insertion path. Check hand
+access and the closed door before printing.
 
-Use all four files in [print](print/) and the [v16 assembly steps](../revision16/README.md#assemble-the-stops).
-The [joint viewer](../revision16/Joint.html) shows the unchanged stop
-interface. Use the v17 front mesh for the revised entrance.
+The cans measure 146.2 ± 0.5 mm standing upright. They lie across the
+150.7 mm lane, leaving 2 mm on each side of a centered 146.7 mm can.
+The guide rises 0.65 mm and projects 1.55 mm per side at x = 94 mm.
+This leaves 147.6 mm at the throat, or just 0.4 mm total clearance if
+the lane prints 0.5 mm undersize. Check the inlet with your longest can.
+
+Use all four v17 files in [print](print/). The
+[joint viewer](../revision16/Joint.html) shows how the stop fits.
+
+## Print four parts
+
+Use the four STLs under `print/` in their saved orientations. Print one each of Front, Turnaround, StopLeft and StopRight. The stops sit on their flat inner ends with the tap holes vertical. A 45° slope supports the leading edge of each locating tab. Files under `gauges/` are inspection envelopes only.
+
+## Assemble the stops
+
+1. Check the Ø1.6 mm through pilot in each stop and tap it through for M2 × 0.4. Check the printed Ø2.2 mm clearance in each frame cheek.
+2. Hold the stop upright with its rounded end up. Slide it in from the front about 3 mm above its final position. Lower the bottom tab into the floor pocket. Check that the foot rests flat and the outer face touches the wall. If it binds, inspect the tab and pocket before inserting the screw.
+3. Insert one fully threaded M2 × 12 button-head screw from outside each cheek. Tighten gently by hand. The screw holds the stop against the wall and the rectangular tab resists rotation. No adhesive is required by the design.
+4. Confirm both heads sit below the exterior, both screw tips stay inside their stops and the stops do not rock. Test retention and pickup with one can before filling the rack.
+
+The 6 mm thick stops retain the original inside contact at x = 4 mm and the 25.5 mm crown height. Each tab measures 3 × 6 × 2 mm before the lead-in. Its 3.4 × 6.4 × 2.2 mm pocket gives 0.2 mm nominal clearance on each side and below.
+
+The head recess is Ø4.5 × 1.8 mm. The [reference M2 × 12 drawing](https://www.aspenfasteners.com/content/2D_PDF/product64/ME125-204X12.PDF) specifies a head up to Ø3.8 × 1.3 mm. The nominal installed screw engages 9.8 mm of the stop and ends 2.2 mm short of the inner face. The [metric drill chart](https://staff.washington.edu/wcjh/_refdata/machining/metric_tap-clearance_drill_sizes.pdf) lists the tapping and clearance sizes.
+
+## Assemble the frame
+
+Use the two Ø2 × 12 mm alignment dowels in the upper Ø2.1 mm sockets. Start each about 6 mm into the front rail and bring the halves together. Tap the front block’s Ø3.3 mm through pilots for M4 × 0.7. From the turnaround, fit two fully threaded M4 × 30 button-head screws through the Ø4.5 mm clearance holes into the front block.
+
+## Design experiments
+
+The original guide experiments below used 140 mm cans and a 144 mm lane.
+The measured-can build moves the rails, dowels, screws and stops outward
+by 3.35 mm on each side. It keeps the selected guide profile and grades.
 
 ## First attempt · move the crest forward
 
@@ -84,16 +112,23 @@ performance across the modeled distribution.
 Run from the repository root with the [project environment](../README.md#reproduce-the-checks).
 The v17 build reuses the v16 keyed stop generator. Fields 17–19 of
 geometry.json specify upper grade in degrees, the flush ledge switch and
-upper joint taper depth in millimeters. Guards compare the exported
+upper joint taper depth in millimeters. Fields 20 and 21 give the
+nominal can length and its tolerance in millimeters. Guards compare the exported
 guide, joint and wall surfaces against the requested profile.
 
 ```sh
 make test
 export OPENBLAS_NUM_THREADS=1
 out=$(mktemp -d)
-sim/.venv312/bin/python sim/campaign17.py "$out"
-sim/.venv312/bin/python sim/report17.py "$out"
+sim/.venv312/bin/python sim/fit17.py
+sim/.venv312/bin/python sim/replay17.py "$out"
+sim/.venv312/bin/python sim/report17.py "$out" --diagnostic
 ```
+
+The strict campaign in `sim/campaign17.py` stops at the stress gate.
+The replay command confirms that rejection and runs the known cases as
+diagnostics. The 87 fit trials in `Fit.json` cover nine combinations of
+can length and lane tolerance per task plus 60 mixed-length trials.
 
 The campaign resumes only with identical geometry, simulator and inputs.
 Use a different directory for a new design and reserve a new validation

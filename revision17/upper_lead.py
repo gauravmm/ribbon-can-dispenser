@@ -94,7 +94,7 @@ def check(depth):
     back = Rays(triangles("Turnaround.stl"), 2)
     roofs = []
     for side in (-1, 1):
-        for y in (60.1, 66, 71.9):
+        for y in (p["HalfLane"] - 11.9, p["PinY"], p["HalfLane"] - 0.1):
             close(front(seam - 0.05, side * y)[-1], top(seam - 0.05))
             # Probe either side of the true inclined-plane intersection.
             assert not np.any(back(edge - 0.02, side * y) > p["PinZ"] - 3)

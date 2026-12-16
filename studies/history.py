@@ -1,6 +1,7 @@
 """Build the cross-linked notebook. Publish only the explicit static file set."""
 
 import argparse
+import csv
 import json
 import re
 import shutil
@@ -184,7 +185,7 @@ graph = [
         (
             "17",
             "Lower the entrance guide",
-            "Keep the crest at 94 mm. A 0.65 mm rise cleared both new stress failures and 599/600 independent trials.",
+            "Keep the crest at 94 mm and reduce the rise to 0.65 mm. Resizing for measured cans exposed a new jam.",
         ),
         (
             "17",
@@ -268,7 +269,7 @@ def carousel():
     tests = [
         (
             "Can path",
-            "A 58 mm can follows the upper rail, rounds the bend and exits along the lower rail in 5,010 sampled positions.",
+            "A 58 × 146.7 mm gauge follows the upper rail, rounds the bend and exits along the lower rail in 5,010 sampled positions.",
         ),
         (
             "Entry bevel",
@@ -294,6 +295,22 @@ def carousel():
     <button type="button" aria-label="Next geometry test">→</button></figcaption></figure>"""
 
 
+def measured_row(panel, label):
+    with (root / "revision17/physics/Trials.csv").open() as stream:
+        rows = [
+            r
+            for r in csv.DictReader(stream)
+            if r["panel"] == panel and not r["case"].endswith("-000")
+        ]
+    cells = ""
+    for task in ("A", "B", "C", ""):
+        cases = [r for r in rows if r["case"].startswith(task)]
+        count = sum(r["status"] == "pass" for r in cases)
+        assert len(cases) == (200 if task else 600)
+        cells += f"<td>{count}/{len(cases)}</td>"
+    return f'<tr class="end"><td>v17 · {label}</td>{cells}</tr>'
+
+
 def table():
     rows = ""
     for k, (title, _, __, scores, ___) in data.items():
@@ -305,7 +322,7 @@ def table():
             + f"<td>{sum(scores)}/{3 * n}</td>"
         )
         rows += f'<tr><td><a href="versions/v{k}.html">{label(k)} · {title}</a></td>{stats}</tr>'
-    return f'<div class="scroll"><table><thead><tr><th>Original samples</th><th>Load</th><th>One</th><th>Two</th><th>Total</th></tr></thead><tbody>{rows}<tr class="end"><td>v14 · fresh 720102</td><td>197/200</td><td>200/200</td><td>200/200</td><td>597/600</td></tr><tr class="end"><td>v15 · replay 720102</td><td>197/200</td><td>200/200</td><td>200/200</td><td>597/600</td></tr><tr class="end"><td>v16 · fresh 720103</td><td>197/200</td><td>200/200</td><td>200/200</td><td>597/600</td></tr><tr class="end"><td>v17 · fresh 720104</td><td>199/200</td><td>200/200</td><td>200/200</td><td>599/600</td></tr></tbody></table></div>'
+    return f'<div class="scroll"><table><thead><tr><th>Original samples</th><th>Load</th><th>One</th><th>Two</th><th>Total</th></tr></thead><tbody>{rows}<tr class="end"><td>v14 · fresh 720102</td><td>197/200</td><td>200/200</td><td>200/200</td><td>597/600</td></tr><tr class="end"><td>v15 · replay 720102</td><td>197/200</td><td>200/200</td><td>200/200</td><td>597/600</td></tr><tr class="end"><td>v16 · fresh 720103</td><td>197/200</td><td>200/200</td><td>200/200</td><td>597/600</td></tr>{measured_row("previous", "146.2 mm · replay 720104")}{measured_row("mixed", "mixed lengths · reused 720104")}</tbody></table></div>'
 
 
 page(
@@ -313,7 +330,7 @@ page(
     "Agentic CAD",
     f"""
 <div class="hero"><div>
-<h1>Agentic CAD</h1><p>A gravity-fed dispenser holds 13 cans in four printed parts. Follow the tests and design changes that helped v17 pass <strong>599 of 600 independent simulations</strong>.</p>
+<h1>Agentic CAD</h1><p>A gravity-fed dispenser holds 13 cans in four printed parts. The v17 prototype fits 146.2 ± 0.5 mm cans. It passed all 360 original trials, but <strong>three stress cases still jammed</strong> and two mixed-length trials exceeded the 165 mm shelf limit.</p>
 <div class="buttons"><a class="btn" href="notes/skill.html">Read the design skill ↗</a><a class="btn secondary" href="search/v17.zip">Get v17 CAD + STL</a><a href="versions/v17.html">v17 · Lower loading guide</a></div></div>
 {hero_player()}</div>
 <section id="method" aria-labelledby="method-title">
@@ -324,14 +341,14 @@ page(
 <li><h3>Search for jams</h3>
 <figure class="method-media"><video id="jams" poster="lineage/method/jams.jpg" controls muted playsinline loop preload="none" src="lineage/method/jams.mp4" aria-label="Rear escape, entrance pinch and seam catch, three seconds each"></video>
 <figcaption>Three failures · 3 seconds each</figcaption></figure><p>A <a href="notes/policy.html">simulation fuzzer</a> varies geometry, friction, shelf tilt and loading angle. It samples near known jams while keeping the original cases. We aim for 40–50% failures during discovery so the agent gets plenty of examples to diagnose.</p></li>
-<li><h3>Measure success</h3>{success_plot()}<p>The chart tracks the same 360 trials across ten generations. A separate check on fresh inputs gave v17 <a href="#results">599 passes in 600 trials</a> (99.83%), above the 99.5% target. An escape or a can rising above 165 mm disqualifies the design.</p></li>
+<li><h3>Measure success</h3>{success_plot()}<p>We aim for 99.5% success, with no escapes or cans above 165 mm. The chart tracks 360 regression cases, resized for v17. A new jam in a <a href="#results">stress test</a> blocks independent validation even when the chart reaches 100%.</p></li>
 </ol>
 <script src="lineage/method.js" defer></script>
 <p class="method-example"><strong>One fix in practice.</strong> When a can caught at the joint, the agent tested a shallow lead-in and a wall recess separately. They cleared 43 and 44 of the same 50 difficult cases. A deeper combination cleared 48 and became part of <a href="versions/v14.html">v14</a>.</p>
 </section>
 <section id="map"><h2>How the features evolved</h2><p>Follow the green path down to the current design. Orange branches show alternatives and why they were dropped or partly reused. Select any step for a perspective replay.</p><div class="flow">{flow}</div></section>
-<section><h2>Where the cans stopped</h2><div class="clips">{video("v16", "v16 · Stress case A-168 stalled on the upper track. The lower guide cleared this case at the scoring timestep.")}{video("v17", "v17 · The only fresh miss, A-113, stalled at almost the same location on a different input.")}</div></section>
-<section id="results"><h2>Performance by version</h2><p>The original tests load four cans onto five, remove one from thirteen or remove two from eight. Early versions used one sample of 60 per task. From v8 onward the comparison uses two samples. Controls and targeted stress cases are separate.</p>{table()}<p>Each fresh sample uses a different seed. On the same 720103 inputs, v17 cleared all three v16 misses. The <a href="notes/physics-17.html">independent 720104 sample</a> had one loading stall. Check printed friction and shelf fit before relying on these numbers. The rack uses the full 420 mm depth, with just 0.543 mm of clearance on the centered insertion path.</p></section>
+<section><h2>Where the cans stopped</h2><div class="clips">{video("v16", "v16 · Stress case A-168 stalled on the upper track. This helped prompt a lower entrance guide.")}{video("v17", "v17 · In stress case A-145, can seven stopped just before the bend.")}</div></section>
+<section id="results"><h2>Performance by version</h2><p>The original tests load four cans onto five, remove one from thirteen or remove two from eight. Early versions used one sample of 60 per task. From v8 onward the comparison uses two samples. Controls and targeted stress cases are separate.</p>{table()}<p>The v17 panels use a retired seed. The first fixes every can at 146.2 mm. The second varies each length from 145.7 to 146.7 mm. Two mixed-length cases reached 165.06 mm before pickup. The 597/600 score meets the percentage target but fails the height check. The <a href="notes/physics-17.html">stress failures</a> kept the fresh sample sealed. Check printed friction and shelf fit before relying on these numbers. The rack uses the full 420 mm depth, with just 0.543 mm of clearance on the centered insertion path.</p></section>
 <div class="buttons"><a class="btn" href="notes/index.html">Explore the notebook</a><a href="notes/acceptance.html">Tests and seeded evals</a><a href="search/trials.csv">9,043 earlier trial records</a></div>""",
 )
 
@@ -373,7 +390,7 @@ for idx, (k, (title, change, result, scores, clips)) in enumerate(data.items()):
     if k == "16":
         dfm = """<section><h2>How the stop fits</h2><p>The foot drops into the rail pocket with 0.2 mm clearance on each side. The pocket limits rotation around the screw. The flat inner face rests on the print bed. Check <a href="../notes/assembly-16.html#assemble-the-stops">assembly and screw fit</a> before loading the rack.</p></section>"""
     if k == "17":
-        dfm = """<section><h2>Why the crest stayed at 94 mm</h2><p>An earlier crest at 86 mm cleared 164/165 stress cases but fell one pass short of the validation target. A second round of <a href="../notes/assembly-17.html">guide experiments</a> kept the original position and reduced the rise. That design cleared 598/600 on the 720102 replay and 600/600 on 720103 before the independent check.</p><p>The 420 × 152 mm assembly needs room behind the closed door. A centered can cleared the 165 mm shelf by 0.543 mm during insertion. Test hand access and printed friction on the physical rack.</p></section>"""
+        dfm = """<section><h2>Why the crest stayed at 94 mm</h2><p>An earlier crest at 86 mm cleared 164/165 stress cases but fell one pass short of the validation target. A second round of <a href="../notes/assembly-17.html">guide experiments</a> kept the original position and reduced the rise. The measured cans required a 150.7 mm lane. In the resized frame, one previously passing loading case stalled near the bend.</p><p>The 420 × 158.7 mm assembly needs room behind the closed door. Two mixed-length cases exceeded the height limit by 0.06 mm while settling. A centered can cleared the 165 mm shelf by 0.543 mm during insertion. Test hand access and printed friction on the physical rack.</p></section>"""
     links = "".join(
         f'<a href="v{j}.html">{label(j)} · {data[j][0]}</a>'
         for j in list(data)[max(0, idx - 1) : idx + 2]

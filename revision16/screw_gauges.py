@@ -5,6 +5,8 @@ the four nominal fit envelopes as inspection STLs in assembly coordinates.
 """
 
 import argparse
+import json
+import os
 import subprocess
 import sys
 import tempfile
@@ -67,13 +69,14 @@ def slab(mesh, start, end):
     return m4.clip(lo, lambda t: end - t[..., 0])
 
 
-def check_stop(parts, side):
+def check_stop(parts, side, offset=0):
     """Identify both roles from solid occupancy, then test full volumes.
 
     For a closed mesh, an annulus free of boundary triangles has constant
     occupancy. Test one interior point as well to exclude fully missing stock.
     """
-    meshes = {name: (t - ORIGIN) @ frame(SIDES[side]).T for name, t in parts.items()}
+    center = ORIGIN + [0, SIDES[side] * offset, 0]
+    meshes = {name: (t - center) @ frame(SIDES[side]).T for name, t in parts.items()}
     rays = {name: m4.Rays(mesh, 0) for name, mesh in meshes.items()}
     seats = [
         name for name, ray in rays.items() if np.any(abs(ray(1.65, 0) - SEAT) < m4.TOL)
@@ -113,13 +116,13 @@ def check_stop(parts, side):
     return seats[0], stops[0]
 
 
-def check(parts):
+def check(parts, offset=0):
     # The frame joint's 35 mm gauge starts above X=321 mm. Pass the pair
     # spanning that region to the two-body checker, regardless of names.
     frame_parts = {name: t for name, t in parts.items() if t[..., 0].max() > 321}
     return {
-        "M4 head seats": m4.check(frame_parts),
-        "M2 (head seat, tapped stop)": {s: check_stop(parts, s) for s in SIDES},
+        "M4 head seats": m4.check(frame_parts, offset=offset),
+        "M2 (head seat, tapped stop)": {s: check_stop(parts, s, offset) for s in SIDES},
     }
 
 
@@ -141,10 +144,10 @@ def stop_mesh():
     return np.concatenate(faces)
 
 
-def export(folder):
-    m4.export(folder)
+def export(folder, offset=0):
+    m4.export(folder, offset=offset)
     for side, sign in SIDES.items():
-        t = stop_mesh() @ frame(sign) + ORIGIN
+        t = stop_mesh() @ frame(sign) + ORIGIN + [0, sign * offset, 0]
         data = np.zeros(len(t), dtype="3f4,(3,3)f4,u2")
         normals = np.cross(t[:, 1] - t[:, 0], t[:, 2] - t[:, 0])
         data["f0"] = normals / np.linalg.norm(normals, axis=1)[:, None]
@@ -159,6 +162,15 @@ if __name__ == "__main__":
     parser.add_argument("--design", type=Path, default=HERE / "Dispenser.sc")
     parser.add_argument("--export", type=Path)
     args = parser.parse_args()
-    print(check(assembly(args.design)))
+    snapshot = os.environ.get("RIBBON_SNAPSHOT")
+    if snapshot:
+        params = json.loads(Path(snapshot).read_text())["params"]
+    else:
+        data = json.loads(
+            subprocess.check_output(["solidcraft-cli", "eval", str(args.design)])
+        )
+        params = {p["name"]: p["value"] for p in data["params"] if not p["model"]}
+    offset = params["HalfLane"] - 72
+    print(check(assembly(args.design), offset))
     if args.export:
-        export(args.export)
+        export(args.export, offset)

@@ -14,6 +14,7 @@ DEST = ROOT / "studies/lineage/hero"
 FPS = 30
 sys.path.insert(0, str(ROOT / "sim"))
 from accept import sample
+from campaign17 import resized
 from run import worker
 
 
@@ -43,12 +44,12 @@ def export_assembly(work, cad):
         stop = part(name)
         np.testing.assert_allclose(np.ptp(stop, axis=0), [6, 12, 23.5], atol=0.001)
         np.testing.assert_allclose(
-            np.min(stop * [1, side, 1], axis=0), [-2, 60, 2], atol=0.001
+            np.min(stop * [1, side, 1], axis=0), [-2, 63.35, 2], atol=0.001
         )
         # Keep both independent stop meshes in the existing dispenser layer.
         front = np.vstack((front, stop))
     np.testing.assert_allclose(
-        np.ptp(np.vstack((front, rear)), axis=0), [420, 152, 130], atol=0.001
+        np.ptp(np.vstack((front, rear)), axis=0), [420, 158.7, 130], atol=0.001
     )
     mesh(front, "front.bin")
     mesh(rear, "turn.bin")
@@ -107,7 +108,7 @@ def main():
     cad = json.loads((ROOT / "sim/ribbon17.json").read_text())
     with TemporaryDirectory() as tmp:
         export_assembly(Path(tmp), cad)
-        clips = [clip(sample(720104, p, 0), cad, Path(tmp) / p) for p in "ABC"]
+        clips = [clip(resized(sample(720104, p, 0)), cad, Path(tmp) / p) for p in "ABC"]
     (DEST / "motion.json").write_text(
         json.dumps(
             {

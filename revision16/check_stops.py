@@ -4,6 +4,8 @@ Run ../sim/.venv312/bin/python check_stops.py from revision16.
 Dimensions in mm. Tests nominal fit, not screw strength or printed tolerances.
 """
 
+import json
+import os
 import sys
 from pathlib import Path
 
@@ -119,6 +121,12 @@ def print_face(mesh, bed):
 
 
 def main():
+    snapshot = os.environ.get("RIBBON_SNAPSHOT")
+    offset = (
+        json.loads(Path(snapshot).read_text())["params"]["HalfLane"] - 72
+        if snapshot
+        else 0
+    )
     names = ["Front", "Turnaround", "StopLeft", "StopRight"]
     assembled = {name: triangles(name + ".stl") for name in names}
     printed = {name: triangles("print/" + name + ".stl") for name in names}
@@ -133,6 +141,9 @@ def main():
         if side < 0:
             front = front[:, ::-1] * [1, -1, 1]
             stop = stop[:, ::-1] * [1, -1, 1]
+        # Translate the entire mirrored pair into the original stop fixture.
+        front = front - [0, offset, 0]
+        stop = stop - [0, offset, 0]
         local = front[
             (front[:, :, 0].min(1) < 5)
             & (front[:, :, 1].max(1) > 59)

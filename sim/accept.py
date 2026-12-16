@@ -69,7 +69,7 @@ def run_panel(name, cases, cad, revision, g, folder, jobs):
     return done
 
 
-def score(name, trials):
+def score(name, trials, *, baseline_case=lambda c: c):
     controls = [r for r in trials if r["case"]["id"].endswith("-000")]
     scored = [r for r in trials if r not in controls]
     passed = sum(mode(r) == "pass" for r in scored)
@@ -90,12 +90,12 @@ def score(name, trials):
         source = {"stress": "round12", "sensitivity": "fineCAD14"}[name]
         baseline = json.loads((ROOT.parent / "revision14/geometry.json").read_text())
         allowed = {
-            (key(r["case"], []), r["result"]["status"])
+            (key(baseline_case(r["case"]), []), r["result"]["status"])
             for r in archive(source)
             if r["g"] == baseline and mode(r) != "pass"
         }
         ok &= all(
-            (key(r["case"], []), r["result"]["status"]) in allowed
+            (key(baseline_case(r["case"]), []), r["result"]["status"]) in allowed
             for r in scored
             if mode(r) != "pass"
         )

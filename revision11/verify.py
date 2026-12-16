@@ -3,7 +3,8 @@
 Run verify.py REVISION [OUTPUT_ROOT [GEOMETRY_JSON_PATH]]. For a v17
 experiment, pass a scratch root and an input JSON file. The v16 keyed
 builder accepts optional trailing upper slope (degrees), flush sill (0/1)
-and upper lead depth (mm). All exports go under the supplied root.
+and upper lead depth (mm), followed by an optional pair giving nominal
+can length and its tolerance in mm. Exports go under the supplied root.
 """
 
 import json
@@ -23,7 +24,7 @@ folder = root / f"revision{rev}"
 geometry_path = repo / folder.name / "geometry.json"
 if len(sys.argv) > 3:
     geometry_path = Path(sys.argv[3]).resolve()
-elif rev == 17 and (folder / "geometry.json").is_file():
+elif rev >= 17 and (folder / "geometry.json").is_file():
     geometry_path = folder / "geometry.json"
 geometry = geometry_path.read_text()
 folder.mkdir(parents=True, exist_ok=True)
@@ -65,18 +66,29 @@ assert all(b["closed"] for b in d["bodies"])
 assert len(d["bodies"]) == 13 + len(parts)
 assert set(parts) <= {b["name"] for b in d["bodies"]}
 
+g = json.loads(geometry)
+length, tolerance = g[19:] if len(g) > 19 else (140, 0)
+width = length + tolerance + 12
 for b in d["bodies"]:
     box = b["bbox"]
     assert box["max"][0] <= 418.0001 and box["min"][0] >= (
         -2.0001 if keyed else -0.0001
     )
-    assert box["max"][1] <= 76.0001 and box["min"][1] >= -76.0001
+    assert max(box["max"][1], -box["min"][1]) <= width / 2 + 0.0001
+    if len(g) > 19:
+        if " can" in b["name"]:
+            assert math.isclose(box["max"][1] - box["min"][1], length, abs_tol=1e-5)
+        elif b["name"] in ("Front", "Turnaround"):
+            assert math.isclose(box["max"][1] - box["min"][1], width, abs_tol=1e-5)
     assert box["max"][2] < 165
     print(b["name"], box["max"])
 snap = subprocess.check_output([py, repo / "sim" / "snapshot.py", "Dispenser.sc"])
 if keyed:
     params = json.loads(snap)["params"]
-    g = json.loads(geometry)
+    if len(g) > 19:
+        assert params["CanLength"] == length and params["LengthTolerance"] == tolerance
+        assert math.isclose(params["HalfLane"], width / 2 - 4)
+        assert math.isclose(params["BoltY"], width / 2 - 36)
     for i, key in [
         (3, "LeadDepth"),
         (4, "EntryInset"),

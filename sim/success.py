@@ -8,6 +8,7 @@ from pathlib import Path
 
 os.environ.setdefault("MUJOCO_GL", "egl")
 from accept import ROOT, sample
+from campaign17 import resized
 from playback import export
 from run import worker
 
@@ -29,6 +30,8 @@ def main():
     seed, index = (720104, 0) if revision == 17 else (720102, 1)
     for profile, label in zip("ABC", labels, strict=True):
         case = sample(seed, profile, index)
+        if revision == 17:
+            case = resized(case)
         folder = work / case["id"]
         result = worker((case | {"cad": cad}, folder))
         assert result["status"] == "pass"

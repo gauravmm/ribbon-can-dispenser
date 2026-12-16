@@ -95,20 +95,20 @@ def segments(depth):
     ]
 
 
-def centers():
+def centers(offset=0):
     p = json.loads((HERE.parent / "sim/ribbon15.json").read_text())["params"]
     for side, sign in (("left", -1), ("right", 1)):
-        yield side, np.array([p["SeatX"], sign * p["BoltY"], p["BoltZ"]])
+        yield side, np.array([p["SeatX"], sign * (p["BoltY"] + offset), p["BoltZ"]])
 
 
-def check(parts, depth=5.0):
+def check(parts, depth=5.0, offset=0):
     """Check the empty core and a 0.2 mm annulus of required stock per segment.
 
     In a closed mesh, a connected volume with no boundary triangles inside
     has constant occupancy. One point then distinguishes solid from empty.
     """
     bearings = {}
-    for side, center in centers():
+    for side, center in centers(offset):
         meshes = {name: mesh - center for name, mesh in parts.items()}
         rays = {name: Rays(mesh, 0) for name, mesh in meshes.items()}
         seats = [name for name, ray in rays.items() if np.any(abs(ray(3, 0)) < TOL)]
@@ -166,7 +166,7 @@ def check(parts, depth=5.0):
     return bearings
 
 
-def export(folder, depth=5.0):
+def export(folder, depth=5.0, offset=0):
     """Write a single closed, stepped STL per screw, in assembly coordinates."""
     folder.mkdir(parents=True, exist_ok=True)
     angle = np.arange(128) * (2 * np.pi / 128)
@@ -189,7 +189,7 @@ def export(folder, depth=5.0):
     data = np.zeros(len(tris), dtype="3f4,(3,3)f4,u2")
     normals = np.cross(tris[:, 1] - tris[:, 0], tris[:, 2] - tris[:, 0])
     data["f0"] = normals / np.linalg.norm(normals, axis=1)[:, None]
-    for side, center in centers():
+    for side, center in centers(offset):
         data["f1"] = tris + center
         (folder / f"M4-{side}.stl").write_bytes(
             bytes(80) + len(data).to_bytes(4, "little") + data.tobytes()

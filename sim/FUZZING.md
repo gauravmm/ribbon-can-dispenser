@@ -260,3 +260,26 @@ py=sim/.venv312/bin/python
 finalists=$(PYTHONPATH=sim "$py" -c 'from branches17 import variant, json; print(json.dumps([variant(1.55,.65),variant(1.6,.7,crest=90),variant(1.6,.75)]))')
 "$py" sim/retry17.py 18 16 "$finalists"
 ```
+
+## Measured-can checks for v17
+
+The 144 mm lane was fixed during guide selection. The later can measurement
+changed the design input to 146.2 ± 0.5 mm. Size the lane from the upper
+limit with the same 2 mm per side. Use a 146.7 mm gauge on the fixed
+path and check the 147.6 mm throat at the narrow print tolerance.
+
+Replace only the 140 mm length in each archived case with 146.2 mm.
+Preserve the other numbers exactly, including rack errors, timing and
+separate mutations with the same trial name. Match historical exceptions
+by normalizing length back to 140 mm for identity comparison. Keep the
+failure type and all other inputs in the comparison. A different timeout
+still fails the gate. Reuse 720102, 720103 and 720104 only as replays.
+
+The measured build failed the stress gate. Leave 720105 sealed. Run
+`sim/replay17.py` to reproduce the rejection and finish the known panels.
+The additional mixed-length diagnostic draws each can uniformly from
+145.7 to 146.7 mm with retired seed 720104. Introducing a length draw
+changes subsequent random values. Compare this panel in aggregate, never
+as matched trials. Keep the 15 endpoint and timestep probes of the three
+stress failures separate from the population scores. The diagnostic
+archive records failures and cannot confer acceptance.

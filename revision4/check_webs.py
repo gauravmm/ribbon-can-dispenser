@@ -27,6 +27,7 @@ def heights(t, x, y):
 
 import sys
 
+rail = params.get("HalfLane", 72) - params.get("RailReach", 12)
 full_joint = "--joint" in sys.argv
 angle = np.array([params.get(k, np.deg2rad(3)) for k in ["LowerSlope", "UpperSlope"]])
 cos = np.cos(angle)
@@ -51,11 +52,11 @@ for part, xs in [("Front", [54, 125, 285]), ("Turnaround", [338, 342])]:
             )
             - 29 / cos
         )
-        for y in [-59, -55, -51, -40, 0, 40, 51, 55, 59]:
+        for y in [0, *(side * (rail - d) for side in (-1, 1) for d in (1, 5, 9, 20))]:
             h = heights(t, x, y)
             if full_joint and 317 < x < 355:
                 h = np.array([min(h), max(h[h < 40]), min(h[h > 40]), max(h)])
-            recess = min(2, (60 - abs(y)) / 5)
+            recess = min(2, (rail - abs(y)) / 5)
             np.testing.assert_allclose((lips - h[[1, -1]]) * cos, recess, atol=0.001)
             if full_joint and 317 < x < 355:
                 assert abs(h[0]) < 0.001

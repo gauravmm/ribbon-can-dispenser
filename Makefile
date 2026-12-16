@@ -16,3 +16,9 @@ acceptance: test evals
 site:
 	python3 studies/history.py --site _site
 	python3 studies/check_site.py _site
+
+.PHONY: replay
+replay:
+	@set -e; out="$(EVAL_DIR)"; echo "Saving diagnostic runs in $$out"; \
+	OPENBLAS_NUM_THREADS=1 $(PYTHON) sim/replay17.py "$$out"; \
+	OPENBLAS_NUM_THREADS=1 $(PYTHON) sim/witnesses.py "$$out/history"

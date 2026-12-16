@@ -233,4 +233,29 @@ for step in source:
 
             add_upper_lead(commands, g[18])
     commands.append(step)
+if len(g) > 19:
+    # Model the nominal cans, but dimension the lane for the longest can.
+    length, tolerance = g[19:]
+    assert length > tolerance >= 0
+    shift = (length + tolerance - 140) / 2
+    for step in commands:
+        p = step["params"]
+        if p.get("name") == "CanLength":
+            p["expression"] = f"{length:g} mm"
+        if p.get("name") == "HalfLane":
+            p["expression"] = "(CanLength+LengthTolerance)/2+SideGap"
+        # Edge/face selectors are pick coordinates, not model expressions.
+        picks = p.get("edges", [])
+        if step["command"] == "body.print_face":
+            picks = [p["point"]]
+        for point in picks:
+            if point[1]:
+                point[1] += shift if point[1] > 0 else -shift
+    commands.insert(
+        2,
+        {
+            "command": "parameters.add",
+            "params": {"name": "LengthTolerance", "expression": f"{tolerance:g} mm"},
+        },
+    )
 path.write_text(json.dumps(commands, indent=2))

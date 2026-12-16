@@ -1,4 +1,4 @@
-"""Sample the design path against assembled STL edges clipped to a 140 mm axial slab."""
+"""Sample the design path against assembled STL edges clipped to the maximum axial envelope."""
 
 import itertools
 import json
@@ -16,30 +16,35 @@ params = (
 )
 
 
+# The longest centered gauge contains the shorter envelopes at every pose.
+half = (params.get("CanLength", 140) + params.get("LengthTolerance", 0)) / 2
+print("Axial gauge", 2 * half, "mm")
+
+
 def edges(path):
     t = np.fromfile(path, dtype="3f4,(3,3)f4,u2", offset=84)["f1"].astype(float)
     segments = []
     for side in [-1, 1]:
         points = []
         for a, b in zip(t.transpose(1, 0, 2), np.roll(t, 1, axis=1).transpose(1, 0, 2)):
-            cross = (a[:, 1] * side > 70) != (b[:, 1] * side > 70)
+            cross = (a[:, 1] * side > half) != (b[:, 1] * side > half)
             p, q = a[cross], b[cross]
             points.append(
                 (
                     np.where(cross)[0],
-                    p + (q - p) * ((side * 70 - p[:, 1:2]) / (q[:, 1:2] - p[:, 1:2])),
+                    p + (q - p) * ((side * half - p[:, 1:2]) / (q[:, 1:2] - p[:, 1:2])),
                 )
             )
             if side == 1:
                 d = b - a
                 u = np.divide(
-                    [-70, 70] - a[:, 1:2],
+                    [-half, half] - a[:, 1:2],
                     d[:, 1:2],
                     out=np.tile([0.0, 1.0], (len(a), 1)),
                     where=d[:, 1:2] != 0,
                 )
-                keep = (np.minimum(a[:, 1], b[:, 1]) <= 70) & (
-                    np.maximum(a[:, 1], b[:, 1]) >= -70
+                keep = (np.minimum(a[:, 1], b[:, 1]) <= half) & (
+                    np.maximum(a[:, 1], b[:, 1]) >= -half
                 )
                 segments.append(
                     (a[:, None, :] + np.clip(u, 0, 1)[:, :, None] * d[:, None, :])[keep]
@@ -108,7 +113,7 @@ sections = list(
     )
 )
 if "ReturnRelief" in params:
-    # Bring a horizontal 58 x 140 mm gauge through the front, under the shelf.
+    # Bring a horizontal 58 mm diameter gauge through the front, under the shelf.
     ceiling = params["HeightLimit"] - 29
     sections[:0] = [
         ("insert", line((-30, ceiling), (64, ceiling))),

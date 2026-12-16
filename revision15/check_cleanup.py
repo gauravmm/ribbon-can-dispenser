@@ -33,7 +33,7 @@ def close(value, target):
     assert abs(value - target) < 0.03, (value, target)
 
 
-def rear_skin(mesh, depth=0.9):
+def rear_skin(mesh, depth=0.9, half=72):
     # Both relief bands must stay behind the outside surface.
     # Include the rolled lower corner and the rounded upper crown.
     rays = Rays(mesh[mesh[:, :, 0].max(axis=1) > 410], 0)
@@ -45,7 +45,7 @@ def rear_skin(mesh, depth=0.9):
                     expected = 368 + np.sqrt(50**2 - (50 - z) ** 2)
                 if z > 128:
                     expected = 416 + np.sqrt(2**2 - (z - 128) ** 2)
-                hit = rays(side * (72 + offset), z)
+                hit = rays(side * (half + offset), z)
                 assert len(hit) and abs(hit[-1] - expected) < 0.03, (
                     "rear slot",
                     side,
@@ -79,7 +79,10 @@ def lower_span(mesh, p):
         # is the mitred surface, even where the underside changes slope later.
         levels = p["RampZ"] + (x - start) * np.tan(slopes)
         floor = max(levels - (p["WebMin"] + p["WebDrop"]) / np.cos(slopes))
-        for y in (0, -49, 49, -55, 55, -59.99, 59.99, -60.01, 60.01):
+        for y in (
+            0,
+            *(side * (rail - d) for side in (-1, 1) for d in (11, 5, 0.01, -0.01)),
+        ):
             inset = np.clip((rail - abs(y)) / p["WebBlend"], 0, 1)
             top = max(levels - inset * p["WebDrop"] / np.cos(slopes))
             hits = rays(x, y)
@@ -105,7 +108,7 @@ def measure(front, back, p):
     fy, by = Rays(front, 1), Rays(back, 1)
     fz, bz = Rays(front, 2), Rays(back, 2)
     for side in (-1, 1):
-        y, z = side * 40, 8
+        y, z = side * p["BoltY"], 8
         # The tap and screw must have a continuous passage, not just open mouths.
         for dy, dz in [(0, 0), (1.56, 0), (-1.56, 0), (0, 1.56), (0, -1.56)]:
             assert not any(fx(y + dy, z + dz) > p["BlockStart"] - 1), "blind M4 pilot"
@@ -115,8 +118,20 @@ def measure(front, back, p):
             ((fy, fz), [p["BlockStart"] + 0.2, 331, 340], y, z, 3.3),
             ((by, bz), [345, 351, p["SeatX"] - 0.25], y, z, 4.5),
             ((by, bz), [p["SeatX"] + 0.2, p["BlockEnd"] - 0.2], y, z, 9),
-            ((fy, fz), [p["PinX"] - 6, p["PinX"] - 1], side * 66, p["PinZ"], 2.1),
-            ((by, bz), [p["PinX"] + 1, p["PinX"] + 6], side * 66, p["PinZ"], 2.1),
+            (
+                (fy, fz),
+                [p["PinX"] - 6, p["PinX"] - 1],
+                side * p["PinY"],
+                p["PinZ"],
+                2.1,
+            ),
+            (
+                (by, bz),
+                [p["PinX"] + 1, p["PinX"] + 6],
+                side * p["PinY"],
+                p["PinZ"],
+                2.1,
+            ),
         ]:
             for x in xs:
                 for ray, at, center in [(rays[0], cz, cy), (rays[1], cy, cz)]:
@@ -126,8 +141,8 @@ def measure(front, back, p):
         shoulder = bx(y + 3, z)
         close(shoulder[-1], p["BlockEnd"] - 3.2)
         close(p["BlockEnd"] - shoulder[-1], 3.2)
-        close(max(fx(side * 66, p["PinZ"])), p["PinX"] - 6.5)
-        close(min(bx(side * 66, p["PinZ"])), p["PinX"] + 6.5)
+        close(max(fx(side * p["PinY"], p["PinZ"])), p["PinX"] - 6.5)
+        close(min(bx(side * p["PinY"], p["PinZ"])), p["PinX"] + 6.5)
         for ray, x, h, thickness in [
             (fy, 92, 52, 3.6),
             (fy, 92, 89, 4),
@@ -142,7 +157,7 @@ def measure(front, back, p):
             (by, 360, 115, 3.1),
         ]:
             hits = np.sort(side * ray(x, h))
-            close(hits[-1], 76)
+            close(hits[-1], p["HalfLane"] + 4)
             close(hits[-1] - hits[-2], thickness)
 
 
@@ -176,8 +191,8 @@ def relief_report(front, back, p):
                 (abs(mesh[:, :, axis] - coordinate).max(axis=1) < 1e-4)
                 & (mid > left)
                 & (mid < right)
-                & (band.min(axis=1) >= 71.999)
-                & (band.max(axis=1) <= 72 + depth + 0.001)
+                & (band.min(axis=1) >= p["HalfLane"] - 0.001)
+                & (band.max(axis=1) <= p["HalfLane"] + depth + 0.001)
             )
             span = np.ptp(band[select]) if select.any() else 0
             print(
@@ -195,7 +210,9 @@ if __name__ == "__main__":
     snapshot = here.parent / "sim" / (here.name.replace("revision", "ribbon") + ".json")
     params = json.loads(snapshot.read_text())["params"]
     back = triangles("Turnaround.stl")
-    rear_skin(back, max(params["FeedRelief"], params["ReturnRelief"]))
+    rear_skin(
+        back, max(params["FeedRelief"], params["ReturnRelief"]), params["HalfLane"]
+    )
     lower_span(back, params)
     front = triangles("Front.stl")
     measure(front, back, params)

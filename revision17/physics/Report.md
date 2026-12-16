@@ -1,8 +1,9 @@
 # Ribbon v17 · Measured-can reliability replay
 
-**Prototype. The stress and height checks failed.** All 360 original cases passed with
-146.2 mm cans. One previously passing stress input jammed and another
-changed failure type. The independent sample on seed 720105 stayed sealed.
+**Released for hardware testing with an explicit exception for A-145.**
+The automated stress check still fails because one previously passing
+case jammed. The release decision leaves the scoring rules unchanged
+and the independent sample on seed 720105 sealed.
 
 The [CAD snapshot](../../sim/ribbon17.json) binds these results to SolidCraft
 SHA-256 `d277fa54601a607e6c35469a390158ce7d9aa3d17a4e992ed67433ae5b820264`.
@@ -12,7 +13,7 @@ exact inputs, outcomes and a machine-readable verdict in `outcome.json`.
 
 ## How often did it work?
 
-The mixed-length replay passed **597/600 (99.50%)** using the retired
+The mixed-length replay passed **599/600 (99.83%)** using the retired
 seed 720104. Length varies independently for each can from 145.7 to
 146.7 mm. The extra random draw changes subsequent inputs, so the two
 720104 rows cannot be paired trial by trial. The other panels preserve
@@ -23,10 +24,10 @@ the archived inputs except for replacing 140 mm with 146.2 mm.
 | Original bank | 120/120 | 120/120 | 120/120 | 360/360 | 6/6 | 163.70 |
 | Stress | 133/136 | 13/13 | 16/16 | 162/165 | 3/3 | 163.70 |
 | Timestep pairs | 5/6 | 2/2 | 4/4 | 11/12 | — | 163.49 |
-| Replay 720102 | 200/200 | 199/200 | 200/200 | 599/600 | 3/3 | 164.52 |
-| Replay 720103 | 199/200 | 200/200 | 200/200 | 599/600 | 3/3 | 164.33 |
-| Replay 720104 | 198/200 | 200/200 | 200/200 | 598/600 | 3/3 | 163.70 |
-| Mixed lengths 720104 | 199/200 | 199/200 | 199/200 | 597/600 | 3/3 | 165.06 |
+| Replay 720102 | 200/200 | 200/200 | 200/200 | 600/600 | 3/3 | 163.68 |
+| Replay 720103 | 198/200 | 200/200 | 200/200 | 598/600 | 3/3 | 163.68 |
+| Replay 720104 | 197/200 | 200/200 | 200/200 | 597/600 | 3/3 | 163.70 |
+| Mixed lengths 720104 | 199/200 | 200/200 | 200/200 | 599/600 | 3/3 | 163.68 |
 
 The controls are separate from the scores. Do not pool the rows.
 Several panels reuse cases. The target for the original and validation
@@ -34,34 +35,38 @@ banks is 99.5%, with every control passing, no escape or invalid trial
 and a maximum height of 165 mm. Stress and timestep checks allow only
 previously recorded exceptions with the same input and failure type.
 
-## Which cases exceeded the shelf height?
+## Why did the height result change?
 
-B-116 and C-116 shared the same rack and first eight cans. Can eight rose
-to **165.06 mm** about 0.05 s into settling, before either pickup. Its
-length was 146.04 mm. The two outcomes describe one shared starting
-condition. The mixed panel meets the numeric 99.5% target but exceeds the
-hard height limit. A-113 also timed out during loading.
+The earlier model reported 165.06 mm during settling in B-116 and C-116.
+The solver briefly reported 9.048 mm of overlap between can eight and the
+divider tip. Replacing the overlapping contact primitives with one convex
+profile removed the impulse without changing the printed geometry. Both
+pickups passed at four timesteps. See the [divider contact replay](TipReplay.md).
 
-## What stopped the run?
+## What to check on the printed rack
 
-All three stress misses descend from A-145. The short keys below
-distinguish them. In the new failure, 636c2722, can seven stopped near
-the bend. Case 19a9541d repeated a known transfer timeout. Case
-3c94c09a changed from a transfer timeout to a gap timeout.
+Start with five cans seated, add a sixth and wait for it to settle. Then
+add the seventh. Watch whether it reaches the lower track within eight
+seconds and whether the largest gap closes to 5 mm or less. Repeat with
+different cans and record the shelf pitch and any drag at the bend.
+
+All three A-145 variants stalled on the upper track. Case 636c2722 had
+passed on v14 and left an 11.85 mm gap on v17. Cases 19a9541d and
+3c94c09a repeated known transfer timeouts with gaps of 23.92 and 13.02 mm.
+These related stress cases cannot estimate the frequency of jams in use.
 
 | Panel | Trial | Key prefix | Outcome | x (mm) | z (mm) |
 |---|---|---|---|---:|---:|
-| Stress | A-145 | 636c2722 | transfer timeout | 323.56 | 124.33 |
-| Stress | A-145 | 19a9541d | transfer timeout | 264.8 | 126.29 |
-| Stress | A-145 | 3c94c09a | gap timeout | 346.02 | 123.4 |
-| Timestep pairs | A-056 | adcbb1fa | gap timeout | 268.57 | 126.18 |
-| Replay 720102 | B-168 | 3e027585 | transfer timeout | 385.12 | 114.06 |
+| Stress | A-145 | 19a9541d | transfer timeout | 277.86 | 125.78 |
+| Stress | A-145 | 636c2722 | transfer timeout | 322.13 | 124.38 |
+| Stress | A-145 | 3c94c09a | transfer timeout | 334.09 | 123.86 |
+| Timestep pairs | A-056 | adcbb1fa | gap timeout | 268.54 | 126.19 |
 | Replay 720103 | A-187 | 67a59b60 | setup timeout | 277.68 | 51.83 |
+| Replay 720103 | A-074 | b8571b3c | transfer timeout | 268.18 | 126.1 |
 | Replay 720104 | A-113 | 81312b91 | transfer timeout | 265.8 | 126.16 |
-| Replay 720104 | A-076 | f826c8f2 | transfer timeout | 337.18 | 123.36 |
-| Mixed lengths 720104 | B-116 | 4cf87b05 | overheight | 353.64 | 129.6 |
-| Mixed lengths 720104 | C-116 | 939b6899 | overheight | 353.64 | 129.6 |
-| Mixed lengths 720104 | A-113 | 74154ade | transfer timeout | 338.5 | 123.18 |
+| Replay 720104 | A-061 | 1ddcd51a | gap timeout | 324.54 | 55.33 |
+| Replay 720104 | A-076 | f826c8f2 | transfer timeout | 342.48 | 123.15 |
+| Mixed lengths 720104 | A-113 | 74154ade | transfer timeout | 324.03 | 123.75 |
 
 ## Sensitivity to can size and timestep
 
@@ -71,7 +76,7 @@ observations. The other 15 cases appear under `limits` in the archive.
 
 | Timestep | 145.7 mm | 146.2 mm | 146.7 mm |
 |---|---:|---:|---:|
-| 0.125 ms | 2/3 | 0/3 | 0/3 |
+| 0.125 ms | 1/3 | 0/3 | 0/3 |
 | 0.0625 ms | 0/3 | 0/3 | 0/3 |
 
 In a separate diagnostic at 0.0625 ms, the ten v16 misses and A-054
@@ -85,7 +90,7 @@ The 87 fit checks passed. The longest can has 0.9 mm total clearance at
 the throat, falling to 0.4 mm if the lane prints 0.5 mm narrow. Check the
 420 × 158.7 mm footprint with the door closed. The centered insertion
 path cleared the shelf by 0.543 mm. The highest simulated can reached
-165.06 mm, exceeding the 165 mm shelf limit by 0.06 mm. Printed friction,
+163.70 mm, leaving 1.30 mm below the shelf. Printed friction,
 hand clearance and real can behavior remain unverified.
 
 See the [assembly and design notes](../README.md) and the

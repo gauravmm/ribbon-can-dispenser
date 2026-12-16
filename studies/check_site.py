@@ -171,7 +171,15 @@ def check_campaigns(root):
             bundle.read("physics/Results.zip")
             == (root / "campaigns/v17/Results.zip").read_bytes()
         )
+        tip = bundle.read("physics/TipReplay.json")
+        assert tip == (root / "campaigns/v17/TipReplay.json").read_bytes()
+        assert json.loads(tip)["snapshot"] == digest
         assert len(json.loads(bundle.read("Fit.json"))) == 87
+        for part in ("Front", "Turnaround", "StopLeft", "StopRight"):
+            name = f"print/{part}.stl"
+            assert bundle.read(name) == (
+                Path(__file__).resolve().parents[1] / "revision17" / name
+            ).read_bytes()
     assert home.count("data-score=") == 10 and "three stress cases" in home
     assert "successful-v17.mp4" in home and (root / "lineage/hero/embed.html").is_file()
 

@@ -272,7 +272,23 @@ def xml(case):
                 assets.append(f'<mesh name="{name}" vertex="{vertices}"/>')
                 out.append(f'<geom name="{name}" type="mesh" mesh="{name}"/>')
         nz = upper(p, nx) - p.Divider / 2 / cos(p.UpperSlope) + dz
-        if modern or hasattr(p, "KeyGap"):
+        if hasattr(p, "LengthTolerance") and not case.get("legacy_tip", False):
+            # A single convex extrusion avoids the unstable nearly parallel
+            # cylinder/cylinder contact at the packed eighth can. Keep the flat
+            # land, both radii and full rail width. Chord error < 0.001 mm.
+            if side == -1:
+                offset = (p.Divider / 2 - r) / cos(p.UpperSlope)
+                vertices = " ".join(
+                    mm(r * cos(angle), edge, sign * (offset + r * sin(angle)))
+                    for angle in np.linspace(0, pi, 65)
+                    for sign in (-1, 1)
+                    for edge in (-p.RailReach / 2, p.RailReach / 2)
+                )
+                assets.append(f'<mesh name="dividerTip" vertex="{vertices}"/>')
+            out.append(
+                f'<geom name="dividerTip_{side}" type="mesh" mesh="dividerTip" pos="{mm(nx, y, nz)}"/>'
+            )
+        elif modern or hasattr(p, "KeyGap"):
             # Two tangent radii on the end of the 5 mm divider.
             for sign in [-1, 1]:
                 ztip = nz + sign * (

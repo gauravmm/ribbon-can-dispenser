@@ -2,14 +2,13 @@
 
 [Validation report](physics/Report.md) · [Trial table](physics/Trials.csv)
 
-**Prototype.** The measured-can design cleared the original bank but failed
-the stress check. Three loading trials stalled near the turn or on the
-upper track. Two mixed-length trials reached **165.06 mm** while the
-queue settled. The design exceeds the 165 mm limit and has not passed
-independent validation.
+**Released for hardware testing with one known loading issue.** Can seven
+stalled in three related A-145 stress trials. One had passed on v14.
+The automated stress check still fails. The release decision applies only
+to v17. Independent validation remains pending.
 
-The frame is 420 mm deep, 158.7 mm wide and 130 mm tall. The 165 mm shelf target
-leaves insufficient margin. A centered 58 × 146.7 mm gauge had
+The frame is 420 mm deep, 158.7 mm wide and 130 mm tall. The highest sampled
+can reached 163.70 mm under the 165 mm shelf. A centered 58 × 146.7 mm gauge had
 only 0.543 mm overhead clearance on the fixed insertion path. Check hand
 access and the closed door before printing.
 

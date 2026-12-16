@@ -330,7 +330,7 @@ page(
     "Agentic CAD",
     f"""
 <div class="hero"><div>
-<h1>Agentic CAD</h1><p>A gravity-fed dispenser holds 13 cans in four printed parts. The v17 prototype fits 146.2 ± 0.5 mm cans. It passed all 360 original trials, but <strong>three stress cases still jammed</strong> and two mixed-length trials exceeded the 165 mm shelf limit.</p>
+<h1>Agentic CAD</h1><p>A gravity-fed dispenser holds 13 cans in four printed parts. We released v17 for hardware testing with 146.2 ± 0.5 mm cans. It passed all 360 original trials. In <strong>three stress cases</strong>, the seventh can stalled on the upper track.</p>
 <div class="buttons"><a class="btn" href="notes/skill.html">Read the design skill ↗</a><a class="btn secondary" href="search/v17.zip">Get v17 CAD + STL</a><a href="versions/v17.html">v17 · Lower loading guide</a></div></div>
 {hero_player()}</div>
 <section id="method" aria-labelledby="method-title">
@@ -348,7 +348,7 @@ page(
 </section>
 <section id="map"><h2>How the features evolved</h2><p>Follow the green path down to the current design. Orange branches show alternatives and why they were dropped or partly reused. Select any step for a perspective replay.</p><div class="flow">{flow}</div></section>
 <section><h2>Where the cans stopped</h2><div class="clips">{video("v16", "v16 · Stress case A-168 stalled on the upper track. This helped prompt a lower entrance guide.")}{video("v17", "v17 · In stress case A-145, can seven stopped just before the bend.")}</div></section>
-<section id="results"><h2>Performance by version</h2><p>The original tests load four cans onto five, remove one from thirteen or remove two from eight. Early versions used one sample of 60 per task. From v8 onward the comparison uses two samples. Controls and targeted stress cases are separate.</p>{table()}<p>The v17 panels use a retired seed. The first fixes every can at 146.2 mm. The second varies each length from 145.7 to 146.7 mm. Two mixed-length cases reached 165.06 mm before pickup. The 597/600 score meets the percentage target but fails the height check. The <a href="notes/physics-17.html">stress failures</a> kept the fresh sample sealed. Check printed friction and shelf fit before relying on these numbers. The rack uses the full 420 mm depth, with just 0.543 mm of clearance on the centered insertion path.</p></section>
+<section id="results"><h2>Performance by version</h2><p>The original tests load four cans onto five, remove one from thirteen or remove two from eight. Early versions used one sample of 60 per task. From v8 onward the comparison uses two samples. Controls and targeted stress cases are separate.</p>{table()}<p>The v17 panels use a retired seed. The first fixes every can at 146.2 mm. The second varies each length from 145.7 to 146.7 mm. The mixed-length replay passed 599/600. The highest sampled can across the campaign reached 163.70 mm. We accepted the <a href="notes/physics-17.html">A-145 loading jams</a> for this release. The automated stress check still fails and the fresh sample remains sealed. Check printed friction and shelf fit before relying on these numbers. The rack uses the full 420 mm depth, with just 0.543 mm of clearance on the centered insertion path.</p></section>
 <div class="buttons"><a class="btn" href="notes/index.html">Explore the notebook</a><a href="notes/acceptance.html">Tests and seeded evals</a><a href="search/trials.csv">9,043 earlier trial records</a></div>""",
 )
 
@@ -390,7 +390,7 @@ for idx, (k, (title, change, result, scores, clips)) in enumerate(data.items()):
     if k == "16":
         dfm = """<section><h2>How the stop fits</h2><p>The foot drops into the rail pocket with 0.2 mm clearance on each side. The pocket limits rotation around the screw. The flat inner face rests on the print bed. Check <a href="../notes/assembly-16.html#assemble-the-stops">assembly and screw fit</a> before loading the rack.</p></section>"""
     if k == "17":
-        dfm = """<section><h2>Why the crest stayed at 94 mm</h2><p>An earlier crest at 86 mm cleared 164/165 stress cases but fell one pass short of the validation target. A second round of <a href="../notes/assembly-17.html">guide experiments</a> kept the original position and reduced the rise. The measured cans required a 150.7 mm lane. In the resized frame, one previously passing loading case stalled near the bend.</p><p>The 420 × 158.7 mm assembly needs room behind the closed door. Two mixed-length cases exceeded the height limit by 0.06 mm while settling. A centered can cleared the 165 mm shelf by 0.543 mm during insertion. Test hand access and printed friction on the physical rack.</p></section>"""
+        dfm = """<section><h2>Why the crest stayed at 94 mm</h2><p>An earlier crest at 86 mm cleared 164/165 stress cases but fell one pass short of the validation target. A second round of <a href="../notes/assembly-17.html">guide experiments</a> kept the original position and reduced the rise. The measured cans required a 150.7 mm lane. In the resized frame, one previously passing loading case stalled near the bend.</p><p>The 420 × 158.7 mm assembly needs room behind the closed door. The corrected divider contact model kept both pickup replays below the shelf. A centered can cleared the 165 mm shelf by 0.543 mm during insertion. Test hand access and printed friction on the physical rack.</p></section>"""
     links = "".join(
         f'<a href="v{j}.html">{label(j)} · {data[j][0]}</a>'
         for j in list(data)[max(0, idx - 1) : idx + 2]
@@ -428,6 +428,9 @@ for n in (16, 17):
     )
 
 
+notes["tip-17"] = ("v17 divider contact replay", root / "revision17/physics/TipReplay.md")
+
+
 def markdown(text):
     return subprocess.check_output(
         ["pandoc", "--from=gfm", "--to=html5", "--wrap=none"], input=text, text=True
@@ -442,6 +445,8 @@ for slug, (title, src) in notes.items():
         "../../../studies/search/README.md": "search.html",
         "../../../studies/index.html": "../index.html",
         "references/dispenser.md": "example.html",
+        "TipReplay.md": "tip-17.html",
+        "TipReplay.json": "../campaigns/v17/TipReplay.json",
         "SquareSteps.md": "steps.html",
         **{a: "../lineage/" + a for a in ("rear.png", "rear-v14.png", "span.svg")},
         "v14.zip": "../search/v14.zip",
@@ -511,7 +516,7 @@ page(
         + "</ul>"
         for heading, slugs in [
             ("Method", ["skill", "example", "acceptance", "steps", "policy"]),
-            ("Experiments", ["physics-17", "physics-16", "search", "simulation"]),
+            ("Experiments", ["physics-17", "tip-17", "physics-16", "search", "simulation"]),
             (
                 "Assembly and print notes",
                 [s for s in notes if s.startswith("assembly")],
@@ -539,7 +544,7 @@ def stage(dest):
         campaign.mkdir(parents=True, exist_ok=True)
         bundles = ["Results.zip", "Trials.csv"]
         if n == 17:
-            bundles.extend(("Search.zip", "SearchB.zip", "AttemptA.zip"))
+            bundles.extend(("TipReplay.json", "Search.zip", "SearchB.zip", "AttemptA.zip"))
         for name in bundles:
             shutil.copyfile(root / f"revision{n}/physics" / name, campaign / name)
     (dest / "lineage/hero").mkdir(parents=True, exist_ok=True)

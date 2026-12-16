@@ -8,7 +8,7 @@ A gravity-fed dispenser for thirteen cans with two main prints and two keyed pic
 
 ## What was verified
 
-[v17 · Lower loading guide](revision17/README.md) is a **prototype for 146.2 ± 0.5 mm cans**. All 87 fit trials and 360 original regression cases passed. Three of 165 targeted stress cases stalled, including a new failure near the bend. The mixed-length replay passed 597/600, but two trials reached **165.06 mm**, above the 165 mm limit. The [reliability report](revision17/physics/Report.md) explains why the independent sample stayed sealed and lists the diagnostic replays.
+[v17 · Lower loading guide](revision17/README.md) is **released for hardware testing** with 146.2 ± 0.5 mm cans. All 87 fit trials and 360 original cases passed. The mixed-length replay passed 599/600 and the campaign peaked at 163.70 mm. Three of 165 stress cases stalled during loading. We accepted the A-145 jam for this release while retaining the failed regression check and keeping the independent sample sealed. See the [reliability report](revision17/physics/Report.md).
 
 The assembled dispenser measures 420 × 158.7 × 130 mm (depth × width × frame height). Allow 165 mm of shelf height for loading and use. A 58 × 146.7 mm gauge cleared the fixed insertion path by 0.543 mm. Check the closed door, printed fit and actual can friction before relying on these results.
 

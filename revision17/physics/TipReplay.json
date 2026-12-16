@@ -1,0 +1,133 @@
+{
+  "snapshot": "d277fa54601a607e6c35469a390158ce7d9aa3d17a4e992ed67433ae5b820264",
+  "mujoco": "4.1.0",
+  "monitor_seconds": 0.15,
+  "inputs": "c689522 / Results.zip / mixed.jsonl / 720104",
+  "code": {
+    "model.py": "ced897ea82b48aab030e7f7b7f7cbe7a5e6c578f6be9ac7ba39e832d98ef8ffb",
+    "run.py": "928443f31c58493186c1dc4a867076af36af3134e401b6bb19398f8bec9d3bf1",
+    "tip17.py": "105cdade09ab87534d080e8b49d1a9a17c33e86457907bbb91d4cbf345fba6ef"
+  },
+  "results": [
+    {
+      "case": "B-116",
+      "legacy": true,
+      "step_ms": 0.125,
+      "status": "overheight",
+      "served": 0,
+      "rack_peak_mm": 165.06,
+      "can8_peak_mm": 165.05748,
+      "contact_depth_mm": 9.048021,
+      "normal_force_N": 1869.2614,
+      "step_impulse_Ns": 0.2336577
+    },
+    {
+      "case": "C-116",
+      "legacy": true,
+      "step_ms": 0.125,
+      "status": "overheight",
+      "served": 0,
+      "rack_peak_mm": 165.06,
+      "can8_peak_mm": 165.05748,
+      "contact_depth_mm": 9.048021,
+      "normal_force_N": 1869.2614,
+      "step_impulse_Ns": 0.2336577
+    },
+    {
+      "case": "B-116",
+      "legacy": false,
+      "step_ms": 0.125,
+      "status": "pass",
+      "served": 1,
+      "rack_peak_mm": 163.2,
+      "can8_peak_mm": 152.14114,
+      "contact_depth_mm": 0.025739,
+      "normal_force_N": 35.4521,
+      "step_impulse_Ns": 0.0044315
+    },
+    {
+      "case": "C-116",
+      "legacy": false,
+      "step_ms": 0.125,
+      "status": "pass",
+      "served": 2,
+      "rack_peak_mm": 151.97,
+      "can8_peak_mm": 152.14114,
+      "contact_depth_mm": 0.025739,
+      "normal_force_N": 35.4521,
+      "step_impulse_Ns": 0.0044315
+    },
+    {
+      "case": "B-116",
+      "legacy": false,
+      "step_ms": 0.0625,
+      "status": "pass",
+      "served": 1,
+      "rack_peak_mm": 163.2,
+      "can8_peak_mm": 152.14125,
+      "contact_depth_mm": 0.027977,
+      "normal_force_N": 34.099,
+      "step_impulse_Ns": 0.0021312
+    },
+    {
+      "case": "C-116",
+      "legacy": false,
+      "step_ms": 0.0625,
+      "status": "pass",
+      "served": 2,
+      "rack_peak_mm": 151.97,
+      "can8_peak_mm": 152.14125,
+      "contact_depth_mm": 0.027977,
+      "normal_force_N": 34.099,
+      "step_impulse_Ns": 0.0021312
+    },
+    {
+      "case": "B-116",
+      "legacy": false,
+      "step_ms": 0.03125,
+      "status": "pass",
+      "served": 1,
+      "rack_peak_mm": 163.2,
+      "can8_peak_mm": 152.14128,
+      "contact_depth_mm": 0.029999,
+      "normal_force_N": 37.3322,
+      "step_impulse_Ns": 0.0011666
+    },
+    {
+      "case": "C-116",
+      "legacy": false,
+      "step_ms": 0.03125,
+      "status": "pass",
+      "served": 2,
+      "rack_peak_mm": 151.97,
+      "can8_peak_mm": 152.14128,
+      "contact_depth_mm": 0.029999,
+      "normal_force_N": 37.3322,
+      "step_impulse_Ns": 0.0011666
+    },
+    {
+      "case": "B-116",
+      "legacy": false,
+      "step_ms": 0.015625,
+      "status": "pass",
+      "served": 1,
+      "rack_peak_mm": 163.2,
+      "can8_peak_mm": 152.14129,
+      "contact_depth_mm": 0.030669,
+      "normal_force_N": 34.1979,
+      "step_impulse_Ns": 0.0005343
+    },
+    {
+      "case": "C-116",
+      "legacy": false,
+      "step_ms": 0.015625,
+      "status": "pass",
+      "served": 2,
+      "rack_peak_mm": 151.97,
+      "can8_peak_mm": 152.14129,
+      "contact_depth_mm": 0.030669,
+      "normal_force_N": 34.1979,
+      "step_impulse_Ns": 0.0005343
+    }
+  ]
+}

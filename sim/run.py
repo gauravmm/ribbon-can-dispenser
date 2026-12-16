@@ -10,10 +10,9 @@ from types import SimpleNamespace
 
 import mujoco as mj
 import numpy as np
-
 from focused import Focus
+from model import lower, track_split, upper, xml
 from recording import Recorder
-from model import track_split, lower, upper, xml
 
 ROOT = Path(__file__).resolve().parent
 PER_CAN = {
@@ -68,7 +67,7 @@ def make(cfg, cad, name, k):
     )
 
 
-def run(case, folder=None):
+def run(case, folder=None, *, observe_step=None):
     p = SimpleNamespace(**case["cad"]["params"])
     a = case["rack"]
     model = xml(case)
@@ -223,7 +222,13 @@ def run(case, folder=None):
                 deadline = d.time + timeout
             elif d.time > deadline:
                 return finish("entry_blocked", max(0, loaded - 1))
-        mj.mj_step(m, d, nstep=batch)
+        if observe_step is None:
+            mj.mj_step(m, d, nstep=batch)
+        else:
+            # Keep the scoring cadence unchanged while inspecting short impacts.
+            for _ in range(batch):
+                mj.mj_step(m, d)
+                observe_step(m, d)
         tick += 1
         if d.warning.number.any() or not np.isfinite(q).all():
             return finish("invalid")

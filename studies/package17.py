@@ -22,7 +22,7 @@ def package():
     }
     for directory in ("print", "gauges", "physics"):
         for path in sorted((SOURCE / directory).glob("*")):
-            if path.suffix in (".stl", ".zip", ".csv", ".md"):
+            if path.suffix in (".stl", ".zip", ".csv", ".md", ".json"):
                 files[str(path.relative_to(SOURCE))] = path
     files["Joint.html"] = ROOT / "revision16/Joint.html"
     for name in ("ribbon17.json", "first17.json"):

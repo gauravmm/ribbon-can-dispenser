@@ -37,11 +37,15 @@ class SearchTests(unittest.TestCase):
             design([3, *g[1:]])
 
     def test_locked_model(self):
-        path = ROOT / "ribbon11.json"
-        if not path.exists():
-            self.skipTest("No selected CAD yet")
+        for folder in ROOT.parent.glob("revision[0-9]*"):
+            if (folder / "geometry.json").exists():
+                with self.subTest(revision=folder.name):
+                    self.check_snapshot(folder)
+
+    def check_snapshot(self, folder):
+        path = ROOT / ("ribbon" + folder.name.removeprefix("revision") + ".json")
         ref = json.loads(path.read_text())
-        g = json.loads((ROOT.parent / "revision11" / "geometry.json").read_text())
+        g = json.loads((folder / "geometry.json").read_text())
         candidate = design(g)
         np.testing.assert_allclose(candidate["positions"], ref["positions"], atol=1e-9)
         for k in range(3):

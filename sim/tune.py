@@ -56,7 +56,7 @@ def screen(stage, count):
     return list(cases.values())
 
 
-def execute(name, candidates, inputs, jobs):
+def execute(name, candidates, inputs, jobs, revision=11):
     start = time.monotonic()
     path = OUT / (name + ".jsonl")
     expected = []
@@ -71,13 +71,14 @@ def execute(name, candidates, inputs, jobs):
     identity = set(map(uid, expected))
     assert len(identity) == len(expected)
     complete = list(rows(path))
-    if name.startswith(("regress", "holdout")):
-        g = json.loads((ROOT.parent / "revision11/geometry.json").read_text())
+    if name.startswith(("regress", "holdout", "fineCAD")):
+        g = json.loads((ROOT.parent / f"revision{revision}/geometry.json").read_text())
         assert candidates == [g]
-        digest = json.loads((ROOT / "ribbon11.json").read_text())["sha256"]
+        digest = json.loads((ROOT / f"ribbon{revision}.json").read_text())["sha256"]
         assert all(r["snapshot"] == digest for r in complete)
         for row in expected:
             row["snapshot"] = digest
+            row["revision"] = revision
     done = set(map(uid, complete))
     assert done <= identity and len(done) == len(complete)
     remaining = [r for r in expected if uid(r) not in done]
@@ -115,6 +116,7 @@ def main():
     parser.add_argument("candidates", type=json.loads)
     parser.add_argument("--jobs", type=int, default=24)
     parser.add_argument("--count", type=int, default=48)
+    parser.add_argument("--revision", type=int, default=11)
     opts = parser.parse_args()
     if opts.name.startswith("round"):
         inputs = screen(int(opts.name[5:]), opts.count)
@@ -127,7 +129,7 @@ def main():
         inputs = [(sample(seed, n, i), "holdout") for n in "ABC" for i in range(201)]
     else:
         raise ValueError(opts.name)
-    execute(opts.name, opts.candidates, inputs, opts.jobs)
+    execute(opts.name, opts.candidates, inputs, opts.jobs, opts.revision)
 
 
 if __name__ == "__main__":

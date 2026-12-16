@@ -1,5 +1,6 @@
 """Parametric contact geometry for Ribbon. SolidCraft XYZ, SI inside MuJoCo."""
 
+import itertools
 from math import atan2, cos, hypot, pi, radians, sin, tan
 from types import SimpleNamespace
 
@@ -186,12 +187,17 @@ def xml(case):
             # A tapered bevel on the lip. If one rim drifts outward it rides
             # up the bevel instead of running into a vertical obstruction.
             name = f"bank_{side}"
+            crest = getattr(p, "EntryCrest", 89)
             corners = [
-                (64, 0, 0),
-                (89, p.EntryInset, 0),
-                (111, 0, 0),
-                (89, 0, p.EntryRise),
+                (getattr(p, "EntryStart", 64), 0, 0),
+                (crest, p.EntryInset, 0),
+                (getattr(p, "EntryEnd", 111), 0, 0),
+                (crest, 0, p.EntryRise),
             ]
+            if hasattr(p, "EntryCrest"):
+                # Back the sloped faces with the solid material of the rail.
+                # Identical exterior, avoids a paper-thin collision mesh.
+                corners += [(x, inset, -2) for x, inset, _ in corners[:3]]
             vertices = " ".join(
                 mm(x, side * (half - inset), upper(p, x) + rise)
                 for x, inset, rise in corners
@@ -202,7 +208,7 @@ def xml(case):
             # Low guide on each loading lip. The throat lies between the two
             # frontmost packed stations. The last facet releases the can.
             points = [(42, 0), (75, 0.6), (89, p.EntryInset), (106, 0)]
-            for j, ((x0, a0), (x1, a1)) in enumerate(zip(points, points[1:])):
+            for j, ((x0, a0), (x1, a1)) in enumerate(itertools.pairwise(points)):
                 name = f"entry{j}_{side}"
                 corners = [(x0, -0.2), (x0, a0), (x1, a1), (x1, -0.2)]
                 vertices = " ".join(
@@ -234,7 +240,20 @@ def xml(case):
         ]:
             lo = p.BraceZ - p.BraceRadius
             hi = p.BraceZ + p.BraceRadius
-            box(label + "base", (x + u) / 2, lo / 2 + shift, u - x, lo, web=True)
+            if label == "front" and getattr(p, "PickupRelief", 0):
+                box("pickupFoot", 64, 7.5, 128, 15, web=True)
+                box(
+                    "pickupWeb",
+                    64,
+                    (15 + lo) / 2,
+                    128,
+                    lo - 15,
+                    web=True,
+                    relief=p.PickupRelief,
+                )
+                box(label + "base", (128 + u) / 2, lo / 2, u - 128, lo, web=True)
+            else:
+                box(label + "base", (x + u) / 2, lo / 2 + shift, u - x, lo, web=True)
             x = max(x, p.JawInset)
             if hasattr(p, "FeedRelief"):
                 # Square the can in the loading bay, then release both ends.
@@ -249,7 +268,7 @@ def xml(case):
                         web=True,
                     )
                     points = [(41, 0), (57, p.MouthInset), (73, p.MouthInset), (80, 0)]
-                    for j, ((x0, d0), (x1, d1)) in enumerate(zip(points, points[1:])):
+                    for j, ((x0, d0), (x1, d1)) in enumerate(itertools.pairwise(points)):
                         name = f"mouth{j}_{side}"
                         vertices = " ".join(
                             mm(xx, side * (half - dd), z)
@@ -314,6 +333,8 @@ def xml(case):
         # Subdivide each inward semicircle into convex trapezoids, split at the seam.
         def wedge(name, points, shift):
             relief = getattr(p, "BraceRelief", 0) if name.startswith("seam") else 0
+            if name.startswith("frontBrace"):
+                relief = getattr(p, "PickupRelief", 0)
             thickness = p.SideWall - relief
             points = np.array(points)
             center = points.mean(0)

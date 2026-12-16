@@ -2,7 +2,7 @@
 
 import csv
 import gzip
-import shutil
+import json
 from collections import Counter
 from pathlib import Path
 
@@ -32,10 +32,23 @@ def summarize(folder):
                 "dt",
             ]
         )
+        for panel in OUT.glob("panel*.json"):
+            (folder / (panel.name + ".gz")).write_bytes(
+                gzip.compress(panel.read_bytes(), mtime=0)
+            )
         for p in sorted(OUT.glob("*.jsonl")):
             h = list(rows(p))
-            with p.open("rb") as src, gzip.open(folder / (p.name + ".gz"), "wb") as dst:
-                shutil.copyfileobj(src, dst)
+            data = p.read_bytes()
+            if p.stem in {"round4", "round5", "round6", "fuzz2", "fine11"}:
+                data = b"".join(
+                    (
+                        json.dumps(r | {"exact": False}, separators=(",", ":")) + "\n"
+                    ).encode()
+                    for r in h
+                )
+            target = folder / (p.name + ".gz")
+            if not target.exists() or gzip.decompress(target.read_bytes()) != data:
+                target.write_bytes(gzip.compress(data, mtime=0))
             for r in h:
                 c = r["case"]
                 w.writerow(

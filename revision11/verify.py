@@ -8,9 +8,10 @@ from pathlib import Path
 
 here = Path(__file__).resolve().parent
 repo = here.parent
-os.chdir(here)
+rev = int(sys.argv[1]) if len(sys.argv) > 1 else 11
+os.chdir(repo / f"revision{rev}")
 py = sys.executable
-env = os.environ | {"RIBBON_SNAPSHOT": str(repo / "sim" / "ribbon11.json")}
+env = os.environ | {"RIBBON_SNAPSHOT": str(repo / "sim" / f"ribbon{rev}.json")}
 
 
 def run(*args):
@@ -30,7 +31,7 @@ def solid(commands, *args):
     return json.loads(Path("checks.json").read_text())[-1]
 
 
-run(py, "build.py")
+run(py, here / "build.py", Path("geometry.json").read_text())
 check = solid("Dispenser.json", "--save", "Dispenser.sc")
 assert not check["count"] and not check["unchecked"]
 d = json.loads(subprocess.check_output(["solidcraft-cli", "eval", "Dispenser.sc"]))
@@ -49,3 +50,4 @@ solid(repo / "revision9" / "export.json", "--in", "Dispenser.sc")
 run(py, repo / "revision3" / "check.py")
 solid(repo / "revision9" / "assembled.json", "--in", "Dispenser.sc")
 run(py, repo / "revision4" / "check_webs.py", "--joint")
+run(py, here / "check_inlet.py")

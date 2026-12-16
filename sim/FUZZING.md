@@ -87,3 +87,87 @@ Adapt the ratio of neighborhood to broad trials based on the observed
 fraction of stalls. Always validate the exported CAD snapshot. Keep the
 old JSONL datasets under studies/search for replay. A screen enriched
 for prior failures is a diagnostic comparison only.
+
+## Campaign 2
+
+The 11 regression failures join the permanent bank. The previous fuzz
+archive supplies parents stratified by outcome and failure location.
+Broad mutations perturb multiple variables. Narrow mutations change one
+active variable to check whether the stall survives. The small perturbations
+are correlated and do not count as independent validation. Keep the
+nominal lane width fixed and vary only the original manufacturing error.
+Store the upper shelf recess separately from the rail width.
+
+The optional last three geometry fields locate the start, apex and end
+of the entry bevel along x. Model the solid rail under the bevel with
+2 mm of backing inside the rail, avoiding a thin tetrahedron in the
+contact solver. The backing is internal and does not change its exposed
+faces. Check guide position and side clearance against exported STLs.
+Use the same backed representation for all new candidate comparisons.
+Screens 4–6 isolate the return, the entry and then the combination.
+Freeze each matched panel on first use. Do not promote a design that
+violates the height limit, even when a projection or solver artifact
+seems plausible. Recheck the selected geometry at 0.0625 ms on the
+same six numerical sensitivity witnesses used during diagnosis.
+
+The second campaign found 296 stalls and three height violations in 654
+trials. All three height violations remain in the archive. A duplicate
+proposal loop interrupted generation after 654 trials. Proposal indexing
+now advances on duplicates as well as accepted draws. The v12 CAD passed
+120/120 loads and 120/120 double pickups but only 117/120 full-rack
+removals. All six controls passed. Keep v12 as development data.
+
+## Campaign 3
+
+Inspect the contacts on the three failed sequences before changing the
+design. B-002 (100325) pinched the last can at the crest, B-044 (100326)
+stopped just beyond the crest, and B-030 (100325) caught a lower can
+against both the pickup brace and adjacent base web. Keep the same 144 mm
+lane and loading poses. A shallow ramp on each lip lifts the low end of
+a misaligned can. Use the entry cheeks to guide lateral position. Reduce
+the maximum bevel projection below 1.75 mm per side so a centered
+140 mm can fits between the feet even at the narrowest modeled width.
+The optional thirteenth field in mm recesses the pickup brace and adjoining
+web only (x up to 128, z from 15 to 87.5). The rail positions stay fixed.
+
+Use the v12 station coordinates for candidates sharing the same divider
+and heel. This removes tiny trigonometric rounding differences that can
+change individual contact outcomes. Earlier approximations carry
+`exact=false` in the archive. Use the snapshot digest for all gates.
+Screen full-rack removals first, then check loading and cross-scenario
+regressions. The first component screen can overlap ongoing discovery
+once the main jam families repeat. Freeze its input panel at that time.
+
+## Reproduction
+
+From the repository root, use the project's simulation environment and
+set OPENBLAS_NUM_THREADS=1. For a clean checkout, restore archived inputs
+under sim/runs/search with the following commands. Existing logs are
+preserved. The CSV index is a summary. Use the compressed records for
+the complete inputs and outcomes.
+
+```sh
+mkdir -p sim/runs/search
+for file in studies/search/*.gz
+do
+    name=$(basename "$file" .gz)
+    test -e "sim/runs/search/$name" || gzip -dc "$file" >"sim/runs/search/$name"
+done
+cd sim
+.venv312/bin/python - <<'PY'
+from search import OUT, rows, evaluate
+trial = next(rows(OUT / "regress2.jsonl"))
+print(trial["result"]["status"], evaluate(trial)["result"]["status"])
+PY
+```
+
+Use refuzz.py N --seconds 600 with a new campaign number N after a failed
+design. It loads revision(9+N) and the earlier corpora. Run probes.py
+with a new screen number and a JSON list of candidate tuples. Save one
+candidate as revisionR/geometry.json, then run revision11/verify.py R
+from the repository root before validating. This rebuild replaces that
+revision's CAD and snapshot. Keep archived revisions immutable. Run
+validate.py N R from sim to enforce both gates, then sensitivity.py
+--revision R for the numerical checks. Run search_report.py to archive
+results. Campaigns can resume on the same inputs. Never change the
+geometry under a running campaign or reuse the name of an earlier screen.

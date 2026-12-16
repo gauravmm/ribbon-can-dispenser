@@ -21,11 +21,20 @@ def campaign(n, seconds, jobs):
     assert len(initial) == 366
     anchor = [r for r in initial if eligible(r)]
     parent_geometry = json.loads(
-        (ROOT.parent / "revision11" / "geometry.json").read_text()
+        (ROOT.parent / f"revision{9 + n}" / "geometry.json").read_text()
     )
     failures = []
     for p in sorted(OUT.glob("regress*.jsonl")):
         failures.extend(r for r in rows(p) if eligible(r))
+    if n >= 3:
+        latest = [r for r in rows(OUT / f"regress{n - 1}.jsonl") if eligible(r)]
+        if latest:
+            failures = latest
+    # A failed holdout becomes development data for the next design.
+    for p in sorted(OUT.glob("holdout*.jsonl")):
+        tested = list(rows(p))
+        if len(tested) == 603 and tested[0]["revision"] == 9 + n:
+            failures.extend(r for r in tested if eligible(r))
     assert failures
     old = defaultdict(list)
     for p in sorted(OUT.glob("fuzz*.jsonl")):
@@ -40,15 +49,20 @@ def campaign(n, seconds, jobs):
         if eligible(r):
             fresh[mode(r)].append(r)
     previous = history[-1].get("elapsed", 0) if history else 0
+    if n >= 3 and history:
+        previous = max(previous, time.time() - history[0]["started"])
     start = time.monotonic() - previous
+    started = time.time() - previous
     with ProcessPoolExecutor(jobs) as pool:
         while time.monotonic() - start < seconds:
             rng = random.Random(800000 * n + len(history))
             f = sum(eligible(r) for r in history)
             debt = 0.45 * len(history) - f
             items = []
+            cursor = len(history)
             while len(items) < jobs:
-                i = len(history) + len(items)
+                i = cursor
+                cursor += 1
                 j = i % 12
                 g = parent_geometry.copy()
                 src = "fresh"
@@ -81,6 +95,18 @@ def campaign(n, seconds, jobs):
                         g[1] = rng.choice([350, 351, 352, 353])
                         g[2] = rng.choice([10.5, 11.5, 12, 13])
                         g[3] = rng.choice([0, 0.2, 0.45])
+                        if n >= 3:
+                            g[1:4] = parent_geometry[1:4]
+                            g[4] = rng.choice([1.62, 1.68, 1.72, 1.76, 1.8, 1.85])
+                            g[6] = rng.choice([0.9, 1.1, 1.25, 1.4])
+                            g[10] = rng.choice([94, 97, 100, 103])
+                        elif len(history) >= 300 and j in (1, 2, 3):
+                            g[4] = rng.choice([1.6, 1.75, 1.9, 2, 2.1])
+                            g[6] = rng.choice([1.2, 1.5, 1.8])
+                            g[7] = rng.choice([0.5, 0.7, 0.9])
+                            g[9:] = rng.choice(
+                                [[45, 95, 126], [54, 92, 120], [64, 89, 111]]
+                            )
                         strategy += "-broad"
                     else:
                         # Isolate sensitivity to one active physical variable.
@@ -130,6 +156,7 @@ def campaign(n, seconds, jobs):
                 )
                 seen.add(k)
             for row in items:
+                row["started"] = started
                 row["elapsed"] = round(time.monotonic() - start, 1)
             for r in batch(pool, path, items):
                 history.append(r)

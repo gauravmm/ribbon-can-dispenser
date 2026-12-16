@@ -2,6 +2,7 @@
 
 import argparse
 import copy
+import csv
 import hashlib
 import json
 import math
@@ -18,7 +19,7 @@ OUT = ROOT / "runs" / "search"
 OUT.mkdir(parents=True, exist_ok=True)
 
 
-def design(g):
+def design(g, exact=True):
     cad = copy.deepcopy(CAD)
     p = cad["params"]
     gap, nose, heel = g[:3]
@@ -37,6 +38,10 @@ def design(g):
         p["EntryRise"] = g[6]
     if len(g) > 7:
         p.update(FeedRelief=g[7], MouthInset=g[8])
+    if len(g) > 9:
+        p.update(EntryStart=g[9], EntryCrest=g[10], EntryEnd=g[11])
+    if len(g) > 12:
+        p["PickupRelief"] = g[12]
     x = cad["positions"][6][0]
     z = (
         p["RampZ"]
@@ -47,6 +52,10 @@ def design(g):
     cad["positions"][6][2] = z
     for i in range(6):
         cad["positions"][7 + i][0] = nose - i * 58 * math.cos(p["UpperSlope"])
+    if exact and len(g) >= 12 and (nose, heel) == (353, 11.5):
+        # Reuse the exact SolidCraft station coordinates, including sub-picometre
+        # rounding. Tiny changes can diverge after repeated contact events.
+        cad["positions"] = json.loads((ROOT / "ribbon12.json").read_text())["positions"]
     return cad
 
 
@@ -61,9 +70,9 @@ def sample(seed, profile, k):
 
 
 def evaluate(row):
-    cad = design(row["g"])
+    cad = design(row["g"], row.get("exact", True))
     if row.get("snapshot"):
-        cad = json.loads((ROOT / "ribbon11.json").read_text())
+        cad = json.loads((ROOT / f"ribbon{row.get('revision', 11)}.json").read_text())
         assert cad["sha256"] == row["snapshot"]
     c = row["case"] | {"cad": cad}
     r = run(c)
@@ -96,9 +105,16 @@ def mode(row):
 
 def bank():
     for seed, suffix in [(100325, ""), (100326, "fresh")]:
-        folder = ROOT / "runs" / ("v9closed" + suffix)
-        for p in sorted(folder.glob("*/result.json")):
-            r = json.loads(p.read_text())
+        archive = ROOT.parent / "studies" / "turn-audits" / f"v9closed{suffix}.csv"
+        with archive.open() as stream:
+            records = sorted(csv.DictReader(stream), key=lambda r: r["id"])
+        assert [r["id"] for r in records] == [
+            f"{p}-{i:03d}" for p in "ABC" for i in range(61)
+        ]
+        for r in records:
+            for field in ("seconds", "x", "z"):
+                r[field] = float(r[field]) if r[field] else None
+            r["loaded"] = int(r["loaded"])
             yield {
                 "case": sample(seed, r["id"][0], int(r["id"][2:])),
                 "g": BASE,
@@ -116,6 +132,8 @@ def rows(path):
 
 def key(c, g):
     x = [c["plan"], c["rack"], c["cans"], g]
+    if c["dt"] != CONFIG["dt"]:
+        x.append(c["dt"])
     return hashlib.sha256(json.dumps(x, sort_keys=True).encode()).hexdigest()[:20]
 
 
@@ -180,8 +198,10 @@ def discover(name, budget, jobs):
                 ),
             )
             todo = []
+            cursor = len(history)
             while len(todo) < jobs:
-                i = len(history) + len(todo)
+                i = cursor
+                cursor += 1
                 j = i % 12
                 if j in (0, 1):
                     c = sample(410000 + int(name[4:]), "ABC"[(i // 12 + j) % 3], i + 1)

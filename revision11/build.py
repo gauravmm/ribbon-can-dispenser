@@ -11,6 +11,8 @@ gap, nose, heel, lead, inset, top, *options = json.loads(
 )
 rise, relief, mouth = (options + [0, 0, 0])[:3]
 assert gap == 2
+start, crest, end = options[3:6] or [64, 89, 111]
+assert 36 < start < crest < end < 215
 steps = json.loads((here.parent / "revision9" / "Dispenser.json").read_text())
 commands = []
 
@@ -52,6 +54,18 @@ for step in steps:
     if name == "Rear brace relief":
         p["length"] = "SeamReach+2 mm"
     if name == "Symmetric half":
+        if len(options) > 6 and options[6]:
+            param("PickupRelief", f"{options[6]:g} mm")
+            add(
+                "solid.box",
+                name="Pickup brace clearance",
+                corner=[-1, "-HalfLane-PickupRelief", 15],
+                length=129,
+                width="PickupRelief",
+                height="BraceZ+BraceRadius-15 mm",
+                operation="cut",
+                targets=["Ribbon"],
+            )
         param("EntryInset", f"{inset:g} mm")
         param("EntryTop", f"{top:g} mm")
         param("LeadDepth", f"{lead:g} mm")
@@ -88,23 +102,34 @@ for step in steps:
         if rise:
             param("EntryRise", f"{rise:g} mm")
 
+            if options[3:]:
+                for label, x in (
+                    ("EntryStart", start),
+                    ("EntryCrest", crest),
+                    ("EntryEnd", end),
+                ):
+                    param(label, f"{x:g} mm")
+                start, crest, end = "EntryStart", "EntryCrest", "EntryEnd"
+
             def surface(x):
+                if isinstance(x, str):
+                    return f"FeedLipZ-({x}-FeedCutoff)*tan(UpperSlope)"
                 return f"FeedLipZ-({x} mm-FeedCutoff)*tan(UpperSlope)"
 
-            add("sketch.create", plane="YZ", name="Guide section", offset=89)
+            add("sketch.create", plane="YZ", name="Guide section", offset=crest)
             add(
                 "sketch.line",
                 closed=True,
                 infer=False,
                 points=[
-                    ["-HalfLane", surface(89)],
-                    ["-HalfLane+EntryInset", surface(89)],
-                    ["-HalfLane", surface(89) + "+EntryRise"],
+                    ["-HalfLane", surface(crest)],
+                    ["-HalfLane+EntryInset", surface(crest)],
+                    ["-HalfLane", surface(crest) + "+EntryRise"],
                 ],
             )
             add("sketch.solve")
             add("sketch.finish")
-            for station in (64, 111):
+            for station in (start, end):
                 apex = f"Guide station {station}"
                 add("sketch.create", plane="YZ", name=apex, offset=station)
                 add("sketch.point", id="apex", point=["-HalfLane", surface(station)])

@@ -17,6 +17,8 @@ class Doc(HTMLParser):
 
     def handle_starttag(self, tag, attrs):
         for k, v in attrs:
+            if k == "href" and v:
+                assert not urlsplit(v).path.lower().endswith(".mp4"), v
             if k == "id":
                 self.ids.add(v)
             if k in ("src", "href", "poster") and v and not urlsplit(v).scheme:

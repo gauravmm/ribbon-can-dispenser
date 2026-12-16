@@ -4,7 +4,7 @@ A two-piece, gravity-fed dispenser for thirteen cans. The [interactive design hi
 
 **[Read the iterative hardware design skill](skills/iterative-hardware-designs/SKILL.md)** · [Get the v14 CAD and print files](studies/search/v14.zip) · [Assembly instructions](revision14/Assembly.md)
 
-[![Watch the successful v14 loading and pickup sequences](studies/lineage/media/successful-v14.jpg)](https://gauravmm.github.io/ribbon-can-dispenser/lineage/media/successful-v14.mp4)
+[![Watch the successful v14 loading and pickup sequences](studies/lineage/media/successful-v14.jpg)](https://gauravmm.github.io/ribbon-can-dispenser/)
 
 ## What was verified
 

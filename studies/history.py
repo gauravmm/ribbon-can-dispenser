@@ -20,9 +20,10 @@ files = []
 
 def page(path, title, body):
     base = "../" if "/" in path else ""
+    tab = title if path == "index.html" else f"{title} · Ribbon can dispenser"
     html = f"""<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>{escape(title)} · Ribbon</title><link rel="stylesheet" href="{base}lineage/style.css"></head>
-<body><header><a class="brand" href="{base}index.html"><b>◉</b> Ribbon</a><nav><a href="{base}index.html#map">Feature map</a><a href="{base}notes/index.html">Notebook</a><a href="{base}notes/skill.html">Design skill</a><a href="{repo}">GitHub ↗</a></nav></header>
+<title>{escape(tab)}</title><link rel="stylesheet" href="{base}lineage/style.css"></head>
+<body><header><a class="brand" href="{base}index.html"><b>◉</b> Ribbon can dispenser</a><nav><a href="{base}index.html#map">Feature map</a><a href="{base}notes/index.html">Notebook</a><a href="{base}notes/skill.html">Design skill</a><a href="{repo}">GitHub ↗</a></nav></header>
 <main>{body}</main><footer><a href="{base}index.html">Ribbon history</a><a href="{base}versions/v14.html">Current design · v14</a><a href="{base}notes/archive.html">Study archive</a></footer></body></html>"""
     target = here / path
     target.parent.mkdir(exist_ok=True)
@@ -32,7 +33,7 @@ def page(path, title, body):
 
 def video(key, cap, prefix=""):
     src = prefix + "lineage/media/" + key
-    return f'<figure><video controls playsinline preload="none" poster="{src}.jpg" aria-label="{escape(cap)}" src="{src}.mp4"></video><figcaption>{cap} <a href="{src}.mp4">MP4</a></figcaption></figure>'
+    return f'<figure><video controls playsinline preload="none" poster="{src}.jpg" aria-label="{escape(cap)}" src="{src}.mp4"></video><figcaption>{cap}</figcaption></figure>'
 
 
 def label(k):
@@ -181,10 +182,10 @@ def table():
 
 page(
     "index.html",
-    "Dispenser design history",
+    "Agentic CAD",
     f"""
-<div class="hero"><div><small>Gravity feed &nbsp; / &nbsp; 13 cans &nbsp; / &nbsp; v14</small>
-<h1>Ribbon can dispenser</h1><p>Two printed parts guide cans down a pair of sloping tracks. Explore how the design reached <strong>597 passes in 600 fresh simulations</strong> and where it still jams.</p>
+<div class="hero"><div>
+<h1>Agentic CAD</h1><p>Two printed parts guide cans down a pair of sloping tracks. Explore how the design reached <strong>597 passes in 600 fresh simulations</strong> and where it still jams.</p>
 <div class="buttons"><a class="btn" href="notes/skill.html">Read the design skill ↗</a><a class="btn secondary" href="search/v14.zip">Get v14 CAD + STL</a></div></div>
 {video("successful-v14", "Three successful v14 simulations. Four cans load, then separate trials show one and two pickups. Seed 720102.")}</div>
 <section id="map"><h2>How the features evolved</h2><p>Follow the green path down to the current design. Orange branches show alternatives and why they were dropped or partly reused. Select any step for a perspective replay.</p><div class="flow">{flow}</div></section>

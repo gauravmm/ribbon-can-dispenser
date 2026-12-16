@@ -55,6 +55,25 @@ for side in (-1, 1):
         (150, 115, 72 + p["FeedRelief"]),
     ]:
         errors.append(abs(-top(cheek, x, z) - inner))
+    if "ReturnRelief" in p:
+        back = turn[:, :, [0, 2, 1]].copy()
+        back[:, :, 2] *= -side
+        back = back[back[:, :, 2].max(axis=1) < -60]
+        for x, z, depth in [
+            (360, 57, p["ReturnRelief"]),
+            (400, 59, p["ReturnRelief"]),
+            (350, 100, p["FeedRelief"] if p["SillTop"] < 100 else 0),
+        ]:
+            errors.append(abs(-top(back, x, z) - (72 + depth)))
+        if p["LeadDepth"]:
+            low = front[front[:, :, 2].max(axis=1) < 42]
+            for dx in (1, 6, 11):
+                height = (
+                    p["SeamRailZ"]
+                    - dx * math.tan(p["LowerSlope"])
+                    - p["LeadDepth"] * (1 - dx / p["LeadRun"])
+                )
+                errors.append(abs(top(low, p["SeamRailX"] - dx, side * 65) - height))
     for x in ((a + b) / 2, b, (b + c) / 2):
         base = (
             p["TopStart"]
@@ -66,6 +85,9 @@ for side in (-1, 1):
             height = p["EntryRise"] * max(
                 0, min((x - a) / (b - a), (c - x) / (c - b)) - f
             )
-            errors.append(abs(top(front, x, side * (72 - depth)) - (base + height)))
+            # Where the mouth cheek covers the bevel its 122 mm top is exposed.
+            inset = p["MouthInset"] * max(0, min(1, (x - 41) / 16, (80 - x) / 7))
+            expected = 122 if depth < inset else base + height
+            errors.append(abs(top(front, x, side * (72 - depth)) - expected))
 print(f"{len(errors)} inlet checks, maximum error {max(errors):.5f} mm")
 assert max(errors) < 0.025

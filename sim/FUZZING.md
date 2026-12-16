@@ -171,3 +171,30 @@ validate.py N R from sim to enforce both gates, then sensitivity.py
 --revision R for the numerical checks. Run search_report.py to archive
 results. Campaigns can resume on the same inputs. Never change the
 geometry under a running campaign or reuse the name of an earlier screen.
+
+## Campaign 4
+
+The first holdout is retired. Keep all seven failures in subsequent
+screens. On the terminal frames, A-013 and C-042 straddled the joint.
+A-061, A-168 and C-161 touched the bottom edge of the upper side recess,
+with both ends of C-161 pressing against it above 7 N per side. A-055
+and C-046 touched the closed side or end wall. B-076 touched the entry
+bevel. Vary the divider, heel and receiving edge depth in the broad
+search. Separate joint and wall experiments on the same cases before
+combining them with entrance changes. Keep trial geometry aligned with
+the CAD, and recheck the joint, wall and lip clearances on exported
+parts. Geometry fields fourteen and fifteen set the local depth on
+the closed return wall and the height at which the existing upper
+wall recess begins at the rear. Keep both rails and the 144 mm lane fixed.
+
+## Stop decision
+
+v14 passed 360/360 original randomized cases, 597/600 fresh cases on
+720102 and all nine nominal controls. Stop here. The 99.5% criterion
+applies to the equally weighted fresh sample. Loading alone was 197/200.
+The 9,043 archived trials include 3,109 unique discovery inputs with
+1,335 stalls or height violations among 3,107 valid trials and two
+invalid starts. Keep both fresh samples in the archive. Neither may
+serve as unseen data in future comparisons. For any new revision start
+with a new validation seed and reevaluate the physical assumptions after
+prototype testing.

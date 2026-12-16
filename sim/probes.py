@@ -31,11 +31,11 @@ def panel(which, count):
                 keep(r["case"], "regression")
     for profile in profiles:
         keep(sample(100325, profile, 0), "control")
-    if which in (6, 9):
+    if which in (6, 9, 12):
         for r in fixed:
             if r["case"]["id"].startswith("A-"):
                 keep(r["case"], "fixed")
-        assert sum(c["id"].startswith("A-") for c, _ in selected.values()) == 121
+        assert sum(c["id"].startswith("A-") for c, _ in selected.values()) >= 121
         for r in rows(OUT / f"round{which - 1}.jsonl"):
             if mode(r) != "pass":
                 keep(r["case"], f"round{which - 1}")
@@ -44,7 +44,29 @@ def panel(which, count):
         for r in fixed:
             if r["case"]["id"] == "B-030":
                 keep(r["case"], "full-rack")
-    if which >= 5:
+    if which >= 10:
+        # Draw compact matched screens from distinct families before fresh inputs.
+        for f in sorted(OUT.glob("fuzz*.jsonl"), reverse=True):
+            fails = [
+                r for r in rows(f) if relevant(r) and mode(r) not in ("pass", "unsafe")
+            ]
+            rng.shuffle(fails)
+            covered = set()
+            for r in fails:
+                if mode(r) not in covered:
+                    keep(r["case"], f.stem)
+                    covered.add(mode(r))
+                if len(covered) >= 3:
+                    break
+        for k in range(9, which):
+            seen = set()
+            for r in rows(OUT / f"round{k}.jsonl"):
+                if relevant(r) and mode(r) != "pass" and r["case"]["id"] not in seen:
+                    keep(r["case"], f"round{k}")
+                    seen.add(r["case"]["id"])
+                    if len(seen) == 5:
+                        break
+    elif which >= 5:
         for p in sorted(OUT.glob("fuzz*.jsonl")):
             fails = [r for r in rows(p) if relevant(r) and mode(r) != "pass"]
             rng.shuffle(fails)

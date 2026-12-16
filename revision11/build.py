@@ -54,6 +54,20 @@ for step in steps:
     if name == "Rear brace relief":
         p["length"] = "SeamReach+2 mm"
     if name == "Symmetric half":
+        if len(options) > 7:
+            param("ReturnRelief", f"{options[7]:g} mm")
+            param("SillTop", f"{options[8]:g} mm")
+            if options[7]:
+                add(
+                    "solid.box",
+                    name="Closed wall clearance",
+                    corner=["SplitAt", "-HalfLane-ReturnRelief", "BraceZ-BraceRadius"],
+                    length="RackDepth-SplitAt+1 mm",
+                    width="ReturnRelief",
+                    height="2*BraceRadius",
+                    operation="cut",
+                    targets=["Ribbon"],
+                )
         if len(options) > 6 and options[6]:
             param("PickupRelief", f"{options[6]:g} mm")
             add(
@@ -72,6 +86,17 @@ for step in steps:
         param("LeadRun", "12 mm")
         if mouth:
             param("FeedRelief", f"{relief:g} mm")
+            if len(options) > 7 and options[8] < 104:
+                add(
+                    "solid.box",
+                    name="Sill clearance",
+                    corner=["SplitAt", "-HalfLane-FeedRelief", "SillTop"],
+                    length="RackDepth-SplitAt+1 mm",
+                    width="FeedRelief",
+                    height="104 mm-SillTop",
+                    operation="cut",
+                    targets=["Ribbon"],
+                )
             param("MouthInset", f"{mouth:g} mm")
             add(
                 "solid.box",

@@ -42,6 +42,8 @@ def design(g, exact=True):
         p.update(EntryStart=g[9], EntryCrest=g[10], EntryEnd=g[11])
     if len(g) > 12:
         p["PickupRelief"] = g[12]
+    if len(g) > 13:
+        p.update(ReturnRelief=g[13], SillTop=g[14])
     x = cad["positions"][6][0]
     z = (
         p["RampZ"]

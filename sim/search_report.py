@@ -12,7 +12,7 @@ from search import OUT, mode, rows
 def summarize(folder):
     folder.mkdir(parents=True, exist_ok=True)
     with (folder / "trials.csv").open("w") as out:
-        w = csv.writer(out)
+        w = csv.writer(out, lineterminator="\n")
         w.writerow(
             [
                 "set",

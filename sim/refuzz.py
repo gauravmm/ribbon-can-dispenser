@@ -95,7 +95,11 @@ def campaign(n, seconds, jobs):
                         g[1] = rng.choice([350, 351, 352, 353])
                         g[2] = rng.choice([10.5, 11.5, 12, 13])
                         g[3] = rng.choice([0, 0.2, 0.45])
-                        if n >= 3:
+                        if n >= 4:
+                            g[1] = rng.choice([351, 352, 353, 353.5])
+                            g[2] = rng.choice([10, 10.75, 11.5, 12, 12.5])
+                            g[3] = rng.choice([0, 0.15, 0.25, 0.35, 0.45])
+                        elif n >= 3:
                             g[1:4] = parent_geometry[1:4]
                             g[4] = rng.choice([1.62, 1.68, 1.72, 1.76, 1.8, 1.85])
                             g[6] = rng.choice([0.9, 1.1, 1.25, 1.4])

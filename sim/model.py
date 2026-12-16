@@ -268,7 +268,9 @@ def xml(case):
                         web=True,
                     )
                     points = [(41, 0), (57, p.MouthInset), (73, p.MouthInset), (80, 0)]
-                    for j, ((x0, d0), (x1, d1)) in enumerate(itertools.pairwise(points)):
+                    for j, ((x0, d0), (x1, d1)) in enumerate(
+                        itertools.pairwise(points)
+                    ):
                         name = f"mouth{j}_{side}"
                         vertices = " ".join(
                             mm(xx, side * (half - dd), z)
@@ -278,20 +280,21 @@ def xml(case):
                         assets.append(f'<mesh name="{name}" vertex="{vertices}"/>')
                         out.append(f'<geom name="{name}" type="mesh" mesh="{name}"/>')
                     x = 80
+                sill = getattr(p, "SillTop", 104) if label == "back" else 104
                 box(
                     label + "sill",
                     (x + u) / 2,
-                    (hi + 104) / 2 + shift,
+                    (hi + sill) / 2 + shift,
                     u - x,
-                    104 - hi,
+                    sill - hi,
                     web=True,
                 )
                 box(
                     label + "top",
                     (x + u) / 2,
-                    (104 + p.GuideTop) / 2 + shift,
+                    (sill + p.GuideTop) / 2 + shift,
                     u - x,
-                    p.GuideTop - 104,
+                    p.GuideTop - sill,
                     web=True,
                     relief=relief,
                 )
@@ -314,6 +317,7 @@ def xml(case):
                 end - split,
                 2 * p.BraceRadius,
                 web=True,
+                relief=getattr(p, "ReturnRelief", 0),
             )
 
         if hasattr(p, "KeeperHeight"):
@@ -335,6 +339,12 @@ def xml(case):
             relief = getattr(p, "BraceRelief", 0) if name.startswith("seam") else 0
             if name.startswith("frontBrace"):
                 relief = getattr(p, "PickupRelief", 0)
+            if (
+                name.startswith("end")
+                or name.startswith("seam")
+                and name.endswith("_1")
+            ):
+                relief = getattr(p, "ReturnRelief", relief)
             thickness = p.SideWall - relief
             points = np.array(points)
             center = points.mean(0)

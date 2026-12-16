@@ -96,17 +96,30 @@ def xml(case):
         heel_z = lower(p, heel_x) + p.ReturnRadius / cos(ha)
         tx = heel_x + p.ReturnRadius * sin(ha)
         start = p.FrontCentre + p.CanDia / 2 * tan(p.LowerSlope / 2)
-        rail("pickup", 0, p.BaseRise, start, p.BaseRise, p.BaseRise)
+        extra = getattr(p, "StopExtra", 0)
+        rail("pickup", -extra, p.BaseRise, start, p.BaseRise, p.BaseRise)
         lip_radius = p.EndWall * 0.42 if modern or hasattr(p, "KeyGap") else 0
         if lip_radius:
             out.append(
                 f'<geom name="lipRound_{side}" type="cylinder" size="{mm(lip_radius, p.RailReach / 2)}" pos="{mm(getattr(p, "RimCenter", p.EndWall - lip_radius), y, p.BaseRise + p.LipRise - lip_radius)}" euler="{pi / 2} 0 0"/>'
             )
+        if extra:
+            # The stop grows toward the door. Keep the original inside radius.
+            out.append(
+                f'<geom name="lipOutside_{side}" type="cylinder" size="{mm(lip_radius, p.RailReach / 2)}" pos="{mm(lip_radius - extra, y, p.BaseRise + p.LipRise - lip_radius)}" euler="{pi / 2} 0 0"/>'
+            )
+            box(
+                "lipTop",
+                (p.EndWall - extra) / 2,
+                p.BaseRise + p.LipRise - lip_radius / 2,
+                p.EndWall + extra - 2 * lip_radius,
+                lip_radius,
+            )
         box(
             "lip",
-            p.EndWall / 2,
+            (p.EndWall - extra) / 2,
             (p.BaseRise + p.LipRise - lip_radius) / 2,
-            p.EndWall,
+            p.EndWall + extra,
             p.BaseRise + p.LipRise - lip_radius,
         )
         if hasattr(p, "PickupRadius"):
@@ -241,12 +254,24 @@ def xml(case):
             lo = p.BraceZ - p.BraceRadius
             hi = p.BraceZ + p.BraceRadius
             if label == "front" and getattr(p, "PickupRelief", 0):
-                box("pickupFoot", 64, 7.5, 128, 15, web=True)
+                start_pocket = p.EndWall if extra else 0
+                if extra:
+                    box(
+                        "stopCheek",
+                        (p.EndWall - extra) / 2,
+                        lo / 2,
+                        p.EndWall + extra,
+                        lo,
+                        web=True,
+                    )
+                center = (128 + start_pocket) / 2
+                span = 128 - start_pocket
+                box("pickupFoot", center, 7.5, span, 15, web=True)
                 box(
                     "pickupWeb",
-                    64,
+                    center,
                     (15 + lo) / 2,
-                    128,
+                    span,
                     lo - 15,
                     web=True,
                     relief=p.PickupRelief,

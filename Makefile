@@ -2,7 +2,7 @@ PYTHON ?= $(if $(wildcard sim/.venv312/bin/python),sim/.venv312/bin/python,pytho
 .PHONY: test
 test:
 	$(PYTHON) -m unittest discover -s sim -v
-	$(PYTHON) -m unittest revision15.test_square_steps -v
+	$(PYTHON) -m unittest revision15.test_square_steps revision16.test_close_faces revision16.test_screw_gauges -v
 
 .PHONY: acceptance evals
 EVAL_DIR ?= $(shell mktemp -d /tmp/ribbon-eval.XXXXXXXX)

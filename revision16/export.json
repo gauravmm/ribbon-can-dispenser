@@ -1,0 +1,46 @@
+[
+  {
+    "command": "file.export",
+    "params": {
+      "path": "print/Front.stl",
+      "bodies": [
+        "Front"
+      ],
+      "quality": "fine",
+      "lay_on_print_faces": true
+    }
+  },
+  {
+    "command": "file.export",
+    "params": {
+      "path": "print/Turnaround.stl",
+      "bodies": [
+        "Turnaround"
+      ],
+      "quality": "fine",
+      "lay_on_print_faces": true
+    }
+  },
+  {
+    "command": "file.export",
+    "params": {
+      "path": "print/StopLeft.stl",
+      "bodies": [
+        "StopLeft"
+      ],
+      "quality": "fine",
+      "lay_on_print_faces": true
+    }
+  },
+  {
+    "command": "file.export",
+    "params": {
+      "path": "print/StopRight.stl",
+      "bodies": [
+        "StopRight"
+      ],
+      "quality": "fine",
+      "lay_on_print_faces": true
+    }
+  }
+]

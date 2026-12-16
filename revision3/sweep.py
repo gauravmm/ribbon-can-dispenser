@@ -63,7 +63,10 @@ def arc(x, y, r, a, b):
 base = Path(sys.argv[1])
 s = np.unique(
     np.concatenate(
-        [edges(base / (name + ".stl")) for name in ["Front", "Turnaround"]]
+        [
+            edges(base / (name + ".stl"))
+            for name in (sys.argv[2:] or ["Front", "Turnaround"])
+        ]
     ).round(5),
     axis=0,
 )

@@ -38,16 +38,24 @@ def solid(commands, *args):
 
 run(
     py,
-    (source if rev == 15 else here) / "build.py",
+    (source if rev in (15, 16) else here) / "build.py",
     (source / "geometry.json").read_text(),
 )
 check = solid("Dispenser.json", "--save", "Dispenser.sc")
 assert not check["count"] and not check["unchecked"]
 d = json.loads(subprocess.check_output(["solidcraft-cli", "eval", "Dispenser.sc"]))
-assert all(b["closed"] for b in d["bodies"]) and len(d["bodies"]) == 15
+parts = ["Front", "Turnaround"]
+if rev == 16:
+    parts.extend(["StopLeft", "StopRight"])
+assert all(b["closed"] for b in d["bodies"])
+assert len(d["bodies"]) == 13 + len(parts)
+assert set(parts) <= {b["name"] for b in d["bodies"]}
+
 for b in d["bodies"]:
     box = b["bbox"]
-    assert box["max"][0] <= 418.0001 and box["min"][0] >= -0.0001
+    assert box["max"][0] <= 418.0001 and box["min"][0] >= (
+        -2.0001 if rev == 16 else -0.0001
+    )
     assert box["max"][1] <= 76.0001 and box["min"][1] >= -76.0001
     assert box["max"][2] < 165
     print(b["name"], box["max"])
@@ -55,12 +63,17 @@ snap = subprocess.check_output([py, repo / "sim" / "snapshot.py", "Dispenser.sc"
 Path(env["RIBBON_SNAPSHOT"]).write_bytes(snap)
 run(py, repo / "revision5" / "check_joint.py")
 Path("print").mkdir(exist_ok=True)
-solid(repo / "revision9" / "export.json", "--in", "Dispenser.sc")
+exports = source if rev == 16 else repo / "revision9"
+solid(exports / "export.json", "--in", "Dispenser.sc")
 run(py, repo / "revision3" / "check.py")
-solid(repo / "revision9" / "assembled.json", "--in", "Dispenser.sc")
+solid(exports / "assembled.json", "--in", "Dispenser.sc")
 run(py, repo / "revision4" / "check_webs.py", "--joint")
 run(py, here / "check_inlet.py")
 if rev >= 14:
-    run(py, repo / "revision3/sweep.py", ".")
-if rev == 15:
-    run(py, source / "check_cleanup.py")
+    run(py, repo / "revision3/sweep.py", ".", *parts)
+if rev in (15, 16):
+    run(py, repo / "revision15/check_cleanup.py")
+if rev == 16:
+    run(py, source / "check_front.py")
+    run(py, source / "check_stops.py")
+    run(py, source / "screw_gauges.py", "--design", "Dispenser.sc")

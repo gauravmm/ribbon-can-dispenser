@@ -26,3 +26,6 @@ __pycache__/
 /*.zip
 /*.png
 /*.glb
+
+/revision*/StopLeft.stl
+/revision*/StopRight.stl

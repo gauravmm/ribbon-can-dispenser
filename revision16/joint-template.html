@@ -1,0 +1,65 @@
+<!doctype html><html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>v16 · Pickup stop</title>
+<style>
+*{box-sizing:border-box}body{max-width:960px;margin:3vh auto;padding:0 4%;font:16px/1.5 system-ui;color:#103b40;background:#f8f8f2}
+h1{letter-spacing:-.04em;margin:0 0 12px}main{background:radial-gradient(#205059,#09282e);border-radius:14px;color:white;overflow:hidden}
+canvas{display:block;width:100%;height:min(58vh,65vw);touch-action:none;cursor:grab}div{display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:12px 16px}input{flex:1;min-width:50px;accent-color:#ffb568}
+button{font:inherit;border:0;background:#daeee9;color:inherit;padding:7px 14px;border-radius:7px;cursor:pointer}b{color:#a43c0c}nav{display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin-top:15px}
+</style>
+<h1>v16 · Pickup stop</h1>
+<main><canvas aria-label="Rotatable left stop and frame detail"></canvas>
+<div>Assembled<input type="range" id="travel" min="0" max="100" value="100" aria-label="Separate the parts">Exploded</div></main>
+<nav><button id="reset">Reset view</button><button id="flip">Other side</button><label><input type="checkbox" id="ghost"> Transparent frame</label></nav>
+<p>Drag to rotate and scroll to zoom. Slide toward <strong>Assembled</strong> to see the <b>6 mm stop</b> move into place, drop into the pocket and take one M2 × 12 screw. The opposite stop fits the same way.</p>
+<p>Detail cropped from the assembly. The screw shows nominal head and shaft dimensions, with threads and drive omitted. Tap the Ø1.6 through pilot before installation.</p>
+<details><summary>Three.js license</summary><pre style="white-space:pre-wrap">@LICENSE@</pre></details>
+<script type="importmap">{"imports":{"three-core":"data:text/javascript;base64,@CORE@","three":"data:text/javascript;base64,@MODULE@"}}</script>
+<script type="module">
+import * as T from "three";
+const el=id=>document.getElementById(id), canvas=document.querySelector('canvas');
+const renderer=new T.WebGLRenderer({canvas,alpha:true,antialias:true});
+renderer.setPixelRatio(Math.min(2,devicePixelRatio));
+const scene=new T.Scene(), camera=new T.OrthographicCamera(-45,45,30,-30,.1,500);
+camera.up.set(0,0,1);
+const sky=new T.HemisphereLight(0xfffafa,0x99c4cb,1.9);
+sky.position.set(0,0,1);scene.add(sky);
+for(const [x,y,z] of [[-4,2,6],[3,-6,2]]){
+ const light=new T.DirectionalLight(0xffffff,1.75);light.position.set(x,y,z);scene.add(light);
+}
+function part(data,color){
+ const coords=new Float32Array(Uint8Array.from(atob(data),c=>c.charCodeAt(0)).buffer);
+ const geometry=new T.BufferGeometry();
+ geometry.setAttribute("position",new T.BufferAttribute(coords,3));geometry.computeVertexNormals();
+ const object=new T.Mesh(geometry,new T.MeshPhongMaterial({color,shininess:22,side:T.DoubleSide}));
+ const outline=new T.LineSegments(new T.EdgesGeometry(geometry,26),new T.LineBasicMaterial({color:0x123237,transparent:true,opacity:.52}));
+ object.add(outline);scene.add(object);return object;
+}
+const frame=part("@FRAME@",0x55b3ac),stop=part("@INSERT@",0xffa445);
+renderer.localClippingEnabled=true;
+const cut=[new T.Plane(new T.Vector3(-1,0,0),22),new T.Plane(new T.Vector3(0,-1,0),-55)];
+frame.material.clippingPlanes=cut;frame.children[0].material.clippingPlanes=cut;
+const screw=new T.Mesh(new T.LatheGeometry([[0,-1.3],[.9,-1.3],[1.45,-1.08],[1.82,-.6],[1.9,-.18],[1.9,0],[1,0],[1,11.8],[.8,12],[0,12]].map(([x,y])=>new T.Vector2(x,y)),48),new T.MeshPhongMaterial({color:0xd7e3f0,shininess:80,side:T.DoubleSide}));
+scene.add(screw);
+let yaw,pitch,zoom;
+function draw(){
+ const t=el('travel').value/100,r=canvas.clientWidth/canvas.clientHeight;
+ const lift=Math.min(1,Math.max(0,(t-.45)/.2));
+ stop.position.set(-10*Math.max(0,(t-.65)/.35),0,3*lift);
+ screw.position.set(1,-74.2-16*Math.min(t/.45,1),10);
+ const h=Math.max(29,35/r)/zoom;
+ camera.left=-h*r;camera.right=h*r;camera.bottom=-h;camera.top=h;
+ camera.updateProjectionMatrix();
+ const center=new T.Vector3(4,-72,16);
+ camera.position.set(Math.cos(yaw)*Math.cos(pitch),Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch)).multiplyScalar(150).add(center);
+ camera.lookAt(center);renderer.render(scene,camera);
+}
+function reset(){yaw=2.48;pitch=.51;zoom=1;draw()}
+el("travel").oninput=draw;el("reset").onclick=reset;
+el("flip").onclick=()=>{yaw+=Math.PI;draw()};
+el("ghost").onchange=e=>{const g=e.target.checked;frame.material.transparent=g;frame.material.opacity=g?.2:1;frame.material.depthWrite=!g;frame.material.needsUpdate=true;draw()};
+canvas.onpointerdown=e=>canvas.setPointerCapture(e.pointerId);
+canvas.onpointermove=e=>{if(canvas.hasPointerCapture(e.pointerId)){yaw-=e.movementX*.01;pitch=Math.min(1.5,Math.max(-1.5,pitch+e.movementY*.01));draw()}};
+canvas.addEventListener("wheel",e=>{e.preventDefault();zoom=Math.max(.6,Math.min(4,zoom*Math.exp(-.0015*e.deltaY)));draw()},{passive:false});
+new ResizeObserver(()=>{renderer.setSize(canvas.clientWidth,canvas.clientHeight,false);draw()}).observe(canvas);reset();
+</script></html>

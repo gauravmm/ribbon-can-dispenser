@@ -175,7 +175,8 @@ def relief_report(front, back):
 
 if __name__ == "__main__":
     here = Path.cwd()
-    params = json.loads((here.parent / "sim/ribbon15.json").read_text())["params"]
+    snapshot = here.parent / "sim" / (here.name.replace("revision", "ribbon") + ".json")
+    params = json.loads(snapshot.read_text())["params"]
     back = triangles("Turnaround.stl")
     rear_skin(back)
     lower_span(back, params)

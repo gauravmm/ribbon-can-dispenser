@@ -45,7 +45,7 @@ class Geometry(unittest.TestCase):
         self.assertGreater(p["RackDepth"] - p["EndWall"] - p["NoseX"], p["CanDia"])
 
     def test_revision_inventory(self):
-        for n in range(1, 16):
+        for n in range(1, 17):
             with self.subTest(revision=n):
                 src = REPO / f"revision{n}"
                 snapshot = json.loads((ROOT / f"ribbon{n}.json").read_text())
@@ -56,7 +56,7 @@ class Geometry(unittest.TestCase):
                 self.assertEqual(len(snapshot["positions"]), 13)
                 self.assertTrue(json.loads((src / "Dispenser.json").read_text()))
                 pieces = list((src / "print").glob("*.stl"))
-                self.assertEqual(len(pieces), 7 if n < 3 else 2)
+                self.assertEqual(len(pieces), 7 if n < 3 else (4 if n == 16 else 2))
                 for piece in pieces:
                     with piece.open("rb") as stream:
                         stream.seek(80)

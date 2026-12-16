@@ -80,4 +80,8 @@ with tempfile.TemporaryDirectory() as d:
     )
     r = json.loads(out.read_text())[-1]
     print(r["checked"], r["interferences"], r["unchecked"])
-    assert r["checked"] == 25 and not r["count"] and not r["unchecked"]
+    assert (
+        r["checked"] == (27 if "StopExtra" in params else 25)
+        and not r["count"]
+        and not r["unchecked"]
+    )

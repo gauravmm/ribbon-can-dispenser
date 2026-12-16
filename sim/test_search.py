@@ -36,6 +36,20 @@ class SearchTests(unittest.TestCase):
         with self.assertRaises(AssertionError):
             design([3, *g[1:]])
 
+    def test_keyed_pickup(self):
+        cad = json.loads((ROOT / "ribbon16.json").read_text())
+        self.assertNotIn("KeyGap", cad["params"])
+        case = sample(100325, "B", 0) | {"cad": cad}
+        model = mj.MjModel.from_xml_string(xml(case))
+        for side in (-1, 1):
+            lip = model.geom(f"lip_{side}")
+            self.assertAlmostEqual(lip.pos[0] - lip.size[0], -0.002)
+            self.assertAlmostEqual(lip.pos[0] + lip.size[0], 0.004)
+            for feature, x in [("lipRound", 0.00232), ("lipOutside", -0.00032)]:
+                edge = model.geom(f"{feature}_{side}")
+                self.assertAlmostEqual(edge.pos[0], x)
+                self.assertAlmostEqual(edge.pos[2] + edge.size[0], 0.0255)
+
     def test_locked_model(self):
         for folder in ROOT.parent.glob("revision[0-9]*"):
             if (folder / "geometry.json").exists():

@@ -11,7 +11,7 @@ from run import ROOT, make, run
 
 class Tests(unittest.TestCase):
     def setUp(self):
-        self.cad = json.loads((ROOT / "ribbon.json").read_text())
+        self.cad = json.loads((ROOT / "ribbon1.json").read_text())
         self.cfg = json.loads((ROOT / "cases.json").read_text())
 
     def case(self, name="single", k=0):

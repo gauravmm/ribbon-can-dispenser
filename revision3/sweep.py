@@ -1,10 +1,13 @@
 """Sample the design path against assembled STL edges clipped to a 140 mm axial slab."""
 
-import json, os
-from pathlib import Path
-import numpy as np
-from math import pi, radians, cos, tan
+import itertools
+import json
+import os
 import sys
+from math import cos, pi, radians, tan
+from pathlib import Path
+
+import numpy as np
 
 params = (
     json.loads(Path(os.environ["RIBBON_SNAPSHOT"]).read_text())["params"]
@@ -84,20 +87,35 @@ if H != A:
     knee = (k, 33 + (k - 33) * tan(A))
 top = arc(X, Y, R, pi / 2 - U, 0)
 heel = arc(P, Q, 3.5, 0, H - pi / 2)
-for name, section in zip(
-    ["feed", "turn", "drop", "heel", "return", "lift", "exit"],
-    [
-        line((64, Z + (N - 64) * tan(U)), top[0]),
-        top,
-        line(top[-1], heel[0]),
-        heel,
-        line(heel[-1], (33, 33))
-        if knee is None
-        else np.vstack([line(heel[-1], knee), line(knee, (33, 33))]),
-        line((33, 33), (33, 55.5)),
-        line((33, 55.5), (-30, 55.5)),
-    ],
-):
+entry = (64, Z + (N - 64) * tan(U))
+sections = list(
+    zip(
+        ["feed", "turn", "drop", "heel", "return", "lift", "exit"],
+        [
+            line(entry, top[0]),
+            top,
+            line(top[-1], heel[0]),
+            heel,
+            line(heel[-1], (33, 33))
+            if knee is None
+            else np.vstack([line(heel[-1], knee), line(knee, (33, 33))]),
+            line((33, 33), (33, 55.5)),
+            line((33, 55.5), (-30, 55.5)),
+        ],
+    )
+)
+if "ReturnRelief" in params:
+    # Bring a horizontal 58 x 140 mm gauge through the front, under the shelf.
+    ceiling = params["HeightLimit"] - 29
+    sections[:0] = [
+        ("insert", line((-30, ceiling), (64, ceiling))),
+        ("lower", line((64, ceiling), entry)),
+    ]
+    assert sum(len(points) for _, points in sections) == 5010
+    for (_, points), (_, following) in itertools.pairwise(sections):
+        np.testing.assert_allclose(points[-1], following[0], atol=1e-7)
+    assert max(points[:, 1].max() for _, points in sections) + 29 <= 165
+for name, section in sections:
     worst = 100
     for p in section:
         delta = p - a
@@ -110,4 +128,4 @@ for name, section in zip(
             loc = p
             hit = p - residual[i]
     print(name, round(worst - 29, 4), loc, hit)
-    assert worst >= 28.95
+    assert worst >= 28.95, (name, loc, hit, worst - 29)

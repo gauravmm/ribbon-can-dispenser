@@ -1,0 +1,28 @@
+# Editor state, machine instructions and scratch work
+/.codex/
+/.agents/
+/AGENTS.md
+/ID/
+/backups/
+__pycache__/
+.ruff_cache/
+*.sc.bak
+*.part.mp4
+/_site/
+# Historical local render and packaging outputs
+/review/*
+/studies/output/
+/studies/turn/
+/sim/Highlights.html
+/revision*/checks.json
+/revision*/Front.stl
+/revision*/Turnaround.stl
+/revision*/info
+/revision*/empty.sc
+/revision*/*.zip
+/revision*/*.glb
+/revision*/*.png
+/revision*/*.jpg
+/*.zip
+/*.png
+/*.glb

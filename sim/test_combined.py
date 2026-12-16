@@ -14,7 +14,7 @@ class Combined(unittest.TestCase):
     def test_matched_inputs(self):
         cfg = json.loads((ROOT / "first.json").read_text())
         old, new = [
-            json.loads((ROOT / f).read_text()) for f in ("ribbon.json", "ribbon2.json")
+            json.loads((ROOT / f).read_text()) for f in ("ribbon1.json", "ribbon2.json")
         ]
         for scenario in "ABC":
             for k in range(61):

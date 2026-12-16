@@ -11,7 +11,7 @@ class HistoryTest(unittest.TestCase):
     def test_restore(self):
         case = make(
             json.loads((ROOT / "cases.json").read_text()),
-            json.loads((ROOT / "ribbon.json").read_text()),
+            json.loads((ROOT / "ribbon1.json").read_text()),
             "single",
             0,
         )

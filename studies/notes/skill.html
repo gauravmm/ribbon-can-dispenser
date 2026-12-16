@@ -1,0 +1,39 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Iterative hardware designs · Ribbon</title><link rel="stylesheet" href="../lineage/style.css"></head>
+<body><header><a class="brand" href="../index.html"><b>◉</b> Ribbon</a><nav><a href="../index.html#map">Feature map</a><a href="../notes/index.html">Notebook</a><a href="../notes/skill.html">Design skill</a><a href="https://github.com/gauravmm/ribbon-can-dispenser">GitHub ↗</a></nav></header>
+<main><article><a href="index.html">Notebook</a><div class="buttons"><a class="btn" href="https://github.com/gauravmm/ribbon-can-dispenser/tree/main/skills/iterative-hardware-designs">Skill folder on GitHub ↗</a><a href="example.html">Worked example</a></div><h1 id="iterative-hardware-design">Iterative hardware design</h1>
+<p>Use the <a href="example.html">dispenser example</a> for concrete test definitions, time budgets, branch decisions and repository commands. Adapt those numbers to the brief.</p>
+<h2 id="define-success-before-tuning">Define success before tuning</h2>
+<ol type="1">
+<li>State the physical job, user actions, operating sequence, constraints and permitted design variables. Separate hard limits such as envelope and interfaces from preferences such as part count and cost. Ask only about unresolved decisions that would change the design.</li>
+<li>Choose a measurable outcome per scenario. Define initial poses, valid inputs, scoring window, settling criterion, tolerances, scenario weights, minimum sample size, control requirements and stop condition. Record which violations veto a design regardless of its mean score. Decide whether the target describes an observed fraction or a statistical lower bound.</li>
+<li>Preserve the baseline CAD, print orientation, assembly notes, solver settings, seeds and known outcomes. Commit or checkpoint before editing. Give each candidate a parent and a feature delta. Never overwrite a failed branch or quietly alter the scorer.</li>
+<li>Establish three distinct datasets. Keep an immutable reference bank with controls, a changing discovery corpus, and an untouched validation set. Freeze the validation rule before seeing outcomes. Choose a time or resource budget and a plan for unsuccessful rounds.</li>
+</ol>
+<h2 id="turn-observations-into-executable-checks">Turn observations into executable checks</h2>
+<ul>
+<li>A <strong>test</strong> makes a deterministic assertion without simulating dynamics. Rebuild in isolation. Check body count, closed solids, dimensional bounds, fastener and tool access, assembly interference, structural thickness and manufacturing limits. Check the exported geometry and the delivered package too.</li>
+<li>For a moving part, prescribe a continuous route from entry through release. Sweep the actual envelope or a conservative gauge, including both ends, through each transition. Log the closest point, counterpart, section and clearance. Bound sampling error or refine around minima. Distinguish allowed rolling contact, mesh tolerance and real clearance. Include a deliberately bad fixture to exercise the rejection path.</li>
+<li>An <strong>eval</strong> runs a specific reproducible physical scenario. Store the exact sampled inputs, starting state, geometry digest, seed, timestep, solver and success predicate. Freeze a failing replay before trying a fix. Preserve the triggering action and the contact or pose that distinguishes the mode. Replaying an old failure on its original design and fixing it on a new design have different expected outcomes.</li>
+<li>Cross-check CAD datums with collision geometry. Call out simplified surfaces, friction, fluid or joint assumptions. Recheck decisive cases with smaller timesteps or finer meshes. If rankings change, report sensitivity and plan a bench measurement. Never improve a score by silently restricting user behavior or reducing the modeled envelope.</li>
+</ul>
+<h2 id="search-for-failures">Search for failures</h2>
+<p>Use a bounded coarse sweep to locate difficult regions. Include manufacturing variation, operating conditions and placement errors. Keep the nominal design variables separate from these nuisance variables.</p>
+<ul>
+<li>Seed <strong>every</strong> campaign with original controls and reference inputs, new independent draws, and prior failures stratified by action, location and mechanism. Keep rare modes and slow passes. Deduplicate by full inputs and geometry, retaining provenance.</li>
+<li>Explore both sides of a failure boundary. Mutate one variable at a time for diagnosis, then combine variables and test paired extremes. Use smaller local perturbations near persistent failures and larger jumps to escape a single family.</li>
+<li>A useful starting target is <strong>40–50% failures in discovery</strong>. Below that range revisit failing parents more often or narrow the radius. Above it widen the radius and add fresh draws or nearby successes. Preserve broad coverage and all results. Log impossible starts and numerical errors separately. Never delete successes or count correlated mutations as a reliability sample.</li>
+<li>Persist each result as it completes. On resume check the input and model digests, skip completed identities, advance past duplicate proposals and honor elapsed wall time. Save panels before launching comparisons.</li>
+</ul>
+<h2 id="branch-compare-and-decide">Branch, compare and decide</h2>
+<p>For each mode, inspect the last moving frames, first lost contact, offending surfaces and reaction forces. Use perspective and top views for tilt, skew or wedging. Test competing causes with matched counterfactuals.</p>
+<ol type="1">
+<li>Sketch more than one remedy. Start with independent feature branches and a baseline. Prefer a physical affordance where a human action is part of the problem.</li>
+<li>Compare single changes and their combination on the same panel of controls, old failures, recent discoveries and representative ordinary cases. Track newly introduced failures, peak loads, contact margins and collateral regressions across other actions.</li>
+<li>Spend two or three focused rounds per search when practical. Widen the panel for finalists. Prefer simpler construction and larger margins when performance is comparable. Record why each feature was retained, changed, abandoned or revisited.</li>
+<li>Rebuild the selected CAD and rerun geometry tests, then the entire reference gate. Lock one candidate before opening validation. If validation fails, report it, move the exposed sample into development and reserve a new seed. Retain the original bank. Continue within the agreed stopping policy.</li>
+</ol>
+<h2 id="deliver-evidence">Deliver evidence</h2>
+<p>Report counts and denominators by scenario, controls, unsafe outcomes, sensitivity and remaining prototype risks. Keep discovery, targeted comparisons and validation separate. State repeated selection and shared-seed limitations. Archive the source, exact manufacturing exports, assembly instructions, test commands, full records and minimal annotated failure replays. Show feature lineage with fork, merge and rejection decisions. Preserve existing links and publish only when authorized.</p>
+<p>End with physical checks tied to the least certain assumptions. Use measured results to calibrate the next iteration while preserving the prior model and its evidence.</p>
+</article></main><footer><a href="../index.html">Ribbon history</a><a href="../versions/v14.html">Current design · v14</a><a href="../notes/archive.html">Study archive</a></footer></body></html>

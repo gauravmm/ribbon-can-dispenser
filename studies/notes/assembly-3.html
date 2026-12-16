@@ -1,0 +1,69 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>v3 assembly · Ribbon</title><link rel="stylesheet" href="../lineage/style.css"></head>
+<body><header><a class="brand" href="../index.html"><b>◉</b> Ribbon</a><nav><a href="../index.html#map">Feature map</a><a href="../notes/index.html">Notebook</a><a href="../notes/skill.html">Design skill</a><a href="https://github.com/gauravmm/ribbon-can-dispenser">GitHub ↗</a></nav></header>
+<main><article><a href="index.html">Notebook</a><h1 id="ribbon-3--two-piece-dispenser">Ribbon 3 · Two-piece dispenser</h1>
+<p>Use the forward-lean pair first. Pickup is at x = 0, turnaround at x = 418 mm. The top of the joint moves toward the pickup for a positive angle from vertical. Use both parts from the same folder.</p>
+<div class="scroll"><table>
+<thead>
+<tr class="header">
+<th>Dimension in mm</th>
+<th style="text-align: right;">Forward +30°</th>
+<th style="text-align: right;">Rear −30°</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Seam x at roof / floor</td>
+<td style="text-align: right;">274.5 / 342.6</td>
+<td style="text-align: right;">349.5 / 281.4</td>
+</tr>
+<tr class="even">
+<td>Feed / return track joint x</td>
+<td style="text-align: right;">291.6 / 331.3</td>
+<td style="text-align: right;">331.2 / 291.5</td>
+</tr>
+<tr class="odd">
+<td>Feed run from joint to divider tip</td>
+<td style="text-align: right;">58.4</td>
+<td style="text-align: right;">18.8</td>
+</tr>
+<tr class="even">
+<td>Front print XYZ</td>
+<td style="text-align: right;">250.1 × 174 × 296.7</td>
+<td style="text-align: right;">277.0 × 174 × 272.0</td>
+</tr>
+<tr class="odd">
+<td>Turnaround print XYZ</td>
+<td style="text-align: right;">155.7 × 174 × 123.6</td>
+<td style="text-align: right;">169.8 × 174 × 100.0</td>
+</tr>
+<tr class="even">
+<td>Bed contact per part, mm²</td>
+<td style="text-align: right;">4517</td>
+<td style="text-align: right;">4409</td>
+</tr>
+</tbody>
+</table></div>
+<p>Forward lean gives a can diameter of continuous feed surface ahead of the tip where cans have wedged. The lower joint is closer to the relieved rear brace, so check closely for a step on the return. Rear lean moves that lower joint forward and saves about 25 mm of print height. Choose it if lower-track snagging or tall-print stability dominates. Jam performance remains untested for both versions.</p>
+<h2 id="fit-and-assembly">Fit and assembly</h2>
+<ul>
+<li>Allow 418 mm depth, 174 mm width at the four clamp locations (152 mm across the walls) and 158.5 mm loaded height plus handling space. The 420 mm depth limit leaves 2 mm. The reference layout uses thirteen Ø58 × 140 mm envelopes in a 144 mm lane.</li>
+<li>Print one Front and one Turnaround in PLA on separate plates. Keep the supplied seam face down. Confirm the H2C single-nozzle profile, check for islands at the window crowns and return curve, and preview the tie arms and pickup lip for local supports. Use an outside brim for the tall front if needed. Start with 0.2 mm layers, four walls and 15% infill. Check the slicer before committing to a full build.</li>
+<li>Remove first-layer flare around the seam and hole mouths. The side walls, rails and ties are integral. The front upper V links the rails underneath the loading path. The return tie follows the feed surface and stops 6 mm before the divider tip. The front 10 × 10 mm underside bevel reinforces the rail for 175 mm and ends before the turn.</li>
+<li>Dry-fit two optional tubular metal dowels on diagonally opposite tabs, 4 mm OD, at least 3.2 mm ID, 6 mm long. Each side has a Ø4.2 × 3.2 mm seat. Check the printed bores for slip fit first. Both bed faces stay flat. Without sleeves, align the tracks by hand before tightening.</li>
+<li>Fit four M3 × 25 socket-head screws normal to the joint through Ø3.4 holes, each with two flat washers (~0.5 mm each) and a standard plain M3 nut. Two 10 mm tabs give 20 mm grip. Tighten diagonally just until seated to avoid crushing PLA. No glue. Check both rails with a straightedge and roll a single can in each travel direction before loading the queue.</li>
+</ul>
+<h2 id="parameters-and-checks">Parameters and checks</h2>
+<p>The seam follows x = SplitAt + (BraceZ − z) tan(SeamAngle). Window centers sit at SplitAt ± SeamReach, where SeamReach = (BraceRadius + SeamMargin) / cos(SeamAngle). With R26.5 and 8 mm perpendicular clearance, the rear waist is 26.67 mm. The front waist remains 16 mm. Recheck clearances, clamp locations and print faces after parameter changes.</p>
+<p>Both 30° builds passed SolidCraft interference checks with the reference cans. Each print mesh has two triangles per edge and a planar bed footprint. A centered cylinder sampled at 501 positions per path section showed at most 0.013 mm intrusion on the tessellated turn, within the 0.05 mm mesh check tolerance. This check omits yaw, friction, part distortion and queue dynamics. No slicer, physical print or new MuJoCo trial has validated this revision.</p>
+<h3 id="regenerate-from-the-repository">Regenerate from the repository</h3>
+<p>Run from revision3 with the revision2 source present. Use −30 (ASCII minus) for rear lean in a separate working copy. The sweep uses NumPy and the default can and race dimensions.</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="ex">python3</span> build.py 30 8</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="ex">solidcraft-cli</span> run Dispenser.json <span class="at">--save</span> Dispenser.sc <span class="at">--results</span> <span class="at">--json-out</span> results.json</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="fu">mkdir</span> <span class="at">-p</span> print</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="ex">solidcraft-cli</span> run export.json <span class="at">--in</span> Dispenser.sc</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="ex">python3</span> check.py</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="ex">solidcraft-cli</span> run assembled.json <span class="at">--in</span> Dispenser.sc</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="ex">python3</span> sweep.py .</span></code></pre></div>
+<p>Only the STLs under print are oriented for slicing.</p>
+</article></main><footer><a href="../index.html">Ribbon history</a><a href="../versions/v14.html">Current design · v14</a><a href="../notes/archive.html">Study archive</a></footer></body></html>

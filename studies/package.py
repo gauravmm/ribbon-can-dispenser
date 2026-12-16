@@ -4,7 +4,7 @@ import json,csv,zipfile,shutil,subprocess
 root=Path(__file__).resolve().parents[1]
 out=root/'studies/output'
 out.mkdir(exist_ok=True)
-shutil.copy(root/"studies/index.html",out/"index.html")
+shutil.copy(root/"studies/flat/index.html",out/"index.html")
 sim=root/'sim'
 for f in ['three.module.min.js','three.core.min.js','OrbitControls.js','BufferGeometryUtils.js','GLTFLoader.js','three-license.txt']:
     shutil.copy(root/'review'/f,out/f)
@@ -31,7 +31,7 @@ for v in ['6','7','7fine']:
         assert probe['avg_frame_rate']=='50/1' and abs(float(probe['duration'])-duration)<.041,(id,duration,probe['duration'])
         subprocess.run(['ffmpeg','-loglevel','error','-y','-sseof','-0.08','-i',video,'-frames:v','1',video.with_suffix('.jpg')],check=True)
 with zipfile.ZipFile(out/'study03.zip','w',zipfile.ZIP_DEFLATED) as z:
-    for glob in ['*.py','ribbon[67].json','ribbon.json','ribbon2.json','cases.json','viewer.html','requirements.txt','first.json','paired*.sh','README.md']:
+    for glob in ['*.py','ribbon[67].json','ribbon1.json','ribbon2.json','cases.json','viewer.html','requirements.txt','first.json','paired*.sh','README.md']:
         for f in sim.glob(glob):z.write(f,'sim/'+f.name)
     for f in ['revision6/build.py','revision6/assembled.json','revision6/export.json','revision3/sweep.py','revision3/check.py','revision4/check_webs.py','revision5/check_joint.py','revision6/Dispenser.json','revision7/Dispenser.json','checkpoints/v5/Dispenser.sc','Makefile']:
         z.write(root/f,f)

@@ -9,9 +9,14 @@ from pathlib import Path
 here = Path(__file__).resolve().parent
 repo = here.parent
 rev = int(sys.argv[1]) if len(sys.argv) > 1 else 11
-os.chdir(repo / f"revision{rev}")
+source = repo / f"revision{rev}"
+root = Path(sys.argv[2]).resolve() if len(sys.argv) > 2 else repo
+folder = root / source.name
+folder.mkdir(exist_ok=True)
+(root / "sim").mkdir(exist_ok=True)
+os.chdir(folder)
 py = sys.executable
-env = os.environ | {"RIBBON_SNAPSHOT": str(repo / "sim" / f"ribbon{rev}.json")}
+env = os.environ | {"RIBBON_SNAPSHOT": str(root / "sim" / f"ribbon{rev}.json")}
 
 
 def run(*args):
@@ -31,7 +36,7 @@ def solid(commands, *args):
     return json.loads(Path("checks.json").read_text())[-1]
 
 
-run(py, here / "build.py", Path("geometry.json").read_text())
+run(py, here / "build.py", (source / "geometry.json").read_text())
 check = solid("Dispenser.json", "--save", "Dispenser.sc")
 assert not check["count"] and not check["unchecked"]
 d = json.loads(subprocess.check_output(["solidcraft-cli", "eval", "Dispenser.sc"]))
@@ -51,3 +56,5 @@ run(py, repo / "revision3" / "check.py")
 solid(repo / "revision9" / "assembled.json", "--in", "Dispenser.sc")
 run(py, repo / "revision4" / "check_webs.py", "--joint")
 run(py, here / "check_inlet.py")
+if rev >= 14:
+    run(py, repo / "revision3/sweep.py", ".")

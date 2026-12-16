@@ -1,0 +1,1756 @@
+[
+  {
+    "command": "parameters.add",
+    "params": {
+      "name": "CanDia",
+      "expression": "58 mm"
+    }
+  },
+  {
+    "command": "parameters.add",
+    "params": {
+      "name": "CanLength",
+      "expression": "140 mm"
+    }
+  },
+  {
+    "command": "parameters.add",
+    "params": {
+      "name": "DepthLimit",
+      "expression": "420 mm"
+    }
+  },
+  {
+    "command": "parameters.add",
+    "params": {
+      "name": "InstallGap",
+      "expression": "2 mm"
+    }
+  },
+  {
+    "command": "parameters.add",
+    "params": {
+      "name": "RackDepth",
+      "expression": "DepthLimit-InstallGap"
+    }
+  },
+  {
+    "command": "parameters.add",
+    "params": {
+      "name": "HeightLimit",
+      "expression": "165 mm"
+    }
+  },
+  {
+    "command": "parameters.add",
+    "params": {
+      "name": "EndWall",
+      "expression": "4 mm"
+    }
+  },
+  {
+    "command": "parameters.add",
+    "params": {
+      "name": "BaseRise",
+      "expression": "4 mm"
+    }
+  },
+  {
+    "command": "parameters.add",
+    "params": {
+      "name": "Divider",
+      "expression": "5 mm"
+    }
+  },
+  {
+    "command": "parameters.add",
+    "params": {
+      "name": "TurnExtra",
+      "expression": "6 mm"
+    }
+  },
+  {
+    "command": "parameters.add",
+    "params": {
+      "name": "LowerSlope",
+      "expression": "3 deg"
+    }
+  },
+  {
+    "command": "parameters.add",
+    "params": {
+      "name": "UpperSlope",
+      "expression": "3 deg"
+    }
+  },
+  {
+    "command": "parameters.add",
+    "params": {
+      "name": "LowerCount",
+      "expression": "7",
+      "unit": ""
+    }
+  },
+  {
+    "command": "parameters.add",
+    "params": {
+      "name": "UpperCount",
+      "expression": "6",
+      "unit": ""
+    }
+  },
+  {
+    "command": "parameters.add",
+    "params": {
+      "name": "NoseX",
+      "expression": "RackDepth-EndWall-CanDia-TurnExtra"
+    }
+  },
+  {
+    "command": "parameters.add",
+    "params": {
+      "name": "TopStart",
+      "expression": "BaseRise+CanDia+6*CanDia*sin(LowerSlope)+(Divider+CanDia/2)/cos(UpperSlope)"
+    }
+  },
+  {
+    "command": "component.create",
+    "params": {
+      "name": "100PLUS - reference cans"
+    }
+  },
+  {
+    "command": "component.create",
+    "params": {
+      "name": "Lower row",
+      "grounded": false
+    }
+  },
+  {
+    "command": "solid.cylinder",
+    "params": {
+      "name": "Lower can",
+      "axis": [
+        0,
+        1,
+        0
+      ],
+      "base": [
+        0,
+        "-CanLength/2",
+        0
+      ],
+      "height": "CanLength",
+      "diameter": "CanDia",
+      "body_name": "Lower can"
+    }
+  },
+  {
+    "command": "sketch.create",
+    "params": {
+      "plane": "XZ",
+      "name": "Lower path"
+    }
+  },
+  {
+    "command": "sketch.line",
+    "params": {
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          "RackDepth*cos(LowerSlope)",
+          "-RackDepth*sin(LowerSlope)"
+        ]
+      ],
+      "infer": false
+    }
+  },
+  {
+    "command": "sketch.solve",
+    "params": {}
+  },
+  {
+    "command": "sketch.finish",
+    "params": {}
+  },
+  {
+    "command": "solid.pattern.path",
+    "params": {
+      "path_sketch": "Lower path",
+      "path": [
+        "l1"
+      ],
+      "count": "LowerCount",
+      "spacing": "CanDia",
+      "bodies": [
+        "Lower can"
+      ],
+      "orientation": "identical",
+      "name": "Lower queue"
+    }
+  },
+  {
+    "command": "component.activate",
+    "params": {
+      "component": "100PLUS - reference cans"
+    }
+  },
+  {
+    "command": "occurrence.move",
+    "params": {
+      "occurrence": "Lower row",
+      "translate": [
+        "EndWall+CanDia/2",
+        0,
+        "BaseRise+CanDia/2"
+      ],
+      "capture": true
+    }
+  },
+  {
+    "command": "component.create",
+    "params": {
+      "name": "Upper row",
+      "grounded": false
+    }
+  },
+  {
+    "command": "solid.cylinder",
+    "params": {
+      "name": "Upper can",
+      "axis": [
+        0,
+        1,
+        0
+      ],
+      "base": [
+        0,
+        "-CanLength/2",
+        0
+      ],
+      "height": "CanLength",
+      "diameter": "CanDia",
+      "body_name": "Upper can"
+    }
+  },
+  {
+    "command": "sketch.create",
+    "params": {
+      "plane": "XZ",
+      "name": "Upper path"
+    }
+  },
+  {
+    "command": "sketch.line",
+    "params": {
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          "-RackDepth*cos(UpperSlope)",
+          "-RackDepth*sin(UpperSlope)"
+        ]
+      ],
+      "infer": false
+    }
+  },
+  {
+    "command": "sketch.solve",
+    "params": {}
+  },
+  {
+    "command": "sketch.finish",
+    "params": {}
+  },
+  {
+    "command": "solid.pattern.path",
+    "params": {
+      "path_sketch": "Upper path",
+      "path": [
+        "l1"
+      ],
+      "count": "UpperCount",
+      "spacing": "CanDia",
+      "bodies": [
+        "Upper can"
+      ],
+      "orientation": "identical",
+      "name": "Upper queue"
+    }
+  },
+  {
+    "command": "component.activate",
+    "params": {
+      "component": "100PLUS - reference cans"
+    }
+  },
+  {
+    "command": "occurrence.move",
+    "params": {
+      "occurrence": "Upper row",
+      "translate": [
+        "NoseX",
+        0,
+        "TopStart"
+      ],
+      "capture": true
+    }
+  },
+  {
+    "command": "component.activate",
+    "params": {
+      "component": "root"
+    }
+  },
+  {
+    "command": "parameters.add",
+    "params": {
+      "name": "SplitAt",
+      "expression": "312 mm"
+    }
+  },
+  {
+    "command": "parameters.add",
+    "params": {
+      "name": "SideGap",
+      "expression": "2 mm"
+    }
+  },
+  {
+    "command": "parameters.add",
+    "params": {
+      "name": "SideWall",
+      "expression": "4 mm"
+    }
+  },
+  {
+    "command": "parameters.add",
+    "params": {
+      "name": "HalfLane",
+      "expression": "CanLength/2+SideGap"
+    }
+  },
+  {
+    "command": "parameters.add",
+    "params": {
+      "name": "RailReach",
+      "expression": "12 mm"
+    }
+  },
+  {
+    "command": "parameters.add",
+    "params": {
+      "name": "LipRise",
+      "expression": "21.5 mm"
+    }
+  },
+  {
+    "command": "parameters.add",
+    "params": {
+      "name": "FrontCentre",
+      "expression": "EndWall+CanDia/2"
+    }
+  },
+  {
+    "command": "parameters.add",
+    "params": {
+      "name": "ReturnRadius",
+      "expression": "CanDia/2+3.5 mm"
+    }
+  },
+  {
+    "command": "parameters.add",
+    "params": {
+      "name": "ClearDia",
+      "expression": "3.4 mm"
+    }
+  },
+  {
+    "command": "parameters.add",
+    "params": {
+      "name": "Span",
+      "expression": "2*(HalfLane-RailReach)"
+    }
+  },
+  {
+    "command": "parameters.add",
+    "params": {
+      "name": "GuideTop",
+      "expression": "118 mm"
+    }
+  },
+  {
+    "command": "parameters.add",
+    "params": {
+      "name": "FrontTie",
+      "expression": "180 mm"
+    }
+  },
+  {
+    "command": "parameters.add",
+    "params": {
+      "name": "BraceAt",
+      "expression": "92 mm"
+    }
+  },
+  {
+    "command": "parameters.add",
+    "params": {
+      "name": "BraceWaist",
+      "expression": "16 mm"
+    }
+  },
+  {
+    "command": "parameters.add",
+    "params": {
+      "name": "BraceRadius",
+      "expression": "26.5 mm"
+    }
+  },
+  {
+    "command": "parameters.add",
+    "params": {
+      "name": "BraceZ",
+      "expression": "53 mm"
+    }
+  },
+  {
+    "command": "parameters.add",
+    "params": {
+      "name": "RibbonBend",
+      "expression": "50 mm"
+    }
+  },
+  {
+    "command": "parameters.add",
+    "params": {
+      "name": "CrownRadius",
+      "expression": "2 mm"
+    }
+  },
+  {
+    "command": "parameters.add",
+    "params": {
+      "name": "StopTop",
+      "expression": "GuideTop"
+    }
+  },
+  {
+    "command": "parameters.add",
+    "params": {
+      "name": "JawInset",
+      "expression": "20 mm"
+    }
+  },
+  {
+    "command": "parameters.add",
+    "params": {
+      "name": "FeedInset",
+      "expression": "JawInset+14 mm"
+    }
+  },
+  {
+    "command": "parameters.add",
+    "params": {
+      "name": "GuideRound",
+      "expression": "1.6 mm"
+    }
+  },
+  {
+    "command": "parameters.add",
+    "params": {
+      "name": "BraceRelief",
+      "expression": "0.9 mm"
+    }
+  },
+  {
+    "command": "parameters.add",
+    "params": {
+      "name": "SeamAngle",
+      "expression": "-30 deg"
+    }
+  },
+  {
+    "command": "parameters.add",
+    "params": {
+      "name": "SeamMargin",
+      "expression": "8 mm"
+    }
+  },
+  {
+    "command": "parameters.add",
+    "params": {
+      "name": "SeamReach",
+      "expression": "(BraceRadius+SeamMargin)/cos(SeamAngle)"
+    }
+  },
+  {
+    "command": "parameters.add",
+    "params": {
+      "name": "SeamWaist",
+      "expression": "2*(SeamReach-BraceRadius)"
+    }
+  },
+  {
+    "command": "parameters.add",
+    "params": {
+      "name": "JointBase",
+      "expression": "SplitAt+BraceZ*tan(SeamAngle)"
+    }
+  },
+  {
+    "command": "parameters.add",
+    "params": {
+      "name": "BaseTieH",
+      "expression": "12 mm"
+    }
+  },
+  {
+    "command": "parameters.add",
+    "params": {
+      "name": "TieRun",
+      "expression": "10 mm"
+    }
+  },
+  {
+    "command": "parameters.add",
+    "params": {
+      "name": "TabDepth",
+      "expression": "10 mm"
+    }
+  },
+  {
+    "command": "parameters.add",
+    "params": {
+      "name": "TabWidth",
+      "expression": "11 mm"
+    }
+  },
+  {
+    "command": "parameters.add",
+    "params": {
+      "name": "TabHalf",
+      "expression": "6 mm"
+    }
+  },
+  {
+    "command": "parameters.add",
+    "params": {
+      "name": "LugY",
+      "expression": "HalfLane+SideWall+TabWidth/2"
+    }
+  },
+  {
+    "command": "parameters.add",
+    "params": {
+      "name": "SeatDia",
+      "expression": "4.2 mm"
+    }
+  },
+  {
+    "command": "parameters.add",
+    "params": {
+      "name": "SeatDepth",
+      "expression": "3.2 mm"
+    }
+  },
+  {
+    "command": "parameters.add",
+    "params": {
+      "name": "Bevel",
+      "expression": "10 mm"
+    }
+  },
+  {
+    "command": "parameters.add",
+    "params": {
+      "name": "BevelStart",
+      "expression": "FeedInset+6 mm"
+    }
+  },
+  {
+    "command": "parameters.add",
+    "params": {
+      "name": "BevelRun",
+      "expression": "175 mm"
+    }
+  },
+  {
+    "command": "parameters.add",
+    "params": {
+      "name": "BevelHeight",
+      "expression": "(TopStart+(NoseX-BevelStart)*tan(UpperSlope))*cos(UpperSlope)-CanDia/2-Divider"
+    }
+  },
+  {
+    "command": "parameters.add",
+    "params": {
+      "name": "UpperJoint",
+      "expression": "(JointBase-(TopStart-CanDia/2/cos(UpperSlope)+NoseX*tan(UpperSlope))*tan(SeamAngle))/(1-tan(UpperSlope)*tan(SeamAngle))"
+    }
+  },
+  {
+    "command": "component.create",
+    "params": {
+      "name": "Gravity dispenser - PLA"
+    }
+  },
+  {
+    "command": "solid.box",
+    "params": {
+      "name": "Continuous side web",
+      "corner": [
+        0,
+        "-HalfLane-SideWall",
+        0
+      ],
+      "length": "RackDepth",
+      "width": "SideWall",
+      "height": "GuideTop",
+      "operation": "new",
+      "body_name": "Ribbon"
+    }
+  },
+  {
+    "command": "solid.box",
+    "params": {
+      "name": "Pickup opening",
+      "corner": [
+        "-2 mm",
+        "-HalfLane-SideWall-1 mm",
+        "BraceZ-BraceRadius"
+      ],
+      "length": "(BraceAt-BraceWaist/2-BraceRadius)-(-2 mm)",
+      "width": "SideWall+2 mm",
+      "height": "2*BraceRadius",
+      "operation": "cut",
+      "targets": [
+        "Ribbon"
+      ]
+    }
+  },
+  {
+    "command": "solid.cylinder",
+    "params": {
+      "name": "Pickup opening right arc",
+      "base": [
+        "BraceAt-BraceWaist/2-BraceRadius",
+        "-HalfLane-SideWall-1 mm",
+        "BraceZ"
+      ],
+      "axis": [
+        0,
+        1,
+        0
+      ],
+      "diameter": "2*BraceRadius",
+      "height": "SideWall+2 mm",
+      "operation": "cut",
+      "targets": [
+        "Ribbon"
+      ]
+    }
+  },
+  {
+    "command": "solid.box",
+    "params": {
+      "name": "Centre opening",
+      "corner": [
+        "BraceAt+BraceWaist/2+BraceRadius",
+        "-HalfLane-SideWall-1 mm",
+        "BraceZ-BraceRadius"
+      ],
+      "length": "(SplitAt-SeamReach)-(BraceAt+BraceWaist/2+BraceRadius)",
+      "width": "SideWall+2 mm",
+      "height": "2*BraceRadius",
+      "operation": "cut",
+      "targets": [
+        "Ribbon"
+      ]
+    }
+  },
+  {
+    "command": "solid.cylinder",
+    "params": {
+      "name": "Centre opening left arc",
+      "base": [
+        "BraceAt+BraceWaist/2+BraceRadius",
+        "-HalfLane-SideWall-1 mm",
+        "BraceZ"
+      ],
+      "axis": [
+        0,
+        1,
+        0
+      ],
+      "diameter": "2*BraceRadius",
+      "height": "SideWall+2 mm",
+      "operation": "cut",
+      "targets": [
+        "Ribbon"
+      ]
+    }
+  },
+  {
+    "command": "solid.cylinder",
+    "params": {
+      "name": "Centre opening right arc",
+      "base": [
+        "SplitAt-SeamReach",
+        "-HalfLane-SideWall-1 mm",
+        "BraceZ"
+      ],
+      "axis": [
+        0,
+        1,
+        0
+      ],
+      "diameter": "2*BraceRadius",
+      "height": "SideWall+2 mm",
+      "operation": "cut",
+      "targets": [
+        "Ribbon"
+      ]
+    }
+  },
+  {
+    "command": "solid.box",
+    "params": {
+      "name": "Return opening",
+      "corner": [
+        "SplitAt+SeamReach",
+        "-HalfLane-SideWall-1 mm",
+        "BraceZ-BraceRadius"
+      ],
+      "length": "(RackDepth-RibbonBend)-(SplitAt+SeamReach)",
+      "width": "SideWall+2 mm",
+      "height": "2*BraceRadius",
+      "operation": "cut",
+      "targets": [
+        "Ribbon"
+      ]
+    }
+  },
+  {
+    "command": "solid.cylinder",
+    "params": {
+      "name": "Return opening left arc",
+      "base": [
+        "SplitAt+SeamReach",
+        "-HalfLane-SideWall-1 mm",
+        "BraceZ"
+      ],
+      "axis": [
+        0,
+        1,
+        0
+      ],
+      "diameter": "2*BraceRadius",
+      "height": "SideWall+2 mm",
+      "operation": "cut",
+      "targets": [
+        "Ribbon"
+      ]
+    }
+  },
+  {
+    "command": "solid.cylinder",
+    "params": {
+      "name": "Return opening right arc",
+      "base": [
+        "RackDepth-RibbonBend",
+        "-HalfLane-SideWall-1 mm",
+        "BraceZ"
+      ],
+      "axis": [
+        0,
+        1,
+        0
+      ],
+      "diameter": "2*BraceRadius",
+      "height": "SideWall+2 mm",
+      "operation": "cut",
+      "targets": [
+        "Ribbon"
+      ]
+    }
+  },
+  {
+    "command": "solid.box",
+    "params": {
+      "name": "Set back upper jaw",
+      "corner": [
+        -1,
+        "-HalfLane-SideWall-1 mm",
+        "BraceZ"
+      ],
+      "length": "JawInset+1 mm",
+      "width": "SideWall+2 mm",
+      "height": "GuideTop",
+      "operation": "cut",
+      "targets": [
+        "Ribbon"
+      ]
+    }
+  },
+  {
+    "command": "solid.fillet",
+    "params": {
+      "name": "Swept loading end",
+      "radius": "GuideTop-BraceZ-BraceRadius-2 mm",
+      "edges": [
+        [
+          20,
+          -74,
+          118
+        ]
+      ],
+      "body": "Ribbon"
+    }
+  },
+  {
+    "command": "solid.fillet",
+    "params": {
+      "name": "Lower jaw rounding",
+      "radius": 5,
+      "edges": [
+        [
+          0,
+          -74,
+          26.5
+        ]
+      ],
+      "body": "Ribbon"
+    }
+  },
+  {
+    "command": "sketch.create",
+    "params": {
+      "name": "Pickup and lower track profile",
+      "plane": "XZ",
+      "offset": "-HalfLane"
+    }
+  },
+  {
+    "command": "sketch.line",
+    "params": {
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          "RackDepth",
+          0
+        ],
+        [
+          "RackDepth",
+          "-StopTop"
+        ],
+        [
+          "RackDepth-EndWall",
+          "-StopTop"
+        ],
+        [
+          "RackDepth-EndWall",
+          "-(BaseRise+CanDia/2-CanDia/2/cos(LowerSlope)+(RackDepth-EndWall-FrontCentre)*tan(LowerSlope))"
+        ],
+        [
+          "FrontCentre+CanDia/2*tan(LowerSlope/2)",
+          "-(BaseRise)"
+        ],
+        [
+          "EndWall",
+          "-(BaseRise)"
+        ],
+        [
+          "EndWall",
+          "-(BaseRise+LipRise)"
+        ],
+        [
+          0,
+          "-(BaseRise+LipRise)"
+        ]
+      ],
+      "closed": true,
+      "infer": false
+    }
+  },
+  {
+    "command": "sketch.solve",
+    "params": {}
+  },
+  {
+    "command": "sketch.finish",
+    "params": {}
+  },
+  {
+    "command": "solid.extrude",
+    "params": {
+      "name": "Pickup and lower track",
+      "distance": "RailReach",
+      "operation": "join",
+      "targets": [
+        "Ribbon"
+      ]
+    }
+  },
+  {
+    "command": "sketch.create",
+    "params": {
+      "name": "Upper feed track profile",
+      "plane": "XZ",
+      "offset": "-HalfLane"
+    }
+  },
+  {
+    "command": "sketch.line",
+    "params": {
+      "points": [
+        [
+          "FeedInset",
+          "-(TopStart-CanDia/2/cos(UpperSlope)+(NoseX-(FeedInset))*tan(UpperSlope)-Divider/cos(UpperSlope))"
+        ],
+        [
+          "NoseX",
+          "-(TopStart-CanDia/2/cos(UpperSlope)+(NoseX-(NoseX))*tan(UpperSlope)-Divider/cos(UpperSlope))"
+        ],
+        [
+          "NoseX",
+          "-(TopStart-CanDia/2/cos(UpperSlope)+(NoseX-(NoseX))*tan(UpperSlope))"
+        ],
+        [
+          "FeedInset",
+          "-(TopStart-CanDia/2/cos(UpperSlope)+(NoseX-(FeedInset))*tan(UpperSlope))"
+        ]
+      ],
+      "closed": true,
+      "infer": false
+    }
+  },
+  {
+    "command": "sketch.solve",
+    "params": {}
+  },
+  {
+    "command": "sketch.finish",
+    "params": {}
+  },
+  {
+    "command": "solid.extrude",
+    "params": {
+      "name": "Upper feed track",
+      "distance": "RailReach",
+      "operation": "join",
+      "targets": [
+        "Ribbon"
+      ]
+    }
+  },
+  {
+    "command": "solid.fillet",
+    "params": {
+      "name": "Loading rail edge",
+      "radius": 2,
+      "edges": [
+        [
+          34,
+          -66,
+          102
+        ]
+      ],
+      "body": "Ribbon"
+    }
+  },
+  {
+    "command": "solid.fillet",
+    "params": {
+      "body": "Ribbon",
+      "name": "Swept heel",
+      "radius": "ReturnRadius",
+      "edges": [
+        [
+          416,
+          -66,
+          24.03
+        ]
+      ]
+    }
+  },
+  {
+    "command": "solid.fillet",
+    "params": {
+      "name": "Ribbon base",
+      "radius": "RibbonBend",
+      "edges": [
+        [
+          418,
+          -66,
+          0
+        ]
+      ],
+      "body": "Ribbon"
+    }
+  },
+  {
+    "command": "solid.fillet",
+    "params": {
+      "name": "Ribbon crown",
+      "radius": "CrownRadius",
+      "edges": [
+        [
+          418,
+          -66,
+          118
+        ]
+      ],
+      "body": "Ribbon"
+    }
+  },
+  {
+    "command": "solid.fillet",
+    "params": {
+      "name": "Continuous rear guide rim",
+      "radius": "GuideRound",
+      "edges": [
+        [
+          414,
+          -66,
+          118
+        ]
+      ],
+      "body": "Ribbon"
+    }
+  },
+  {
+    "command": "solid.fillet",
+    "params": {
+      "body": "Ribbon",
+      "name": "Bullnose",
+      "radius": "Divider*0.44",
+      "edges": [
+        [
+          350,
+          -66,
+          80.2
+        ],
+        [
+          350,
+          -66,
+          85.2
+        ]
+      ]
+    }
+  },
+  {
+    "command": "solid.fillet",
+    "params": {
+      "body": "Ribbon",
+      "name": "Pickup rim",
+      "radius": "EndWall*0.42",
+      "edges": [
+        [
+          0,
+          -66,
+          25.5
+        ],
+        [
+          4,
+          -66,
+          25.5
+        ]
+      ]
+    }
+  },
+  {
+    "command": "solid.box",
+    "params": {
+      "name": "Rear brace relief",
+      "corner": [
+        "SplitAt-SeamReach-2 mm",
+        "-HalfLane-BraceRelief",
+        "BraceZ-BraceRadius"
+      ],
+      "length": "2*SeamReach+4 mm",
+      "width": "BraceRelief+1 mm",
+      "height": "2*BraceRadius",
+      "operation": "cut",
+      "targets": [
+        "Ribbon"
+      ]
+    }
+  },
+  {
+    "command": "construct.plane.offset",
+    "params": {
+      "base": "YZ",
+      "offset": "BevelStart",
+      "name": "Feed section datum"
+    }
+  },
+  {
+    "command": "construct.plane.at_angle",
+    "params": {
+      "base": "Feed section datum",
+      "axis": {
+        "origin": [
+          "BevelStart",
+          0,
+          0
+        ],
+        "dir": [
+          0,
+          1,
+          0
+        ]
+      },
+      "angle": "UpperSlope",
+      "name": "Feed section"
+    }
+  },
+  {
+    "command": "sketch.create",
+    "params": {
+      "name": "Feed underside bevel outline",
+      "plane": "Feed section",
+      "offset": 0
+    }
+  },
+  {
+    "command": "sketch.line",
+    "params": {
+      "points": [
+        [
+          "-HalfLane",
+          "BevelHeight-Bevel"
+        ],
+        [
+          "-HalfLane+Bevel",
+          "BevelHeight"
+        ],
+        [
+          "-HalfLane+Bevel",
+          "BevelHeight+1 mm"
+        ],
+        [
+          "-HalfLane",
+          "BevelHeight+1 mm"
+        ]
+      ],
+      "closed": true,
+      "infer": false
+    }
+  },
+  {
+    "command": "sketch.solve",
+    "params": {}
+  },
+  {
+    "command": "sketch.finish",
+    "params": {}
+  },
+  {
+    "command": "solid.extrude",
+    "params": {
+      "name": "Feed underside bevel",
+      "distance": "BevelRun",
+      "direction": "positive",
+      "operation": "join",
+      "targets": [
+        "Ribbon"
+      ]
+    }
+  },
+  {
+    "command": "construct.plane.offset",
+    "params": {
+      "base": "YZ",
+      "offset": "SplitAt",
+      "name": "Inclined seam datum"
+    }
+  },
+  {
+    "command": "construct.plane.at_angle",
+    "params": {
+      "base": "Inclined seam datum",
+      "axis": {
+        "origin": [
+          "SplitAt",
+          0,
+          "BraceZ"
+        ],
+        "dir": [
+          0,
+          1,
+          0
+        ]
+      },
+      "angle": "-SeamAngle",
+      "name": "Inclined seam"
+    }
+  },
+  {
+    "command": "sketch.create",
+    "params": {
+      "name": "Lower clamp tab outline",
+      "plane": "Inclined seam",
+      "offset": 0
+    }
+  },
+  {
+    "command": "sketch.line",
+    "params": {
+      "points": [
+        [
+          "-LugY-TabWidth/2",
+          "12 mm-TabHalf"
+        ],
+        [
+          "-HalfLane-SideWall",
+          "12 mm-TabHalf"
+        ],
+        [
+          "-HalfLane-SideWall",
+          "12 mm+TabHalf"
+        ],
+        [
+          "-LugY-TabWidth/2",
+          "12 mm+TabHalf"
+        ]
+      ],
+      "closed": true,
+      "infer": false
+    }
+  },
+  {
+    "command": "sketch.solve",
+    "params": {}
+  },
+  {
+    "command": "sketch.finish",
+    "params": {}
+  },
+  {
+    "command": "solid.extrude",
+    "params": {
+      "name": "Lower clamp tab",
+      "distance": "2*TabDepth",
+      "direction": "symmetric",
+      "operation": "join",
+      "targets": [
+        "Ribbon"
+      ]
+    }
+  },
+  {
+    "command": "sketch.create",
+    "params": {
+      "name": "Lower clearance circle",
+      "plane": "Inclined seam"
+    }
+  },
+  {
+    "command": "sketch.circle.center",
+    "params": {
+      "center": [
+        "-LugY",
+        "12 mm"
+      ],
+      "diameter": "ClearDia"
+    }
+  },
+  {
+    "command": "sketch.solve",
+    "params": {}
+  },
+  {
+    "command": "sketch.finish",
+    "params": {}
+  },
+  {
+    "command": "solid.extrude",
+    "params": {
+      "name": "Lower clearance",
+      "distance": "2*TabDepth+2 mm",
+      "direction": "symmetric",
+      "operation": "cut",
+      "targets": [
+        "Ribbon"
+      ]
+    }
+  },
+  {
+    "command": "sketch.create",
+    "params": {
+      "name": "Lower locating seat circle",
+      "plane": "Inclined seam"
+    }
+  },
+  {
+    "command": "sketch.circle.center",
+    "params": {
+      "center": [
+        "-LugY",
+        "12 mm"
+      ],
+      "diameter": "SeatDia"
+    }
+  },
+  {
+    "command": "sketch.solve",
+    "params": {}
+  },
+  {
+    "command": "sketch.finish",
+    "params": {}
+  },
+  {
+    "command": "solid.extrude",
+    "params": {
+      "name": "Lower locating seat",
+      "distance": "2*SeatDepth",
+      "direction": "symmetric",
+      "operation": "cut",
+      "targets": [
+        "Ribbon"
+      ]
+    }
+  },
+  {
+    "command": "sketch.create",
+    "params": {
+      "name": "Upper clamp tab outline",
+      "plane": "Inclined seam",
+      "offset": 0
+    }
+  },
+  {
+    "command": "sketch.line",
+    "params": {
+      "points": [
+        [
+          "-LugY-TabWidth/2",
+          "100 mm-TabHalf"
+        ],
+        [
+          "-HalfLane-SideWall",
+          "100 mm-TabHalf"
+        ],
+        [
+          "-HalfLane-SideWall",
+          "100 mm+TabHalf"
+        ],
+        [
+          "-LugY-TabWidth/2",
+          "100 mm+TabHalf"
+        ]
+      ],
+      "closed": true,
+      "infer": false
+    }
+  },
+  {
+    "command": "sketch.solve",
+    "params": {}
+  },
+  {
+    "command": "sketch.finish",
+    "params": {}
+  },
+  {
+    "command": "solid.extrude",
+    "params": {
+      "name": "Upper clamp tab",
+      "distance": "2*TabDepth",
+      "direction": "symmetric",
+      "operation": "join",
+      "targets": [
+        "Ribbon"
+      ]
+    }
+  },
+  {
+    "command": "sketch.create",
+    "params": {
+      "name": "Upper clearance circle",
+      "plane": "Inclined seam"
+    }
+  },
+  {
+    "command": "sketch.circle.center",
+    "params": {
+      "center": [
+        "-LugY",
+        "100 mm"
+      ],
+      "diameter": "ClearDia"
+    }
+  },
+  {
+    "command": "sketch.solve",
+    "params": {}
+  },
+  {
+    "command": "sketch.finish",
+    "params": {}
+  },
+  {
+    "command": "solid.extrude",
+    "params": {
+      "name": "Upper clearance",
+      "distance": "2*TabDepth+2 mm",
+      "direction": "symmetric",
+      "operation": "cut",
+      "targets": [
+        "Ribbon"
+      ]
+    }
+  },
+  {
+    "command": "sketch.create",
+    "params": {
+      "name": "Upper locating seat circle",
+      "plane": "Inclined seam"
+    }
+  },
+  {
+    "command": "sketch.circle.center",
+    "params": {
+      "center": [
+        "-LugY",
+        "100 mm"
+      ],
+      "diameter": "SeatDia"
+    }
+  },
+  {
+    "command": "sketch.solve",
+    "params": {}
+  },
+  {
+    "command": "sketch.finish",
+    "params": {}
+  },
+  {
+    "command": "solid.extrude",
+    "params": {
+      "name": "Upper locating seat",
+      "distance": "2*SeatDepth",
+      "direction": "symmetric",
+      "operation": "cut",
+      "targets": [
+        "Ribbon"
+      ]
+    }
+  },
+  {
+    "command": "sketch.create",
+    "params": {
+      "name": "Lower joint bridge outline",
+      "plane": "XZ",
+      "offset": "-HalfLane+RailReach-1 mm"
+    }
+  },
+  {
+    "command": "sketch.line",
+    "params": {
+      "points": [
+        [
+          "JointBase-TieRun",
+          "-(0 mm)"
+        ],
+        [
+          "JointBase+TieRun",
+          "-(0 mm)"
+        ],
+        [
+          "JointBase+TieRun-BaseTieH*tan(SeamAngle)",
+          "-(BaseTieH)"
+        ],
+        [
+          "JointBase-TieRun-BaseTieH*tan(SeamAngle)",
+          "-(BaseTieH)"
+        ]
+      ],
+      "closed": true,
+      "infer": false
+    }
+  },
+  {
+    "command": "sketch.solve",
+    "params": {}
+  },
+  {
+    "command": "sketch.finish",
+    "params": {}
+  },
+  {
+    "command": "solid.extrude",
+    "params": {
+      "name": "Lower joint bridge",
+      "distance": "HalfLane-RailReach+1 mm",
+      "direction": "positive",
+      "operation": "join",
+      "targets": [
+        "Ribbon"
+      ]
+    }
+  },
+  {
+    "command": "sketch.create",
+    "params": {
+      "name": "Upper return bridge outline",
+      "plane": "XZ",
+      "offset": "-HalfLane+RailReach-1 mm"
+    }
+  },
+  {
+    "command": "sketch.line",
+    "params": {
+      "points": [
+        [
+          "UpperJoint-14 mm",
+          "-(TopStart-CanDia/2/cos(UpperSlope)+(NoseX-(UpperJoint-14 mm))*tan(UpperSlope)-Divider/cos(UpperSlope))"
+        ],
+        [
+          "NoseX-6 mm",
+          "-(TopStart-CanDia/2/cos(UpperSlope)+(NoseX-(NoseX-6 mm))*tan(UpperSlope)-Divider/cos(UpperSlope))"
+        ],
+        [
+          "NoseX-6 mm",
+          "-(TopStart-CanDia/2/cos(UpperSlope)+(NoseX-(NoseX-6 mm))*tan(UpperSlope))"
+        ],
+        [
+          "UpperJoint-14 mm",
+          "-(TopStart-CanDia/2/cos(UpperSlope)+(NoseX-(UpperJoint-14 mm))*tan(UpperSlope))"
+        ]
+      ],
+      "closed": true,
+      "infer": false
+    }
+  },
+  {
+    "command": "sketch.solve",
+    "params": {}
+  },
+  {
+    "command": "sketch.finish",
+    "params": {}
+  },
+  {
+    "command": "solid.extrude",
+    "params": {
+      "name": "Upper return bridge",
+      "distance": "HalfLane-RailReach+1 mm",
+      "direction": "positive",
+      "operation": "join",
+      "targets": [
+        "Ribbon"
+      ]
+    }
+  },
+  {
+    "command": "sketch.create",
+    "params": {
+      "name": "Front foot outline",
+      "plane": "XY",
+      "offset": 0
+    }
+  },
+  {
+    "command": "sketch.line",
+    "params": {
+      "points": [
+        [
+          "FrontTie-55 mm",
+          0
+        ],
+        [
+          "FrontTie-55 mm+90 mm",
+          "-HalfLane+RailReach-4 mm"
+        ],
+        [
+          "FrontTie-55 mm+106 mm",
+          "-HalfLane+RailReach-4 mm"
+        ],
+        [
+          "FrontTie-55 mm+16 mm",
+          0
+        ]
+      ],
+      "closed": true,
+      "infer": false
+    }
+  },
+  {
+    "command": "sketch.solve",
+    "params": {}
+  },
+  {
+    "command": "sketch.finish",
+    "params": {}
+  },
+  {
+    "command": "solid.extrude",
+    "params": {
+      "name": "Front foot",
+      "distance": 6,
+      "direction": "positive",
+      "operation": "join",
+      "targets": [
+        "Ribbon"
+      ]
+    }
+  },
+  {
+    "command": "sketch.create",
+    "params": {
+      "name": "Front spreader outline",
+      "plane": "XY",
+      "offset": 89
+    }
+  },
+  {
+    "command": "sketch.line",
+    "params": {
+      "points": [
+        [
+          "FeedInset+10 mm",
+          0
+        ],
+        [
+          "FeedInset+10 mm+90 mm",
+          "-HalfLane+RailReach-4 mm"
+        ],
+        [
+          "FeedInset+10 mm+101 mm",
+          "-HalfLane+RailReach-4 mm"
+        ],
+        [
+          "FeedInset+10 mm+11 mm",
+          0
+        ]
+      ],
+      "closed": true,
+      "infer": false
+    }
+  },
+  {
+    "command": "sketch.solve",
+    "params": {}
+  },
+  {
+    "command": "sketch.finish",
+    "params": {}
+  },
+  {
+    "command": "solid.extrude",
+    "params": {
+      "name": "Front spreader",
+      "distance": 6,
+      "direction": "positive",
+      "operation": "join",
+      "targets": [
+        "Ribbon"
+      ]
+    }
+  },
+  {
+    "command": "solid.mirror",
+    "params": {
+      "name": "Symmetric half",
+      "bodies": [
+        "Ribbon"
+      ],
+      "plane": "XZ",
+      "combine": true
+    }
+  },
+  {
+    "command": "solid.split_body",
+    "params": {
+      "body": "Ribbon",
+      "plane": "Inclined seam",
+      "name": "Seam cut"
+    }
+  },
+  {
+    "command": "component.activate",
+    "params": {
+      "component": "root"
+    }
+  },
+  {
+    "command": "body.rename",
+    "params": {
+      "body": "Ribbon",
+      "name": "Turnaround"
+    }
+  },
+  {
+    "command": "body.rename",
+    "params": {
+      "body": "Ribbon (1)",
+      "name": "Front"
+    }
+  },
+  {
+    "command": "body.print_face",
+    "params": {
+      "body": "Turnaround",
+      "point": [
+        312,
+        -74.5,
+        53
+      ]
+    }
+  },
+  {
+    "command": "appearance.assign",
+    "params": {
+      "bodies": [
+        "Turnaround"
+      ],
+      "color": "#D5BA94"
+    }
+  },
+  {
+    "command": "body.print_face",
+    "params": {
+      "body": "Front",
+      "point": [
+        312,
+        -74.5,
+        53
+      ]
+    }
+  },
+  {
+    "command": "appearance.assign",
+    "params": {
+      "bodies": [
+        "Front"
+      ],
+      "color": "#EFE5D7"
+    }
+  },
+  {
+    "command": "browser.visibility",
+    "params": {
+      "items": [
+        "Upper path",
+        "Lower path"
+      ],
+      "visible": false
+    }
+  },
+  {
+    "command": "inspect.interference",
+    "params": {}
+  }
+]

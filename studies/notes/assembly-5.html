@@ -1,0 +1,26 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>v5 assembly · Ribbon</title><link rel="stylesheet" href="../lineage/style.css"></head>
+<body><header><a class="brand" href="../index.html"><b>◉</b> Ribbon</a><nav><a href="../index.html#map">Feature map</a><a href="../notes/index.html">Notebook</a><a href="../notes/skill.html">Design skill</a><a href="https://github.com/gauravmm/ribbon-can-dispenser">GitHub ↗</a></nav></header>
+<main><article><a href="index.html">Notebook</a><h1 id="ribbon-v5--internal-joint">Ribbon v5 · Internal joint</h1>
+<p>Two seam-down PLA prints. Overall width 152 mm, depth 418 mm and loaded height about 158.5 mm. Allow room for loading and removal. The side openings trim the feed bevel. Both races retain the v4 recessed web. The bottom joint fills from the floor to the underside of that web.</p>
+<h2 id="hardware-and-assembly">Hardware and assembly</h2>
+<ol type="1">
+<li>Print Front and Turnaround separately with the supplied bed orientation. Check overhangs, first-layer expansion, and the bore openings in the slicer. Use extra perimeters around the pilots for thread purchase. Inspect the inclined seam for flare and dry-fit it.</li>
+<li>Use two straight Ø2 × 12 mm metal dowels. The upper lips have Ø2.1 mm blind sockets along X, 6.5 mm deep per side at the centerline. Clean the bores to a slip fit. Avoid forcing pins into the thin lips. The pins align the upper tracks and carry shear. They do not latch the halves together.</li>
+<li>Prepare the two Ø3.4 mm front pilots for M4 × 0.7 threads. Test on scrap first. A bottoming tap can help achieve full engagement. Keep the thread axis parallel to the floor along X. The angled joint gives about 16 mm nominal engagement with 2 mm extra pilot depth.</li>
+<li>Insert both pins halfway, slide the turnaround toward the pickup along X and confirm the rolling surfaces align. From the rear underside, insert two fully threaded M4 × 30 mm ISO 7380-1 hex socket button heads without flanges or washers. The Ø4.5 mm through holes have Ø9 × 3.2 mm counterbores. The seating faces are parallel to YZ. Use a long straight 2.5 mm hex key from the rear. Alternate sides and snug gently. The two base screws provide the clamping force.</li>
+<li>Check the upper seam stays closed under load and roll a single can through both tracks before filling.</li>
+</ol>
+<p><a href="https://normtorial.com/screws/iso-7380-1/">Button-head dimensions</a> give a maximum Ø7.6 × 2.2 mm head. The recess leaves 1 mm axial allowance.</p>
+<h2 id="checks">Checks</h2>
+<p>Static SolidCraft checks used thirteen reference cans and temporary gauges for dowels, screw cores, shank clearance, rear insertion and the center window. Both seam-down STL meshes passed edge and bed checks. A sampled centered can cleared the assembled tracks within the 0.05 mm tessellation tolerance. Printed fits, joint strength and dynamic feeding remain untested.</p>
+<p>From revision5 with the revision2 source available, run the following for the default geometry.</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="ex">python3</span> build.py</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="ex">solidcraft-cli</span> run Dispenser.json <span class="at">--save</span> Dispenser.sc <span class="at">--results</span> <span class="at">--json-out</span> results.json</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="ex">python3</span> check_joint.py</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="fu">mkdir</span> <span class="at">-p</span> print</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="ex">solidcraft-cli</span> run export.json <span class="at">--in</span> Dispenser.sc</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="ex">python3</span> ../revision3/check.py</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="ex">solidcraft-cli</span> run assembled.json <span class="at">--in</span> Dispenser.sc</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a><span class="ex">python3</span> ../revision3/sweep.py .</span></code></pre></div>
+</article></main><footer><a href="../index.html">Ribbon history</a><a href="../versions/v14.html">Current design · v14</a><a href="../notes/archive.html">Study archive</a></footer></body></html>

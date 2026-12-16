@@ -394,7 +394,7 @@ def xml(case):
                 dz,
             )
 
-    if modern:
+    if modern and hasattr(p, "WebMin"):
         # The raised heel belongs to the narrow supporting lips only.
         # Keep the original v9 approximation reproducible for archived runs.
         def base_web(p, x):

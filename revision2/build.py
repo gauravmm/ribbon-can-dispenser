@@ -4,7 +4,7 @@ import json
 from pathlib import Path
 
 here = Path(__file__).resolve().parent
-a = json.loads((here.parent / "Dispenser.json").read_text())
+a = json.loads((here.parent / "revision1" / "Dispenser.json").read_text())
 b = []
 
 

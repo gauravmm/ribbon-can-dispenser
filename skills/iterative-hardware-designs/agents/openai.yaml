@@ -1,0 +1,4 @@
+interface:
+  display_name: "Iterative Hardware Designs"
+  short_description: "Improve CAD using reproducible geometry tests and simulation"
+  default_prompt: "Use $iterative-hardware-designs to plan an evidence-driven hardware iteration and evaluate its failure modes."

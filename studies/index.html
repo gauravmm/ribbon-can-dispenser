@@ -1,114 +1,12 @@
-<!doctype html>
-<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Ribbon 03 · Flat vs rounded pickup</title>
-<style>
-*{box-sizing:border-box}body{margin:0;background:#faf9f4;color:#113c41;font:17px/1.53 system-ui,sans-serif}main{max-width:1210px;margin:auto;padding:0 5vw 5em}header,nav,.row{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.8em}header{padding:22px 0}nav{gap:1.1em;font-size:.93rem}a{color:inherit;text-underline-offset:4px}section{padding:3.1em 0;border-top:1px solid #c3ceca}.grid,.hero{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.3rem}.hero{grid-template-columns:4fr 5fr;align-items:center}h1,h2,h3{font-weight:650;line-height:1.05;letter-spacing:-.045em;margin:.4em 0}h1{font-size:clamp(3rem,5.3vw,4.9rem)}h2{font-size:clamp(2rem,3.6vw,3.1rem)}h3{font-size:1.35rem}small,.k{font:700 .8rem/1.5 monospace;letter-spacing:.07em;text-transform:uppercase;color:#9d420e}p{max-width:74ch}img,video{display:block;width:100%;border-radius:12px}figure{margin:0}figcaption,aside,footer{font-size:.92rem;color:#365b5b;margin-top:.6em}
-button,select,.btn{font:bold .92rem system-ui;cursor:pointer;padding:.7rem .95rem;border:0;border-radius:6px;background:#e0e9e5;color:#113c41;max-width:100%}button:hover,button[aria-pressed=true],.btn{background:#115a5c;color:white}.btn{display:inline-block;text-decoration:none}button:disabled{opacity:.5}#stage{height:clamp(280px,49vw,535px);border-radius:12px;margin:1em 0;overflow:hidden;background:#e7ebf0 url(v6-empty.png) center/contain no-repeat}.tools{display:flex;flex-wrap:wrap;gap:.5em}table{border-collapse:collapse;width:100%;margin-top:1em;text-align:left;font-variant-numeric:tabular-nums}th,td{padding:.8em .45em;border-bottom:1px solid #c3ceca}td{width:25%;font-weight:700}td i{display:block;background:#147673;height:7px;border-radius:8px;margin:.35em 0}td:last-child i{background:#d7692b}.tag{color:#a34409}.box{background:#e8efeb;padding:1.1rem 1.35rem;border-radius:10px;margin:1.2em 0}#clips video{aspect-ratio:960/452;background:black}details{padding:.85em 0;border-top:1px solid #c3ceca}summary{cursor:pointer;font-weight:650}.files a{display:inline-block;margin-right:.9rem;margin-block:.4em}#cue{min-height:3.2em}#clips figcaption{margin-bottom:.5em}canvas{display:block}
-@media(max-width:750px){.grid,.hero{grid-template-columns:1fr}main{padding-inline:5vw}section{padding:2em 0}table{font-size:14px}nav{gap:.85em}h1{font-size:2.95rem}#cue{min-height:0}}
-</style>
-<main><header><b>100PLUS &nbsp; / &nbsp; RIBBON</b><nav><a href="#trials">Results</a><a href="#replays">Replays</a><a href="#viewer">3D</a><a href="#files">Files</a><a href="study02/index.html">Archive ↗</a></nav></header>
-<section class="hero"><div><small>Study 03 &nbsp; / &nbsp; 13-can gravity dispenser</small><h1>Keep the<br>flat pickup.</h1>
-<p>The flat stop cleared the full-rack test <b>37 times in 60</b>. The rounded seat cleared it 21 times. Both presented the next can, but the queue often stalled at the back.</p>
-<a class="btn" href="#replays">Watch the same trial twice ↓</a></div>
-<figure><img src="v6-empty.png" alt="Two-piece dispenser with open sides and inclined rear joint"><figcaption>v6 · 418 mm deep × 152 mm wide · Two printed parts</figcaption></figure></section>
-<section><small>01 &nbsp; / &nbsp; Geometry</small><h2>One change at the front stop</h2>
-<div class="grid"><figure><img src="v6-pickup.png" alt="Flat pickup floor and narrow stop"><h3>v6 · Flat floor</h3>Short flat landing and a 21.5 mm retaining lip. This is the v5 geometry with a shorter construction history.</figure>
-<figure><img src="v7-pickup.png" alt="Concave R29 seat behind the stop"><h3>v7 · R29 cradle</h3>The inner face follows the 58 mm design envelope. The largest measured can was 57.8 mm. Lip height and outer dimensions stay fixed.</figure></div>
-<p>Both versions use 3° tracks, a 30° forward seam, recessed 3 mm webs, two locating pins and two M4 × 30 button heads. Only the front print changes.</p></section>
-<section id="trials"><small>02 &nbsp; / &nbsp; Matched MuJoCo trials</small><h2>Full racks expose the difference</h2>
-<table><thead><tr><th>Completed sequences</th><th>v6 · Flat</th><th class="tag">v7 · R29</th></tr></thead>
-<tbody><tr><th>A &nbsp; Load four onto five</th><td>60 / 60<i></i></td><td>60 / 60<i></i></td></tr>
-<tr><th>B &nbsp; Remove one from thirteen</th><td>37 / 60<i style="width:61.67%"></i></td><td>21 / 60<i style="width:35%"></i></td></tr>
-<tr><th>C &nbsp; Remove two from eight</th><td>60 / 60<i></i></td><td>58 / 60<i style="width:96.67%"></i></td></tr></tbody></table>
-<aside>60 matched variations per row. The six additional nominal controls passed. All 366 primary trials used a 0.125 ms step. These are simulated outcomes under the tested assumptions.</aside>
-<div class="box"><b>What changed in B?</b> Of the same 60 inputs, 20 passed on both, 22 failed on both, 17 passed only on the flat pickup and one passed only on the cradle. That gives the flat pickup a 26.7 percentage point advantage.</div>
-<div class="grid"><div><h3>The next can arrived</h3><p>Median time to the next stable pickup was 0.595 s flat and 0.615 s rounded. Its median final centre moved from 31.47 to 32.95 mm behind the front edge. That shift may leave less room to release can 8 at the turn.</p></div><div><h3>The turn stayed loaded</h3><p>In 22 of 23 flat and 35 of 36 rounded transfer timeouts, can 8 still contacted both neighbours and the rear guide at the final frame. The rounded version also had two gap timeouts and one motion timeout in B, plus two gap timeouts in C.</p></div></div>
-<p><b>Next prototype.</b> Keep the flat landing and try a small reduction in the divider reach. Check that it releases the three-can contact without letting the upper queue drop too early. Keep the 420 mm depth limit.</p>
-</section>
-<section id="replays"><small>03 &nbsp; / &nbsp; Recorded states</small><h2>Follow cans 7, 8 and 9</h2>
-<div class="row"><select id="choice" aria-label="Matched trial">
-<option value="B-002">B-002 · Rounded seat stalls</option><option value="B-040">B-040 · Flat seat stalls</option><option value="C-019">C-019 · Gap after second pickup</option><option value="B-049">B-049 · Upper queue gap</option><option value="B-059">B-059 · Still moving</option><option value="A-000">A-000 · Healthy loading</option></select>
-<div class="tools"><button id="play">Play both</button><button id="end">Final poses</button></div></div>
-<p id="cue"></p><div id="clips" class="grid">
-<figure><figcaption id="label6"></figcaption><video controls playsinline muted preload="metadata"></video></figure>
-<figure><figcaption id="label7"></figcaption><video controls playsinline muted preload="metadata"></video></figure></div>
-<aside>Recorded 3D motion in side view at 50 fps. Both clips start at setup. Each ends when its own sequence settles or times out. The dashed line shows the joint. The side walls are hidden.</aside>
-<div class="files"><a id="deep6">Explore all 183 flat trials</a><a id="deep7">Explore all 183 rounded trials</a></div></section>
-<section id="viewer"><small>04 &nbsp; / &nbsp; SolidCraft</small><h2>Inspect the joint and pickup</h2>
-<div class="row"><div class="tools"><button id="flat" aria-pressed="true">v6 · Flat</button><button id="round" aria-pressed="false">v7 · R29</button></div><div class="tools"><button id="cans">Show cans</button><button id="front">Pickup</button><button id="back">Turn</button><button id="home">Reset</button></div></div>
-<div id="stage"></div><aside id="status">Loading assembly. Downloadable models are below.</aside></section>
-<section id="files"><small>05 &nbsp; / &nbsp; Reproduce</small><h2>Design files and evidence</h2>
-<div class="grid files"><div><h3>v6 · Flat</h3><a class="btn" href="v6.zip">SolidCraft + STLs ↓</a><a href="v6-Dispenser.glb">GLB</a><a href="v6.csv">Audit CSV</a></div><div><h3>v7 · R29</h3><a class="btn" href="v7.zip">SolidCraft + STLs ↓</a><a href="v7-Dispenser.glb">GLB</a><a href="v7.csv">Audit CSV</a></div></div>
-<p>Print one front and one rear in PLA, each seam-down. Check the first layer and local overhangs in the slicer. The joint uses two Ø2 × 12 mm alignment pins and recessed button heads installed from the rear.</p>
-<details open><summary>How a trial passes</summary><p>A starts with five lower cans and adds four, one at a time. B starts full. C starts with seven below and one above the cut. Removal instantly deactivates the front can once settled. Each step waits for the previous one to settle.</p>
-<p>Within 8 s the front centre must be within 42 mm of the edge and below 43 mm, the rows must be in order, every active can must move below 40 mm/s and the largest neighbouring surface gap must be at most 5 mm. All conditions must hold together for 0.4 s. A failed transfer leaves a can out of position. A gap timeout leaves separated neighbours. A motion timeout misses the steady hold.</p></details>
-<details><summary>Model limits and sensitivity check</summary><p>MuJoCo 4.1.0 uses rigid 3D cans, cylinder-to-rack contacts and simplified can-to-can contacts. Length stays at 140 mm. Matched variations include Ø57.4–57.8 mm, mass, effective rotational inertia, friction, tilt, entry position, skew, push and print offsets. The rack approximates the inclined seam, webs and circular openings. Liquid slosh, joint flex and hand extraction are outside this model.</p>
-<p>Doubling the arc resolution from 24 to 48 tangent facets per lip gave 19/60 full-rack passes and one nominal pass. Two primary passes changed to failures, including B-040. The direction of the comparison held. These 61 extra runs are excluded from the main counts.</p>
-<a href="v7fine-replay.html">Refined replays</a> · <a href="v7fine.csv">Refined CSV</a></details>
-<details><summary>History and geometry checks</summary><p>The standalone v6 generator cuts the centre window and reinforcement together, preserves the window end flat and drills each pair of dowel sockets together. History fell from 61 to 56 entries. All 15 bodies matched v5 in bounds, volume, area, centre of mass, face and edge counts. The R29 cut adds one feature. Both versions passed screw, driver, pin, window, print-mesh, web and centred can-path checks. No physical print has been tested.</p></details>
-<div class="files"><a href="study03.zip">Generator, tests and simulation source ↓</a><a href="inputs.json">Sample ranges</a><a href="study02/index.html">Archived study 02 and earlier reports ↗</a></div>
-</section><footer>Ribbon &nbsp; / &nbsp; 100PLUS Singapore &nbsp; / &nbsp; Study 03</footer></main>
-<script>
-const el=id=>document.getElementById(id)
-const examples={
-'B-002':['Pass','Transfer timeout','Both present can 2 in 0.63 s. With the flat pickup, can 8 descends. With the cradle, it stays at the guide and a 57.4 mm gap remains behind can 6.'],
-'B-040':['Transfer timeout','Pass','The one reversal. Only the rounded seat clears this input in the primary study. The same case stalls with the finer contact model.'],
-'C-019':['Pass','Gap timeout','After the second removal the next can is ready, but the rounded version leaves a 56.2 mm gap in the lower queue.'],
-'B-049':['Pass','Gap timeout','The rounded trial finishes with a 13.9 mm gap, above the 5 mm limit.'],
-'B-059':['Pass','Motion timeout','The rounded queue closes its gaps but fails to hold still for 0.4 s before the deadline.'],
-'A-000':['Pass','Pass','Healthy loading control. Watch four cans enter one at a time and the lower row fill on both racks.']}
-const videos=[...document.querySelectorAll('video')]
-function choose(){
-const id=el('choice').value, eg=examples[id]
-el('cue').textContent=eg[2]
-videos.forEach((v,i)=>{
- const n=6+i
- v.pause();v.poster='v'+n+'-'+id+'.jpg';v.src='v'+n+'-'+id+'.mp4'
- el('label'+n).textContent='v'+n+(i?' · R29':' · Flat')+'   /   '+eg[i]
- el('deep'+n).href='v'+n+'-replay.html#'+id
-})
-}
-el('choice').onchange=choose;choose()
-el('play').onclick=()=>videos.forEach(v=>{v.currentTime=0;v.play()})
-el('end').onclick=()=>videos.forEach(v=>{v.pause();if(v.readyState)v.currentTime=v.duration;else v.addEventListener('loadedmetadata',()=>v.currentTime=v.duration,{once:true})})
-</script>
-<script type="module">
-import * as T from './three.module.min.js'
-import {OrbitControls} from './OrbitControls.js'
-import {GLTFLoader} from './GLTFLoader.js'
-const stage=el('stage'), scene=new T.Scene(), cam=new T.PerspectiveCamera(34,1,.001,5), r=new T.WebGLRenderer({antialias:true})
-const models=await Promise.all([6,7].map(async n=>(await new GLTFLoader().loadAsync('./v'+n+'-Dispenser.glb')).scene))
-scene.background=new T.Color(0xe8edf0)
-scene.add(...models,new T.HemisphereLight(0xffffff,0xd1d9ed,1.28))
-for(const [x,y,z,k] of [[-3,5,2,1.65],[2,3,-4,1.3],[4,1,3,.6]]){
- const l=new T.DirectionalLight(0xffffff,k);l.position.set(x,y,z);scene.add(l)}
-r.setPixelRatio(Math.min(devicePixelRatio,2));stage.append(r.domElement)
-const ctrl=new OrbitControls(cam,r.domElement)
-ctrl.minDistance=.035;ctrl.maxDistance=2
-function render(){r.render(scene,cam)}
-ctrl.addEventListener('change',render)
-let mode=0,loaded=false
-function switchTo(i){
- models.forEach((model,k)=>{model.visible=i===k;el(k?'round':'flat').setAttribute('aria-pressed',String(i===k))})
- render()
-}
-function show(v){
- loaded=v
- models.forEach(m=>m.traverse(o=>{if(o.isMesh&&/can/i.test(o.name))o.visible=v}))
- el('cans').textContent=v?'Hide cans':'Show cans';render()
-}
-function pose(i){
- mode=i
- ctrl.target.set(...[[.209,.073,0],[.025,.014,-.065],[.362,.073,0]][i])
- cam.position.copy(ctrl.target).add(new T.Vector3(...[[-.43,.32,.55],[-.018,.037,.115],[.22,.30,.26]][i]).multiplyScalar(Math.max(1,1.46/cam.aspect)))
- ctrl.update();render()
-}
-function resize(){cam.aspect=stage.clientWidth/stage.clientHeight;cam.updateProjectionMatrix();r.setSize(stage.clientWidth,stage.clientHeight);pose(mode)}
-switchTo(0);show(false);resize();new ResizeObserver(resize).observe(stage)
-el('flat').onclick=()=>switchTo(0);el('round').onclick=()=>switchTo(1)
-el('cans').onclick=()=>show(!loaded)
-el('front').onclick=()=>{show(false);pose(1)}
-el('back').onclick=()=>{show(false);pose(2)}
-el('home').onclick=()=>{show(false);pose(0)}
-el('status').textContent='Drag to orbit and scroll to zoom. Choose Pickup, then switch between designs to compare at the same scale.'
-</script></html>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dispenser design history · Ribbon</title><link rel="stylesheet" href="lineage/style.css"></head>
+<body><header><a class="brand" href="index.html"><b>◉</b> Ribbon</a><nav><a href="index.html#map">Feature map</a><a href="notes/index.html">Notebook</a><a href="notes/skill.html">Design skill</a><a href="https://github.com/gauravmm/ribbon-can-dispenser">GitHub ↗</a></nav></header>
+<main>
+<div class="hero"><div><small>Gravity feed &nbsp; / &nbsp; 13 cans &nbsp; / &nbsp; v14</small>
+<h1>Ribbon can dispenser</h1><p>Two printed parts guide cans down a pair of sloping tracks. Explore how the design reached <strong>597 passes in 600 fresh simulations</strong> and where it still jams.</p>
+<div class="buttons"><a class="btn" href="notes/skill.html">Read the design skill ↗</a><a class="btn secondary" href="search/v14.zip">Get v14 CAD + STL</a></div></div>
+<figure><video controls playsinline preload="none" poster="lineage/media/successful-v14.jpg" aria-label="Three successful v14 simulations. Four cans load, then separate trials show one and two pickups. Seed 720102." src="lineage/media/successful-v14.mp4"></video><figcaption>Three successful v14 simulations. Four cans load, then separate trials show one and two pickups. Seed 720102. <a href="lineage/media/successful-v14.mp4">MP4</a></figcaption></figure></div>
+<section id="map"><h2>How the features evolved</h2><p>Follow the green path down to the current design. Orange branches show alternatives and why they were dropped or partly reused. Select any step for a perspective replay.</p><div class="flow"><div class="row"><a class="node " href="versions/v1.html"><strong>v1 · Bridge and butt joint</strong><span>Seven printed parts. The low stop let a can climb out.</span></a><a class="node branch" href="versions/v1.html"><strong>v1 · Taller stop alone</strong><span>A virtual 111 mm wall still wedged in cycle 002. Dropped as a standalone fix.</span></a></div><div class="row"><a class="node " href="versions/v2.html"><strong>v2 · Keys and a 118 mm stop</strong><span>Loading recovered. Only 30/60 single pickups passed.</span></a></div><div class="row"><a class="node " href="versions/v3.html"><strong>v3 · Forward seam</strong><span>Two prints. Keep 58.4 mm of track before the divider tip.</span></a><a class="node branch" href="versions/v3.html"><strong>v3 · Rear seam</strong><span>Shorter print, only 18.8 mm before the tip. Set aside.</span></a></div><div class="row"><a class="node " href="versions/v4.html"><strong>v4 · Recessed webs</strong><span>Tie the rails together below the contact surface.</span></a></div><div class="row"><a class="node " href="versions/v5.html"><strong>v5 · Internal joint</strong><span>Replace projecting tabs with pins and screws. Width fell to 152 mm.</span></a></div><div class="row"><a class="node " href="versions/v6.html"><strong>v6 · Flat seat</strong><span>37/60 full-rack pickups. Retained for the slope trials.</span></a><a class="node branch" href="versions/v7.html"><strong>v7 · Rounded seat</strong><span>21/60 full-rack pickups. Dropped after the matched comparison.</span></a></div><div class="row"><a class="node " href="versions/v8.html"><strong>v8 · Split slopes</strong><span>Speed the lower queue and ease pressure above. The heel still caught cans.</span></a></div><div class="row"><a class="node " href="versions/v9.html"><strong>v9 · Steep heel</strong><span>120/120 single pickups. Prefer the simpler return.</span></a><a class="node branch" href="versions/v10.html"><strong>v10 · Guide and longer divider</strong><span>Same total as v9. Drop the bar after new load stalls. Reuse the divider in v12.</span></a></div><div class="row"><a class="node " href="versions/v9c.html"><strong>v9 closed · Close the side openings</strong><span>One additional load cleared. Skew persisted, so move guidance upstream.</span></a></div><div class="row"><a class="node " href="versions/v11.html"><strong>v11 · Guide the entrance</strong><span>Bevels and cheeks clear six old failures. Eleven new stalls appear.</span></a><a class="node branch" href="versions/v11.html"><strong>v11 · Large bevel and 13° heel</strong><span>Reject the combination. Keep the entrance concept and restore the 11.5° heel.</span></a></div><div class="row"><a class="node " href="versions/v12.html"><strong>v12 · Combine guide and longer divider</strong><span>120/120 loads. A tight crest and the pickup brace caused new catches.</span></a></div><div class="row"><a class="node " href="versions/v13.html"><strong>v13 · Clear the pickup brace</strong><span>359/360 original cases. Seven fresh failures point to the seam and sill.</span></a><a class="node branch" href="versions/v13.html"><strong>v13 · Single changes</strong><span>Lead-in alone 43/50. Wall recess alone 44/50. Combine both in the next screen.</span></a></div><div class="row"><a class="node last" href="versions/v14.html"><strong>v14 · Combine the fixes</strong><span>Deeper lead-in and recess reached 48/50. An earlier bevel then helped reach 597/600 on fresh inputs.</span></a></div></div></section>
+<section><h2>Where the cans stopped</h2><div class="clips"><figure><video controls playsinline preload="none" poster="lineage/media/v13.jpg" aria-label="v13 · A skewed can meets both edges of the rear sill." src="lineage/media/v13.mp4"></video><figcaption>v13 · A skewed can meets both edges of the rear sill. <a href="lineage/media/v13.mp4">MP4</a></figcaption></figure><figure><video controls playsinline preload="none" poster="lineage/media/v14.jpg" aria-label="v14 · A remaining loading failure at the entrance." src="lineage/media/v14.mp4"></video><figcaption>v14 · A remaining loading failure at the entrance. <a href="lineage/media/v14.mp4">MP4</a></figcaption></figure></div></section>
+<section id="results"><h2>Performance by version</h2><p>The original tests load four cans onto five, remove one from thirteen or remove two from eight. Early versions used one sample of 60 per task. From v8 onward the comparison uses two samples. Controls and targeted stress cases are separate.</p><div class="scroll"><table><thead><tr><th>Original samples</th><th>Load</th><th>One</th><th>Two</th><th>Total</th></tr></thead><tbody><tr><td><a href="versions/v1.html">v1 · Seven-piece frame</a></td><td>56/60</td><td>22/60</td><td>34/60</td><td>112/180</td></tr><tr><td><a href="versions/v2.html">v2 · Keyed return</a></td><td>60/60</td><td>30/60</td><td>60/60</td><td>150/180</td></tr><tr><td><a href="versions/v3.html">v3 · Two prints, two seam angles</a></td><td colspan="4">Retrospective replay only</td></tr><tr><td><a href="versions/v4.html">v4 · Recessed webs</a></td><td colspan="4">Retrospective replay only</td></tr><tr><td><a href="versions/v5.html">v5 · Internal joint</a></td><td colspan="4">Retrospective replay only</td></tr><tr><td><a href="versions/v6.html">v6 · Flat pickup</a></td><td>60/60</td><td>37/60</td><td>60/60</td><td>157/180</td></tr><tr><td><a href="versions/v7.html">v7 · Radiused pickup</a></td><td>60/60</td><td>21/60</td><td>58/60</td><td>139/180</td></tr><tr><td><a href="versions/v8.html">v8 · Split slopes</a></td><td>116/120</td><td>103/120</td><td>119/120</td><td>338/360</td></tr><tr><td><a href="versions/v9.html">v9 · Steep heel</a></td><td>115/120</td><td>120/120</td><td>118/120</td><td>353/360</td></tr><tr><td><a href="versions/v9c.html">v9 closed · Closed turnaround</a></td><td>116/120</td><td>120/120</td><td>118/120</td><td>354/360</td></tr><tr><td><a href="versions/v10.html">v10 · Rear guide</a></td><td>114/120</td><td>119/120</td><td>120/120</td><td>353/360</td></tr><tr><td><a href="versions/v11.html">v11 · First entrance bevel</a></td><td>116/120</td><td>118/120</td><td>115/120</td><td>349/360</td></tr><tr><td><a href="versions/v12.html">v12 · Smaller bevel</a></td><td>120/120</td><td>117/120</td><td>120/120</td><td>357/360</td></tr><tr><td><a href="versions/v13.html">v13 · Pickup clearance</a></td><td>119/120</td><td>120/120</td><td>120/120</td><td>359/360</td></tr><tr><td><a href="versions/v14.html">v14 · Guided entry and relieved return</a></td><td>120/120</td><td>120/120</td><td>120/120</td><td>360/360</td></tr><tr class="end"><td>v14 · fresh validation</td><td>197/200</td><td>200/200</td><td>200/200</td><td>597/600</td></tr></tbody></table></div><p>All three failures in the final validation were loads. The observed 99.5% applies to this equal mix of simulated tasks. A physical prototype still needs friction, fit and shelf clearance checks.</p></section>
+<div class="buttons"><a class="btn" href="notes/index.html">Explore the notebook</a><a href="notes/acceptance.html">Tests and seeded evals</a><a href="search/trials.csv">9,043 trial records</a></div></main><footer><a href="index.html">Ribbon history</a><a href="versions/v14.html">Current design · v14</a><a href="notes/archive.html">Study archive</a></footer></body></html>

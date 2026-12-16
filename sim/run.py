@@ -312,7 +312,7 @@ def worker(pair):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--cad", type=Path, default=ROOT / "ribbon.json")
+    parser.add_argument("--cad", type=Path, default=ROOT / "ribbon1.json")
     parser.add_argument("--config", type=Path, default=ROOT / "cases.json")
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument(

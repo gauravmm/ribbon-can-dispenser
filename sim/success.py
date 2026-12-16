@@ -16,7 +16,7 @@ def main():
     dest = ROOT.parent / "studies/lineage/media"
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("work", type=Path)
-    parser.add_argument("--revision", type=int, choices=(14, 15), default=15)
+    parser.add_argument("--revision", type=int, choices=(14, 15, 17), default=17)
     args = parser.parse_args()
     revision = args.revision
     work = args.work.resolve()
@@ -26,8 +26,9 @@ def main():
         "Remove one from thirteen",
         "Remove two from eight",
     ]
+    seed, index = (720104, 0) if revision == 17 else (720102, 1)
     for profile, label in zip("ABC", labels, strict=True):
-        case = sample(720102, profile, 1)
+        case = sample(seed, profile, index)
         folder = work / case["id"]
         result = worker((case | {"cad": cad}, folder))
         assert result["status"] == "pass"
@@ -42,7 +43,7 @@ def main():
             "-i",
             video,
             "-vf",
-            f"pad=1024:550:0:68:color=0x103b40,drawtext=fontfile=/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf:text='v{revision}   /   {profile}-001     {label}':x=24:y=20:fontsize=23:fontcolor=white,drawtext=fontfile=/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf:text='PASS':x=w-100:y=22:fontsize=20:fontcolor=0x9cedcb",
+            f"pad=1024:550:0:68:color=0x103b40,drawtext=fontfile=/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf:text='v{revision}   /   {case['id']}     {label}':x=24:y=20:fontsize=23:fontcolor=white,drawtext=fontfile=/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf:text='PASS':x=w-100:y=22:fontsize=20:fontcolor=0x9cedcb",
             "-threads",
             "3",
             "-crf",

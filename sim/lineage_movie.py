@@ -36,6 +36,8 @@ def render(job):
         "14": 4.8,
         "14b": 3,
         "15": 4.8,
+        "16": 0.5,
+        "17": 0.5,
     }.get(tag, 0)
     end = min(
         h.times[-1],
@@ -121,6 +123,19 @@ def render(job):
             camera.azimuth = 95 + orbit * 27 if x > 0.21 else 85 - orbit * 27
             camera.elevation = -9 - orbit * (43 if result["z"] > 95 else 19)
             camera.distance = 0.57 - 0.124 * orbit
+            if tag in ("16", "17"):
+                # Follow the sixth can into the stall, then move overhead
+                # to show its yaw relative to the two receiving rails.
+                camera.lookat[:] = [
+                    max(0.13, min(x, data.xpos[i + 1, 0]))
+                    if h.active[idx, i]
+                    else 0.13,
+                    0,
+                    0.12,
+                ]
+                camera.azimuth = 76 + 32 * orbit
+                camera.elevation = -12 - 57 * orbit
+                camera.distance = 0.52 - 0.14 * orbit
             renderer.update_scene(data, camera=camera)
             renderer.scene.flags[mj.mjtRndFlag.mjRND_SHADOW] = 0
             img = Image.fromarray(renderer.render())

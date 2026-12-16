@@ -2,14 +2,13 @@ PYTHON ?= $(if $(wildcard sim/.venv312/bin/python),sim/.venv312/bin/python,pytho
 .PHONY: test
 test:
 	$(PYTHON) -m unittest discover -s sim -v
-	$(PYTHON) -m unittest revision15.test_square_steps revision16.test_close_faces revision16.test_screw_gauges -v
+	$(PYTHON) -m unittest revision15.test_square_steps revision16.test_close_faces revision16.test_entrance revision16.test_screw_gauges -v
 
 .PHONY: acceptance evals
 EVAL_DIR ?= $(shell mktemp -d /tmp/ribbon-eval.XXXXXXXX)
 evals:
 	@set -e; out="$(EVAL_DIR)"; echo "Saving runs in $$out"; \
-	OPENBLAS_NUM_THREADS=1 $(PYTHON) sim/accept.py "$$out" --revision 15; \
-	$(PYTHON) sim/compare15.py "$$out"; \
+	OPENBLAS_NUM_THREADS=1 $(PYTHON) sim/campaign17.py "$$out"; \
 	OPENBLAS_NUM_THREADS=1 $(PYTHON) sim/witnesses.py "$$out/history"
 acceptance: test evals
 

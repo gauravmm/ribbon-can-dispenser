@@ -33,12 +33,12 @@ def close(value, target):
     assert abs(value - target) < 0.03, (value, target)
 
 
-def rear_skin(mesh):
-    # Both 0.9 mm relief bands must stay behind the outside surface.
+def rear_skin(mesh, depth=0.9):
+    # Both relief bands must stay behind the outside surface.
     # Include the rolled lower corner and the rounded upper crown.
     rays = Rays(mesh[mesh[:, :, 0].max(axis=1) > 410], 0)
     for side in (-1, 1):
-        for offset in (0.12, 0.45, 0.78):
+        for offset in (0.12, 0.45, 0.78, depth * 0.95):
             for z in np.arange(32.125, 130, 0.25):
                 expected = 418.0
                 if z < 50:
@@ -96,6 +96,11 @@ def lower_span(mesh, p):
 
 
 def measure(front, back, p):
+    sill = (
+        (p["TopStart"] - 29 / np.cos(p["UpperSlope"]))
+        if p.get("FlushSill")
+        else p["SillTop"]
+    )
     fx, bx = Rays(front, 0), Rays(back, 0)
     fy, by = Rays(front, 1), Rays(back, 1)
     fz, bz = Rays(front, 2), Rays(back, 2)
@@ -129,11 +134,11 @@ def measure(front, back, p):
             (fy, 65, 115, 4.5),
             (fy, 150, 115, 3.1),
             (fy, 308, 61, 3.1),
-            (by, 325, 61, 3.1),
-            (by, 360, 60, 3.1),
-            (by, 400, 60, 3.1),
-            (by, 360, 92, 4),
-            (by, 360, 100, 3.1),
+            (by, 325, 61, 4 - p["ReturnRelief"]),
+            (by, 360, 60, 4 - p["ReturnRelief"]),
+            (by, 400, 60, 4 - p["ReturnRelief"]),
+            (by, 360, sill - 0.1, 4),
+            (by, 360, sill + 0.1, 4 - p["FeedRelief"]),
             (by, 360, 115, 3.1),
         ]:
             hits = np.sort(side * ray(x, h))
@@ -141,17 +146,29 @@ def measure(front, back, p):
             close(hits[-1] - hits[-2], thickness)
 
 
-def relief_report(front, back):
+def relief_report(front, back, p):
     # Find planar facets spanning the nominal wall to the pocket bottom.
     # A face covering the full cut depth at a fixed x or z is a square step.
     # Report current geometry without requiring square edges in future.
     for name, mesh, axis, coordinate, left, right, depth in [
         ("pickup", front, 0, 128, 15, 34.5, 0.4),
         ("joint brace", front, 2, 87.5, 275, 295, 0.9),
-        ("closed turn", back, 2, 87.5, 320, 414, 0.9),
-        ("sill", back, 2, 96, 312, 414, 0.9),
+        ("closed turn", back, 2, 87.5, 320, 414, p["ReturnRelief"]),
+        (
+            "sill",
+            back,
+            2,
+            p["TopStart"] - 29 / np.cos(p["UpperSlope"])
+            if p.get("FlushSill")
+            else p["SillTop"],
+            p["NoseX"] if p.get("FlushSill") else 312,
+            414,
+            p["FeedRelief"],
+        ),
         ("upper wall", front, 0, 80, 104, 130, 0.9),
     ]:
+        if not depth:
+            continue
         for sign in [-1, 1]:
             mid = mesh[:, :, 2 - axis].mean(axis=1)
             band = sign * mesh[:, :, 1]
@@ -178,9 +195,9 @@ if __name__ == "__main__":
     snapshot = here.parent / "sim" / (here.name.replace("revision", "ribbon") + ".json")
     params = json.loads(snapshot.read_text())["params"]
     back = triangles("Turnaround.stl")
-    rear_skin(back)
+    rear_skin(back, max(params["FeedRelief"], params["ReturnRelief"]))
     lower_span(back, params)
     front = triangles("Front.stl")
     measure(front, back, params)
-    relief_report(front, back)
+    relief_report(front, back, params)
     print("Rear skin, sidewalls, tap passages, screw seats and dowel sockets OK")

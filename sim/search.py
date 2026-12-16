@@ -46,6 +46,18 @@ def design(g, exact=True):
         p.update(ReturnRelief=g[13], SillTop=g[14])
     if len(g) > 15:
         p["StopExtra"] = g[15]
+    if len(g) > 18:
+        p["UpperLead"] = g[18]
+    if len(g) > 17:
+        p["FlushSill"] = g[17]
+    if len(g) > 16 and g[16] != 2.25:
+        p["UpperSlope"] = math.radians(g[16])
+        p["TopStart"] = (
+            p["BaseRise"]
+            + p["CanDia"]
+            + 6 * p["CanDia"] * math.sin(p["LowerSlope"])
+            + (p["Divider"] + p["CanDia"] / 2) / math.cos(p["UpperSlope"])
+        )
     x = cad["positions"][6][0]
     z = (
         p["RampZ"]
@@ -56,7 +68,16 @@ def design(g, exact=True):
     cad["positions"][6][2] = z
     for i in range(6):
         cad["positions"][7 + i][0] = nose - i * 58 * math.cos(p["UpperSlope"])
-    if exact and len(g) >= 12 and (nose, heel) == (353, 11.5):
+        if len(g) > 16:
+            cad["positions"][7 + i][2] = p["TopStart"] + i * 58 * math.sin(
+                p["UpperSlope"]
+            )
+    if (
+        exact
+        and len(g) >= 12
+        and (len(g) <= 16 or g[16] == 2.25)
+        and (nose, heel) == (353, 11.5)
+    ):
         # Reuse the exact SolidCraft station coordinates, including sub-picometre
         # rounding. Tiny changes can diverge after repeated contact events.
         cad["positions"] = json.loads((ROOT / "ribbon12.json").read_text())["positions"]

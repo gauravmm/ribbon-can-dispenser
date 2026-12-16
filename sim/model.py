@@ -195,7 +195,47 @@ def xml(case):
             upper(p, high),
             p.Divider,
         )
-        rail("nose", high, upper(p, high) + dz, nx, upper(p, nx) + dz, p.Divider)
+        nose_start = high
+        depth = getattr(p, "UpperLead", 0)
+        if depth:
+            # The shaved receiving edge intersects the inclined split
+            # slightly downstream of the original rail surface.
+            run = 16
+            slope = depth / run - tan(p.UpperSlope)
+            start_lead = high + depth * tan(p.SeamAngle) / (
+                1 + slope * tan(p.SeamAngle)
+            )
+            nose_start = high + run
+            # Keep the original divider underside. Trim only the top face.
+            thickness = p.Divider / cos(p.UpperSlope)
+            bottom = high + thickness * tan(p.SeamAngle) / (
+                1 - tan(p.UpperSlope) * tan(p.SeamAngle)
+            )
+            profile = [
+                (start_lead, upper(p, high) - depth + (start_lead - high) * slope),
+                (nose_start, upper(p, nose_start)),
+                (
+                    nose_start - p.Divider * sin(p.UpperSlope),
+                    upper(p, nose_start) - p.Divider * cos(p.UpperSlope),
+                ),
+                (bottom, upper(p, bottom) - thickness),
+            ]
+            vertices = " ".join(
+                mm(x, y + offset, z + dz)
+                for x, z in profile
+                for offset in (-p.RailReach / 2, p.RailReach / 2)
+            )
+            name = f"upperLead_{side}"
+            assets.append(f'<mesh name="{name}" vertex="{vertices}"/>')
+            out.append(f'<geom name="{name}" type="mesh" mesh="{name}"/>')
+        rail(
+            "nose",
+            nose_start,
+            upper(p, nose_start) + dz,
+            nx,
+            upper(p, nx) + dz,
+            p.Divider,
+        )
         if getattr(p, "EntryRise", 0):
             # A tapered bevel on the lip. If one rim drifts outward it rides
             # up the bevel instead of running into a vertical obstruction.
@@ -246,6 +286,32 @@ def xml(case):
             out.append(
                 f'<geom name="tip_{side}" type="cylinder" size="{mm(p.Divider / 2, p.RailReach / 2)}" pos="{mm(nx, y, nz)}" euler="{pi / 2} 0 0"/>'
             )
+
+        def wedge(name, points, shift):
+            relief = getattr(p, "BraceRelief", 0) if name.startswith("seam") else 0
+            if name.startswith("frontBrace"):
+                relief = getattr(p, "PickupRelief", 0)
+            if (
+                name.startswith("end")
+                or name.startswith("seam")
+                and name.endswith("_1")
+            ):
+                relief = getattr(p, "ReturnRelief", relief)
+            thickness = p.SideWall - relief
+            points = np.array(points)
+            center = points.mean(0)
+            if side == -1:
+                vertices = " ".join(
+                    mm(x, t, z)
+                    for t in (-thickness / 2, thickness / 2)
+                    for x, z in points - center
+                )
+                assets.append(f'<mesh name="{name}" vertex="{vertices}"/>')
+            cy = side * (half + relief + thickness / 2)
+            out.append(
+                f'<geom name="{name}_{side}" type="mesh" mesh="{name}" pos="{mm(center[0], cy, center[1] + shift)}"/>'
+            )
+
         # End guidance at the two bands and braces. Window edges are simplified.
         for label, x, u, shift in [
             ("front", 0, split, 0),
@@ -305,6 +371,42 @@ def xml(case):
                         assets.append(f'<mesh name="{name}" vertex="{vertices}"/>')
                         out.append(f'<geom name="{name}" type="mesh" mesh="{name}"/>')
                     x = 80
+                if getattr(p, "FlushSill", 0):
+                    # Recessed wall backs a local ledge up to the running
+                    # surface. Split the non-convex profile at every break.
+                    if label == "front":
+                        u = high
+                    else:
+                        x = high
+                    box(
+                        label + "top",
+                        (x + u) / 2,
+                        (hi + p.GuideTop) / 2 + shift,
+                        u - x,
+                        p.GuideTop - hi,
+                        web=True,
+                        relief=relief,
+                    )
+
+                    def ledge(t):
+                        f = min(
+                            (t - p.EntryStart) / (p.EntryCrest - p.EntryStart),
+                            (p.EntryEnd - t) / (p.EntryEnd - p.EntryCrest),
+                        )
+                        return upper(p, min(t, p.NoseX)) + p.EntryRise * max(0, f)
+
+                    intervals = [
+                        x,
+                        *(k for k in (p.EntryCrest, p.EntryEnd, p.NoseX) if x < k < u),
+                        u,
+                    ]
+                    for j, (a0, a1) in enumerate(itertools.pairwise(intervals)):
+                        wedge(
+                            f"{label}sill{j}",
+                            [(a0, hi), (a1, hi), (a1, ledge(a1)), (a0, ledge(a0))],
+                            shift,
+                        )
+                    continue
                 sill = getattr(p, "SillTop", 104) if label == "back" else 104
                 box(
                     label + "sill",
@@ -360,31 +462,6 @@ def xml(case):
                 )
 
         # Subdivide each inward semicircle into convex trapezoids, split at the seam.
-        def wedge(name, points, shift):
-            relief = getattr(p, "BraceRelief", 0) if name.startswith("seam") else 0
-            if name.startswith("frontBrace"):
-                relief = getattr(p, "PickupRelief", 0)
-            if (
-                name.startswith("end")
-                or name.startswith("seam")
-                and name.endswith("_1")
-            ):
-                relief = getattr(p, "ReturnRelief", relief)
-            thickness = p.SideWall - relief
-            points = np.array(points)
-            center = points.mean(0)
-            if side == -1:
-                vertices = " ".join(
-                    mm(x, t, z)
-                    for t in (-thickness / 2, thickness / 2)
-                    for x, z in points - center
-                )
-                assets.append(f'<mesh name="{name}" vertex="{vertices}"/>')
-            cy = side * (half + relief + thickness / 2)
-            out.append(
-                f'<geom name="{name}_{side}" type="mesh" mesh="{name}" pos="{mm(center[0], cy, center[1] + shift)}"/>'
-            )
-
         R = p.BraceRadius
         for j in range(16):
             t0 = pi * (j / 16 - 0.5)

@@ -22,6 +22,7 @@ def inspect_band(front, xs, depth, profile, label):
         for side in (-1, 1):
             for offset in (0.01, depth / 2, depth - 0.01):
                 hits = height(x, side * (72 + offset))
+                assert len(hits), (label, x, offset, "missing support")
                 error = abs(hits[-1] - crest)
                 assert error < 0.03, (label, x, offset, crest, hits)
                 worst = max(worst, error)
@@ -56,23 +57,75 @@ def lip(stops):
         print(name, "6 mm body and rounded crown OK")
 
 
-def guide(front):
-    def crest(x):
-        rail = 106.38124533 - (x - 38) * np.tan(np.deg2rad(2.25))
-        return rail + 1.2 * min((x - 52) / 42, (121 - x) / 27)
+def guide(front, p):
+    # Derive the profile independently of the CAD’s relief sketch and GuidePeak.
+    a, b, c = p["EntryStart"], p["EntryCrest"], p["EntryEnd"]
 
-    inspect_band(
-        front, np.r_[np.linspace(80.01, 110.49, 123), 94], 0.9, crest, "loading guide"
-    )
+    def crest(x):
+        rail = p["FeedLipZ"] - (x - p["FeedCutoff"]) * np.tan(p["UpperSlope"])
+        rise = p["EntryRise"] * max(0, min((x - a) / (b - a), (c - x) / (c - b)))
+        return rail + rise if p.get("FlushSill") else max(104, rail + rise)
+
+    xs = np.linspace(80.01, c + 1, 169)
+    if b > 80:
+        xs = np.append(xs, b)
+    inspect_band(front, xs, p["FeedRelief"], crest, "loading guide")
+
+    # The wall crest alone cannot detect a bevel that is too wide or narrow.
+    local = front[(front[:, :, 0].min(1) <= c) & (front[:, :, 0].max(1) >= 80)]
+    top = Rays(local, 2)
+    for x in np.r_[np.linspace(80.01, c, 33), max(80.01, b)]:
+        rail = p["FeedLipZ"] - (x - p["FeedCutoff"]) * np.tan(p["UpperSlope"])
+        for f in (0.05, 0.4, 0.85, 1.1):
+            target = rail + p["EntryRise"] * max(
+                0, min((x - a) / (b - a), (c - x) / (c - b)) - f
+            )
+            for side in (-1, 1):
+                hits = top(x, side * (72 - f * p["EntryInset"]))
+                assert len(hits) and abs(hits[-1] - target) < 0.025, (
+                    "entrance bevel",
+                    x,
+                    side,
+                    f,
+                    target,
+                    hits,
+                )
+
+
+def flush_sill(parts, p):
+    # The inclined joint crosses the side wall. Probe the assembled union.
+    mesh = np.concatenate(list(parts.values()))
+    nose = p["NoseX"]
+    end = p["RackDepth"] - p["EndWall"]
+
+    def profile(x):
+        return (
+            p["TopStart"]
+            - p["CanDia"] / 2 / np.cos(p["UpperSlope"])
+            + max(0, nose - x) * np.tan(p["UpperSlope"])
+        )
+
+    xs = np.r_[
+        np.arange(p["EntryEnd"] + 0.01, end, 1),
+        nose - 0.05,
+        nose,
+        nose + 0.05,
+        end - 0.05,
+    ]
+    inspect_band(mesh, xs, p["FeedRelief"], profile, "flush upper sill")
 
 
 if __name__ == "__main__":
     parts = {n: triangles(n + ".stl") for n in ("Front", "Turnaround")}
     lip({n: triangles(n + ".stl") for n in ("StopLeft", "StopRight")})
-    guide(parts["Front"])
+    here = Path.cwd()
+    snapshot = here.parent / "sim" / (here.name.replace("revision", "ribbon") + ".json")
+    p = json.loads(snapshot.read_text())["params"]
+    guide(parts["Front"], p)
+    if p.get("FlushSill"):
+        flush_sill(parts, p)
     # Reuse the v15 gauges only while the fastener datums stay fixed.
     base = Path(__file__).resolve().parents[1]
-    p = json.loads((Path.cwd().parent / "sim/ribbon16.json").read_text())["params"]
     old = json.loads((base / "sim/ribbon15.json").read_text())["params"]
     assert all(p[k] == old[k] for k in ("SeatX", "BoltY", "BoltZ"))
     print("M4 seats", check(parts))

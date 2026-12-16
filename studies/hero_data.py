@@ -1,6 +1,8 @@
-"""Rebuild the v15 WebGL replay using the Python environment in sim/."""
+"""Rebuild the v17 WebGL replay using the Python environment in sim/."""
 
+import hashlib
 import json
+import subprocess
 import sys
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -15,16 +17,44 @@ from accept import sample
 from run import worker
 
 
-def mesh(name, angle, filename):
-    """Undo print orientation, preserving the actual v15 rail and joint details."""
-    path = ROOT / "revision15/print" / (name + ".stl")
-    triangles = np.fromfile(path, dtype="3f4,(3,3)f4,u2", offset=84)["f1"]
-    c, s = np.cos(np.radians(angle)), np.sin(np.radians(angle))
-    xyz = triangles.reshape(-1, 3).astype(float) @ [[c, 0, s], [0, 1, 0], [-s, 0, c]]
-    xyz[:, 0] += -xyz[:, 0].min() if name == "Front" else 418 - xyz[:, 0].max()
-    xyz[:, 2] -= xyz[:, 2].min()
-    np.testing.assert_allclose(np.ptp(xyz, axis=0)[1:], [152, 130], atol=0.001)
+def export_assembly(work, cad):
+    """Export the assembled parts directly so their mating datums stay aligned."""
+    source = ROOT / "revision17/Dispenser.sc"
+    assert hashlib.sha256(source.read_bytes()).hexdigest() == cad["sha256"]
+    script = json.loads((ROOT / "revision16/assembled.json").read_text())
+    # Avoid tens of thousands of subpixel triangles around the two small bores.
+    for export in script:
+        if export["params"]["path"].startswith("Stop"):
+            export["params"]["quality"] = "standard"
+    target = work / "assembly.json"
+    target.write_text(json.dumps(script))
+    subprocess.run(
+        ["solidcraft-cli", "run", target, "--in", source, "--quiet"],
+        cwd=work,
+        check=True,
+    )
 
+    def part(name):
+        stl = np.fromfile(work / (name + ".stl"), dtype="3f4,(3,3)f4,u2", offset=84)
+        return stl["f1"].reshape(-1, 3).astype(float)
+
+    front, rear = part("Front"), part("Turnaround")
+    for side, name in [(-1, "StopLeft"), (1, "StopRight")]:
+        stop = part(name)
+        np.testing.assert_allclose(np.ptp(stop, axis=0), [6, 12, 23.5], atol=0.001)
+        np.testing.assert_allclose(
+            np.min(stop * [1, side, 1], axis=0), [-2, 60, 2], atol=0.001
+        )
+        # Keep both independent stop meshes in the existing dispenser layer.
+        front = np.vstack((front, stop))
+    np.testing.assert_allclose(
+        np.ptp(np.vstack((front, rear)), axis=0), [420, 152, 130], atol=0.001
+    )
+    mesh(front, "front.bin")
+    mesh(rear, "turn.bin")
+
+
+def mesh(xyz, filename):
     # First uint16 is vertex count, then packed XYZ, then triangle indices.
     packed = np.rint((xyz + 80) * 125)
     assert packed.min() >= 0 and packed.max() <= 65535
@@ -36,7 +66,7 @@ def mesh(name, angle, filename):
     faces = indices.reshape(-1, 3)[keep]
     data = np.concatenate(([len(vertices)], vertices.ravel(), faces.ravel()))
     (DEST / filename).write_bytes(data.astype("<u2").tobytes())
-    print(name, len(vertices), "vertices,", len(faces), "faces")
+    print(filename, len(vertices), "vertices,", len(faces), "faces")
 
 
 def clip(case, cad, folder):
@@ -74,13 +104,22 @@ def clip(case, cad, folder):
 
 def main():
     DEST.mkdir(exist_ok=True)
-    mesh("Front", 120, "front.bin")
-    mesh("Turnaround", -60, "turn.bin")
-    cad = json.loads((ROOT / "sim/ribbon15.json").read_text())
+    cad = json.loads((ROOT / "sim/ribbon17.json").read_text())
     with TemporaryDirectory() as tmp:
-        clips = [clip(sample(720102, p, 1), cad, Path(tmp) / p) for p in "ABC"]
+        export_assembly(Path(tmp), cad)
+        clips = [clip(sample(720104, p, 0), cad, Path(tmp) / p) for p in "ABC"]
     (DEST / "motion.json").write_text(
-        json.dumps({"fps": FPS, "clips": clips}, separators=(",", ":"), allow_nan=False)
+        json.dumps(
+            {
+                "revision": 17,
+                "seed": 720104,
+                "snapshot": cad["sha256"],
+                "fps": FPS,
+                "clips": clips,
+            },
+            separators=(",", ":"),
+            allow_nan=False,
+        )
     )
 
 

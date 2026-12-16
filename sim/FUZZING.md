@@ -198,3 +198,65 @@ invalid starts. Keep both fresh samples in the archive. Neither may
 serve as unseen data in future comparisons. For any new revision start
 with a new validation seed and reevaluate the physical assumptions after
 prototype testing.
+
+## Keyed pickup campaign · v16 to v17
+
+Checkpoint v16 at d352e22. Both 720102 and 720103 have been seen. Keep
+the 144 mm lane, four printed parts, 420 mm total depth including the
+stops, 152 mm width, 165 mm ceiling, fasteners and release distribution.
+Keep the earlier scoring limits. The 420 mm package uses the entire
+installation allowance. A steeper grade must also pass the horizontal
+insertion sweep at the shelf ceiling.
+
+Run refuzz.py 7 for 600 seconds. The number selects the v16 parent.
+Use the permanent bank, all previous discovery families and the ten
+production-step misses in the v16 archive, including distinct mutations
+with the same case label. Keep the two keyed stops in every candidate.
+As before, bias local mutations toward stalls when the observed failure
+fraction falls below 45%. Preserve broad proposals, all passes and any
+invalid or unsafe trials.
+
+Start the first matched screen once several examples of each recurring
+family exist. Freeze the ten previous misses, nominal controls, the six
+original closed-wall failures and one discovery example per family.
+Compare individual features and combinations. Use a second screen for
+localized changes. Broaden the panel for finalists, including half-step
+checks. Favor fixes that retain overhead clearance and dowel socket
+material when performance is similar. A simulated branch can be rejected
+without printing or exporting it. Rebuild the selected geometry and use
+the CAD snapshot for acceptance.
+
+Run campaign17.py on the locked candidate. The stress and timestep gates
+allow only the specific previously recorded v14 exceptions, with matching
+inputs and failure type. Require the original bank and both retired
+validation panels to meet their thresholds before using 720104 once.
+Report results on the retired panels separately. At half step replay
+the ten v16 misses on both models as a numerical diagnostic. Keep all
+attempts, including failed branches, identifiable by full inputs and
+geometry. Leave validation sealed after a failed development gate. If a
+fresh gate fails, retire its seed before continuing.
+
+After the 596/600 replay in attempt A, use refuzz.py 8. Read the frozen
+parent and its four replay misses from revision17/physics/AttemptA.zip.
+Keep the v16 failures and campaign 7 families. Broaden the search across
+entrance projection, rise and crest position. Preserve the nominal lane
+and assembly tolerances. Pass the specific v16 regressions and the
+half-step A-023 case through the component screens. When resetting
+geometry for comparisons, deduplicate again on physical inputs. A rack
+mutation can be unique on its discovery geometry but identical to a
+known input on the fixed candidate.
+
+Restore the inputs from Search.zip and SearchB.zip into sim/runs/search/
+in addition to campaigns 1–4 before replaying the screens. The zip files
+include all trials and the panel lists. On an existing run the scripts
+resume. Use fresh output paths or move completed round logs aside to
+recompute. Commands below use the simulation environment from the root.
+
+```sh
+export OPENBLAS_NUM_THREADS=1
+py=sim/.venv312/bin/python
+"$py" sim/retry17.py 16 15
+"$py" sim/retry17.py 17 16
+finalists=$(PYTHONPATH=sim "$py" -c 'from branches17 import variant, json; print(json.dumps([variant(1.55,.65),variant(1.6,.7,crest=90),variant(1.6,.75)]))')
+"$py" sim/retry17.py 18 16 "$finalists"
+```

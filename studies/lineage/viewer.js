@@ -1,7 +1,8 @@
-// v15 replay. All coordinates are assembly millimetres with Z up.
+// v17 replay. All coordinates are assembly millimetres with Z up.
+const replayScriptURL = document.currentScript.src;
 window.createViewer = async function createViewer(canvas) {
   async function read(name) {
-    const response = await fetch("lineage/hero/" + name);
+    const response = await fetch(new URL("hero/" + name, replayScriptURL));
     if (!response.ok) throw new Error("Unavailable replay file " + name);
     return name.endsWith(".json") ? response.json() : response.arrayBuffer();
   }

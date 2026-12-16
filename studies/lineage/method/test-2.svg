@@ -10,13 +10,13 @@
 <text x="26" y="51">Inlet profile</text>
 <text x="614" y="50" font-size="26" fill="#a33d18" text-anchor="end">x = 94 mm</text>
 <path d="M0 79H640" stroke="#bbd2c9" stroke-width="2"/>
-<path d="M-4 265H180L400 105V74H645V366H-4Z" fill="url(#hatch)" stroke="#103b40" stroke-width="4"/>
-<path d="M180 265L400 105V265Z" fill="#ffc593" stroke="#a33d18" stroke-width="3"/>
-<path d="M356 98V137" stroke="#a33d18" stroke-width="3" stroke-dasharray="8 6"/><circle cx="356" cy="137" r="8" stroke="#f6f7ef" stroke-width="3" fill="#b64414"/>
-<path d="M323 98V161" stroke="#a33d18" stroke-width="3" stroke-dasharray="8 6"/><circle cx="323" cy="161" r="8" stroke="#f6f7ef" stroke-width="3" fill="#b64414"/>
-<path d="M246 98V217" stroke="#a33d18" stroke-width="3" stroke-dasharray="8 6"/><circle cx="246" cy="217" r="8" stroke="#f6f7ef" stroke-width="3" fill="#b64414"/>
-<path d="M147.00000000000003 98V265" stroke="#a33d18" stroke-width="3" stroke-dasharray="8 6"/><circle cx="147.00000000000003" cy="265" r="8" stroke="#f6f7ef" stroke-width="3" fill="#b64414"/>
-<path d="M180 278V318M400 278V318M180 308H400M412 105H462M412 265H462M451 105V265" stroke="#103b40" stroke-width="3"/>
-<rect x="213" y="287" width="154" height="42" rx="7" fill="#f6f7ef"/><rect x="468" y="164" width="146" height="42" rx="7" fill="#f6f7ef"/>
-<g font-size="26" text-anchor="middle"><text x="290" y="317">1.65 mm</text><text x="541" y="194">1.2 mm</text></g>
+<path d="M-4 265H180L400 172.74V74H645V366H-4Z" fill="url(#hatch)" stroke="#103b40" stroke-width="4"/>
+<path d="M180 265L400 172.74V265Z" fill="#ffc593" stroke="#a33d18" stroke-width="3"/>
+<path d="M356 98V191.19" stroke="#a33d18" stroke-width="3" stroke-dasharray="8 6"/><circle cx="356" cy="191.19" r="8" stroke="#f6f7ef" stroke-width="3" fill="#b64414"/>
+<path d="M323 98V205.03" stroke="#a33d18" stroke-width="3" stroke-dasharray="8 6"/><circle cx="323" cy="205.03" r="8" stroke="#f6f7ef" stroke-width="3" fill="#b64414"/>
+<path d="M246 98V237.32" stroke="#a33d18" stroke-width="3" stroke-dasharray="8 6"/><circle cx="246" cy="237.32" r="8" stroke="#f6f7ef" stroke-width="3" fill="#b64414"/>
+<path d="M147 98V265" stroke="#a33d18" stroke-width="3" stroke-dasharray="8 6"/><circle cx="147" cy="265" r="8" stroke="#f6f7ef" stroke-width="3" fill="#b64414"/>
+<path d="M180 278V318M400 278V318M180 308H400M412 172.74H462M412 265H462M451 172.74V265" stroke="#103b40" stroke-width="3"/>
+<rect x="213" y="287" width="154" height="42" rx="7" fill="#f6f7ef"/><rect x="468" y="198" width="146" height="42" rx="7" fill="#f6f7ef"/>
+<g font-size="26" text-anchor="middle"><text x="290" y="317">1.55 mm</text><text x="541" y="228">0.65 mm</text></g>
 </g></svg>

@@ -8,7 +8,10 @@ from pathlib import Path
 here = Path(__file__).resolve().parent
 geometry = sys.argv[1] if len(sys.argv) > 1 else (here / "geometry.json").read_text()
 # KeyGap is reserved for the v2 seam in the contact model.
-stop_extra = json.loads(geometry)[15]
+g = json.loads(geometry)
+stop_extra = g[15]
+flush = g[17] if len(g) > 17 else 0
+assert flush in (0, 1)
 assert stop_extra == 2
 subprocess.run(
     [sys.executable, here.parent / "revision15/build.py", geometry], check=True
@@ -41,19 +44,31 @@ def upper_pocket():
         plane="XZ",
         offset="-HalfLane-FeedRelief",
     )
-    add(
-        "sketch.line",
-        points=[
-            [
-                80,
-                "-(FeedLipZ-(80 mm-FeedCutoff)*tan(UpperSlope)+EntryRise*(80 mm-EntryStart)/(EntryCrest-EntryStart))",
-            ],
-            ["EntryCrest", "-GuidePeak"],
+    start = (
+        "(80 mm-EntryStart)/(EntryCrest-EntryStart)"
+        if g[10] > 80
+        else "(EntryEnd-80 mm)/(EntryEnd-EntryCrest)"
+    )
+    points = [[80, f"-(FeedLipZ-(80 mm-FeedCutoff)*tan(UpperSlope)+EntryRise*{start})"]]
+    if g[10] > 80:
+        points.append(["EntryCrest", "-GuidePeak"])
+    if flush:
+        # Retain the wall below the rail plane, including the entire slope
+        # of the guide. Beyond the nose the pocket floor stays horizontal.
+        tip = "-(TopStart-CanDia/2/cos(UpperSlope))"
+        points += [
+            ["EntryEnd", "-(FeedLipZ-(EntryEnd-FeedCutoff)*tan(UpperSlope))"],
+            ["NoseX", tip],
+            ["RackDepth-EndWall", tip],
+        ]
+    else:
+        points += [
             ["EntryCrest+(GuidePeak-104 mm)/GuideFall", -104],
             ["RackDepth-EndWall", -104],
-            ["RackDepth-EndWall", -132],
-            [80, -132],
-        ],
+        ]
+    add(
+        "sketch.line",
+        points=[*points, ["RackDepth-EndWall", -132], [80, -132]],
         closed=True,
         infer=False,
     )
@@ -161,6 +176,10 @@ lower_profile = False
 for step in source:
     p = step["params"]
     name = p.get("name")
+    if flush and name == "Sill clearance":
+        continue
+    if name == "Continuous side web" and len(g) > 17:
+        add("parameters.add", name="FlushSill", expression=str(int(flush)), unit="")
     if name in ("Pickup rim", "Upper wall clearance"):
         continue
     if name == "Continuous side web":
@@ -208,5 +227,10 @@ for step in source:
     if step["command"] == "browser.visibility":
         stop(-1)
         stop(1)
+        if len(g) > 18:
+            sys.path.insert(0, str(here.parent))
+            from revision17.upper_lead import add_upper_lead
+
+            add_upper_lead(commands, g[18])
     commands.append(step)
 path.write_text(json.dumps(commands, indent=2))

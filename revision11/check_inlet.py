@@ -62,7 +62,11 @@ for side in (-1, 1):
         for x, z, depth in [
             (360, 57, p["ReturnRelief"]),
             (400, 59, p["ReturnRelief"]),
-            (350, 100, p["FeedRelief"] if p["SillTop"] < 100 else 0),
+            (
+                350,
+                100,
+                p["FeedRelief"] if p.get("FlushSill") or p["SillTop"] < 100 else 0,
+            ),
         ]:
             errors.append(abs(-top(back, x, z) - (72 + depth)))
         if p["LeadDepth"]:

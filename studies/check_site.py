@@ -41,7 +41,8 @@ def check_player(root):
         assert all(i < count for (i,) in struct.iter_unpack("<H", indices))
     motion = json.loads((lineage / "hero/motion.json").read_text())
     assert motion["fps"] == 30
-    cases = [("A-001", 5, 9), ("B-001", 13, 12), ("C-001", 8, 6)]
+    assert (motion["revision"], motion["seed"]) == (17, 720104)
+    cases = [("A-000", 5, 9), ("B-000", 13, 12), ("C-000", 8, 6)]
     for clip, (case, initial, final) in zip(motion["clips"], cases, strict=True):
         assert clip["id"] == case
         frames = clip["frames"]
@@ -86,9 +87,64 @@ def check_release(root):
             )
 
 
+def check_campaigns(root):
+    witnesses = json.loads((root / "lineage/witnesses.json").read_text())
+    motion = json.loads((root / "lineage/hero/motion.json").read_text())
+    for version, seed, scores in (
+        (16, 720103, [197, 200, 200]),
+        (17, 720104, [199, 200, 200]),
+    ):
+        case, status = witnesses[str(version)]
+        digest = case["cad"]["sha256"]
+        with zipfile.ZipFile(root / f"campaigns/v{version}/Results.zip") as bundle:
+            trials = list(map(json.loads, bundle.open("fresh.jsonl")))
+            assert all(
+                r["snapshot"] == digest and r["revision"] == version for r in trials
+            )
+            assert len(trials) == 603 and all(
+                r["case"]["seed"].split(":")[0] == str(seed) for r in trials
+            )
+            for task, count in zip("ABC", scores, strict=True):
+                rows = [r for r in trials if r["case"]["id"].startswith(task)]
+                assert (
+                    len(rows) == 201
+                    and sum(r["result"]["status"] == "pass" for r in rows) == count + 1
+                )
+                assert any(
+                    r["case"]["id"] == task + "-000" and r["result"]["status"] == "pass"
+                    for r in rows
+                )
+            panel = "stress" if version == 16 else "fresh"
+            assert any(
+                row["case"] == {k: v for k, v in case.items() if k != "cad"}
+                and row["result"]["status"] == status
+                for row in map(json.loads, bundle.open(panel + ".jsonl"))
+            )
+    with zipfile.ZipFile(root / "search/v17.zip") as bundle:
+        assert (
+            hashlib.sha256(bundle.read("Dispenser.sc")).hexdigest()
+            == motion["snapshot"]
+            == digest
+        )
+        assert {
+            p
+            for p in bundle.namelist()
+            if p.startswith("print/") and p.endswith(".stl")
+        } == {
+            f"print/{p}.stl" for p in ("Front", "Turnaround", "StopLeft", "StopRight")
+        }
+        assert (
+            bundle.read("Joint.html") == (root / "lineage/hero/joint.html").read_bytes()
+        )
+    home = (root / "index.html").read_text()
+    assert home.count("data-score=") == 10 and "599/600" in home
+    assert "successful-v17.mp4" in home and (root / "lineage/hero/embed.html").is_file()
+
+
 def check(root):
     root = root.resolve()
     check_release(root)
+    check_campaigns(root)
     frames = check_player(root)
     pages = {p: Doc(p) for p in root.rglob("*.html")}
     for path, doc in pages.items():
@@ -103,7 +159,7 @@ def check(root):
             u.path.endswith(".mp4") for u in pages[root / f"versions/v{k}.html"].paths
         )
     videos = list(root.rglob("*.mp4"))
-    assert len(videos) == 25
+    assert len(videos) == 28
     for path in videos:
         stream = json.loads(
             subprocess.check_output(
@@ -122,7 +178,7 @@ def check(root):
             )
         )["streams"][0]
         assert stream["codec_name"] == "h264" and float(stream["duration"]) >= 4.9, path
-        if path.name == "successful-v15.mp4":
+        if path.name == "successful-v17.mp4":
             assert int(stream["nb_frames"]) == frames
         if path.name == "jams.mp4":
             assert abs(float(stream["duration"]) - 9) < 0.05

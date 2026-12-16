@@ -10,6 +10,7 @@ gap, nose, heel, lead, inset, top, *options = json.loads(
     sys.argv[1] if len(sys.argv) > 1 else (here / "geometry.json").read_text()
 )
 rise, relief, mouth = (options + [0, 0, 0])[:3]
+upper = options[10] if len(options) > 10 else 2.25
 assert gap == 2
 start, crest, end = options[3:6] or [64, 89, 111]
 assert 36 < start < crest < end < 215
@@ -42,11 +43,20 @@ for step in steps:
         p["expression"] = f"{356 - nose:g} mm"
     if name == "HeelSlope":
         p["expression"] = f"{heel:g} deg"
+    if name == "UpperSlope" and upper != 2.25:
+        p["expression"] = f"{upper:.15g} deg"
     if name == "Bullnose":
         for edge in p["edges"]:
             edge[0] = nose
     if name == "Loading rail edge":
         p["edges"][0][2] += (nose - 350) * math.tan(math.radians(2.25))
+        if upper != 2.25:
+            # Track z at the rounding edge depends on both nose position and grade.
+            old, new = math.radians(2.25), math.radians(upper)
+            edge = p["edges"][0]
+            edge[2] += (nose - edge[0]) * (math.tan(new) - math.tan(old)) + 5 * (
+                1 / math.cos(new) - 1 / math.cos(old)
+            )
     if name == "Swept heel":
         p["edges"][0][2] += 58 * (
             math.tan(math.radians(heel)) - math.tan(math.radians(11.5))
@@ -55,8 +65,8 @@ for step in steps:
         p["length"] = "SeamReach+2 mm"
     if name == "Symmetric half":
         if len(options) > 7:
-            param("ReturnRelief", f"{options[7]:g} mm")
-            param("SillTop", f"{options[8]:g} mm")
+            param("ReturnRelief", f"{options[7]:.15g} mm")
+            param("SillTop", f"{options[8]:.15g} mm")
             if options[7]:
                 add(
                     "solid.box",
@@ -80,9 +90,9 @@ for step in steps:
                 operation="cut",
                 targets=["Ribbon"],
             )
-        param("EntryInset", f"{inset:g} mm")
+        param("EntryInset", f"{inset:.15g} mm")
         param("EntryTop", f"{top:g} mm")
-        param("LeadDepth", f"{lead:g} mm")
+        param("LeadDepth", f"{lead:.15g} mm")
         param("LeadRun", "12 mm")
         if mouth:
             param("FeedRelief", f"{relief:g} mm")
@@ -125,7 +135,7 @@ for step in steps:
                 "Ribbon",
             )
         if rise:
-            param("EntryRise", f"{rise:g} mm")
+            param("EntryRise", f"{rise:.15g} mm")
 
             if options[3:]:
                 for label, x in (
@@ -133,7 +143,7 @@ for step in steps:
                     ("EntryCrest", crest),
                     ("EntryEnd", end),
                 ):
-                    param(label, f"{x:g} mm")
+                    param(label, f"{x:.15g} mm")
                 start, crest, end = "EntryStart", "EntryCrest", "EntryEnd"
 
             def surface(x):

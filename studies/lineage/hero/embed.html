@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ribbon can dispenser · Interactive v17 replay</title>
+  <link rel="stylesheet" href="../style.css">
+  <style>
+    body { background: transparent }
+    #fallback video { height: 100vh; object-fit: contain }
+    #replay:not([hidden]) { display: flex; flex-direction: column; height: 100vh; min-height: 340px }
+    .deck { display: flex; flex-direction: column; flex: 1; min-height: 0 }
+    #replay canvas { flex: 1; min-height: 0; aspect-ratio: auto }
+    .layers { padding: .65em }
+    #replay figcaption { margin: 0; padding: 0 .7em .5em; text-align: center; font-size: .8rem }
+    #replay:not(:fullscreen) { background: var(--paper); border-radius: 12px }
+    @media(max-height:440px) { #replay figcaption { display: none } }
+  </style>
+  <script src="../viewer.js" defer></script>
+  <script src="../player.js" defer></script>
+</head>
+<body>
+  <div id="fallback">
+    <video aria-label="v17 simulations of loading and pickup" poster="../media/successful-v17.jpg"
+           controls muted playsinline preload="none" src="../media/successful-v17.mp4"></video>
+  </div>
+  <figure id="replay" hidden aria-label="Interactive simulation of the v17 Ribbon can dispenser">
+    <div class="deck">
+      <div class="toolbar">
+        <select id="trial" aria-label="Simulation"></select>
+        <strong>✓ PASS</strong>
+      </div>
+      <canvas aria-label="3D dispenser. Drag to rotate, scroll or pinch to zoom, press space to pause or play." tabindex="0"></canvas>
+      <div class="toolbar">
+        <button id="play">Play</button>
+        <input id="seek" type="range" min="0" step="any" value="0" aria-label="Replay time">
+        <output id="clock"></output>
+        <select id="speed" aria-label="Playback speed">
+          <option value=".25">¼×</option><option value=".5">½×</option>
+          <option value="1" selected>1×</option><option value="2">2×</option>
+        </select>
+      </div>
+    </div>
+    <div class="layers">
+      <label>Cans
+        <select id="cans">
+          <option value="solid">Solid</option><option value="ghost">Ghost</option><option value="hidden">Hide</option>
+        </select>
+      </label>
+      <label>Dispenser
+        <select id="parts">
+          <option value="solid">Solid</option><option value="ghost">Ghost</option><option value="hidden">Hide</option>
+        </select>
+      </label>
+      <button id="reset">Reset view</button>
+      <button id="expand" hidden>Fullscreen</button>
+    </div>
+    <figcaption>v17 · Drag to rotate. Scroll or pinch to zoom.</figcaption>
+  </figure>
+</body>
+</html>

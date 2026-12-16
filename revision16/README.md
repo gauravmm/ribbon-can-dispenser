@@ -1,6 +1,6 @@
 # Ribbon v16 · Keyed pickup stops
 
-The assembled rack is **420 mm deep and 152 mm wide**. The extra 2 mm at the front uses the entire previous installation allowance. Check for room at the closed fridge door. The 165 mm height envelope still applies. This is a geometry-checked design. It has no new physics campaign or physical fit result.
+The assembled rack is **420 mm deep and 152 mm wide**. The extra 2 mm at the front uses the entire previous installation allowance. Check for room at the closed fridge door. The 165 mm height envelope still applies. The [physics campaign](physics/Report.md) passed 597/600 fresh trials but found two new stress failures. Physical fit remains unverified.
 
 Open [Joint.html](Joint.html) in a WebGL-capable browser to rotate the left joint and move the assembly slider. Orange shows the separately printed stop. The screw is illustrative. The CAD and hole gauges define the fit.
 

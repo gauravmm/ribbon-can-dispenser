@@ -326,6 +326,7 @@ def main():
     parser.add_argument("--replay", type=Path, help="a saved case.json")
     parser.add_argument("--dt", type=float)
     parser.add_argument("--seed", type=int)
+    parser.add_argument("--closed-turnaround", action="store_true")
     args = parser.parse_args()
     if args.samples < 0 or args.jobs < 1:
         parser.error("Use nonnegative samples and positive jobs")
@@ -344,6 +345,8 @@ def main():
     if not cases or len({c["id"] for c in cases}) != len(cases):
         parser.error("Choose distinct profiles")
     for case in cases:
+        if args.closed_turnaround:
+            case["closed_turnaround"] = True
         if args.dt is not None:
             case["dt"] = args.dt
         if not (

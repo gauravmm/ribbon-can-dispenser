@@ -32,6 +32,28 @@ class Tests(unittest.TestCase):
                 m.geom(g + "_1").pos, m.geom(g + "_-1").pos * [1, -1, 1], atol=1e-8
             )
 
+    def test_closed_turnaround(self):
+        cfg = json.loads((ROOT / "first.json").read_text())
+        cad = json.loads((ROOT / "ribbon9.json").read_text())
+        case = make(cfg, cad, "A", 47)
+        original = mj.MjModel.from_xml_string(xml(case))
+        closed = mj.MjModel.from_xml_string(xml(case | {"closed_turnaround": True}))
+        self.assertEqual(closed.ngeom, original.ngeom + 2)
+        for i in range(original.ngeom):
+            g = original.geom(i)
+            other = closed.geom(g.name)
+            for key in ("pos", "size", "quat"):
+                np.testing.assert_allclose(getattr(g, key), getattr(other, key))
+        rack = case["rack"]
+        for side in (-1, 1):
+            wall = closed.geom(f"closed_{side}")
+            shift = rack["step"] + side * rack["twist"]
+            np.testing.assert_allclose(1000 * wall.size, [41.25, 2, 26.5])
+            np.testing.assert_allclose(
+                1000 * wall.pos,
+                [353.25, side * (74 + rack["width_delta"] / 2), 61 + shift],
+            )
+
     def test_track_datums(self):
         p = SimpleNamespace(**self.cad["params"])
         for i, (x, _, z) in enumerate(self.cad["positions"]):

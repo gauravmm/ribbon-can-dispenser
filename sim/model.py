@@ -196,6 +196,13 @@ def xml(case):
                 web=True,
             )
 
+        if case.get("closed_turnaround"):
+            end = p.RackDepth - p.RibbonBend + p.BraceRadius
+            box(
+                "closed", (split + end) / 2, p.BraceZ + dz,
+                end - split, 2 * p.BraceRadius, web=True,
+            )
+
         if hasattr(p, "KeeperHeight"):
             for label, x0, x1, d in [
                 ("frontKeeper", p.KeeperStart, split, 0),

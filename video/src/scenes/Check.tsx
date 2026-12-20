@@ -2,7 +2,6 @@ import React from "react";
 import { AbsoluteFill, spring, useCurrentFrame, useVideoConfig } from "remotion";
 import { C, E } from "../config";
 import { cans, MM, Profile } from "../components/Profile";
-import { Reveal } from "../components/Reveal";
 import { SAFE, sans } from "../theme";
 
 const S = E.tests;
@@ -42,10 +41,7 @@ export const Check: React.FC<{ frames: number; heelDeg: number }> = ({ frames, h
         </Profile>
       </svg>
 
-      <Reveal at={2} style={{ position: "absolute", left: SAFE, top: SAFE - 8 }}>
-        <div style={{ fontSize: 88, fontWeight: 700, lineHeight: 1.1 }}>{S.title}</div>
-      </Reveal>
-      <div style={{ position: "absolute", left: SAFE, top: 214, display: "flex", gap: 64 }}>
+      <div style={{ position: "absolute", left: SAFE, top: 236, display: "flex", gap: 64 }}>
         {S.checks.map((text, i) => {
           const tick = spring({ frame: frame - tickAt(i), fps, config: { damping: 200 }, durationInFrames: 8 });
           return (

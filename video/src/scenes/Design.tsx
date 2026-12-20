@@ -3,13 +3,13 @@ import { AbsoluteFill, Easing, interpolate, useCurrentFrame } from "remotion";
 import { C, E, f } from "../config";
 import { Chip } from "../components/Chip";
 import { heel, heelPath, lowerZ, MM, Profile, px, py, upperZ } from "../components/Profile";
-import { Reveal } from "../components/Reveal";
 import { CARRY_IN, FREEZE_AT, PLAY_AT, THUMB, WedgeFrame } from "../components/WedgeFrame";
 import { mono, SAFE, sans } from "../theme";
 
 const S = E.design;
 const clamp = { extrapolateLeft: "clamp", extrapolateRight: "clamp" } as const;
-const NOTE_TOP = 218;
+// Below the loop header, which Video draws above every beat.
+const NOTE_TOP = 238;
 
 /** Mono line typed out behind a prompt mark. */
 const Typed: React.FC<{ text: string; at: number }> = ({ text, at }) => {
@@ -80,9 +80,6 @@ export const Design: React.FC<{ frames: number; pass: number }> = ({ pass }) => 
       {/* The failure that prompted this version; Carry lands it here. */}
       {pass > 0 && frame >= CARRY_IN && <WedgeFrame rect={THUMB} local={FREEZE_AT - PLAY_AT} tag={1} />}
 
-      <Reveal at={2} style={{ position: "absolute", left: SAFE, top: SAFE - 8 }}>
-        <div style={{ fontSize: 88, fontWeight: 700, lineHeight: 1.1 }}>{S.title}</div>
-      </Reveal>
       <div style={{ position: "absolute", left: SAFE, top: NOTE_TOP }}>
         <Typed text={P.note} at={8} />
       </div>

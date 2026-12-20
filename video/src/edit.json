@@ -140,7 +140,7 @@
     ]
   },
   "design": {
-    "title": "Agent designs",
+    
     "lowerDeg": 4.45,
     "upperDeg": 2.25,
     "heelDeg": 11.5,
@@ -171,14 +171,14 @@
     ]
   },
   "tests": {
-    "title": "Tests check",
+    
     "checks": [
       "13 cans seat in the rack",
       "No part overlaps"
     ]
   },
   "fuzz": {
-    "title": "Fuzzer simulates",
+    
     "sub": "120 full racks · random friction, tilt and can size",
     "total": 120,
     "label": "full racks clear",
@@ -213,10 +213,19 @@
     }
   },
   "forward": {
-    "title": "Repeat to v17",
-    "fromVersion": 9,
-    "toVersion": 17,
-    "spinSeconds": 2.0,
+    "spinAt": 0.2,
+    "spinSeconds": 2.4,
+    "versions": [
+      { "label": "v9", "passed": 120 },
+      { "label": "v10", "passed": 119 },
+      { "label": "v11", "passed": 118 },
+      { "label": "v12", "passed": 117 },
+      { "label": "v13", "passed": 120 },
+      { "label": "v14", "passed": 120 },
+      { "label": "v15", "passed": 120 },
+      { "label": "v16", "passed": 120 },
+      { "label": "v17", "passed": 120 }
+    ],
     "replay": {
       "clip": 0,
       "inFrame": 14,
@@ -225,22 +234,13 @@
       "yawFrom": -0.62,
       "yawTo": -0.5,
       "pitch": 0.36,
-      "distance": 1000,
-      "target": [
-        205,
-        0,
-        70
-      ],
-      "viewShiftX": 0.13,
+      "distance": 1160,
+      "target": [205, 0, 70],
+      "viewShiftX": -0.165,
       "holderOpacity": 0.24,
       "edgeOpacity": 0.62
     },
-    "counter": {
-      "to": 9043,
-      "startFrame": 6,
-      "countSeconds": 2.0,
-      "label": "simulated\ntrials"
-    }
+    "counter": { "to": 9043, "label": "simulated trials" }
   },
   "outro": {
     "clip": {

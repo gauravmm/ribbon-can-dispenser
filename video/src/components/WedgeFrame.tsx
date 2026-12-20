@@ -13,7 +13,7 @@ const SRC_H = 432;
 
 export type Rect = { left: number; top: number; width: number; height: number };
 /** Replay box in the fuzz beat and the thumbnail in the second design beat (canvas px). */
-export const BOX: Rect = { left: 760, top: 300, width: 1064, height: 598 };
+export const BOX: Rect = { left: 760, top: 310, width: 1064, height: 598 };
 export const THUMB: Rect = { left: 880, top: 600, width: 320, height: 180 };
 /** The carry starts this many frames before the fuzz beat ends and lands this many into the design beat. */
 export const CARRY_OUT = 8;

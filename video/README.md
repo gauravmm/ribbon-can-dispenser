@@ -9,7 +9,9 @@ npm run build    # renders out/ribbon.mp4
 npm run stills   # one PNG per scene midpoint in out/stills/ (add frame numbers for more: npm run stills -- 240 300)
 ```
 
-Every script runs `npm run prep` first. Prep transcodes the phone footage (HEVC, rotated) to upright H.264 proxies and copies everything else listed under `sources` in `src/edit.json` into `public/`: the four failure replays, the 3D hero meshes and motion, and the test cards. Prep skips outputs that are already current. `node scripts/prep.mjs --force` rebuilds them.
+Studio, build and stills run prep first. The upright H.264 phone clips in `public/footage/` are tracked so you can render without the originals. Prep copies the failure replays, 3D hero meshes, motion and test cards listed in `src/edit.json` into `public/`.
+
+If you supply the original phone recordings at the paths in `src/edit.json`, prep uses FFmpeg to refresh outdated proxies. `node scripts/prep.mjs --force` rebuilds all assets with available sources and keeps existing proxies for missing originals.
 
 ## Scenes
 

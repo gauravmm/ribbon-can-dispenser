@@ -20,7 +20,13 @@ const upToDate = (src, dst) =>
 for (const [name, { from, to, transcode }] of Object.entries(edit.sources)) {
   const src = join(repoDir, from);
   const dst = join(videoDir, "public", to);
-  if (!existsSync(src)) throw new Error(`Missing source for ${name}: ${src}`);
+  if (!existsSync(src)) {
+    if (transcode && existsSync(dst)) {
+      console.log(`prep: using existing proxy public/${to}`);
+      continue;
+    }
+    throw new Error(`Missing source for ${name}: ${src}`);
+  }
   if (upToDate(src, dst)) continue;
   mkdirSync(dirname(dst), { recursive: true });
   if (transcode) {

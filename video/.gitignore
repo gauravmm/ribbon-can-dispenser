@@ -1,4 +1,8 @@
 node_modules/
 out/
-public/
+public/*
+!public/footage/
+public/footage/*
+!public/footage/counter.mp4
+!public/footage/fridge.mp4
 src/generated/

@@ -10,7 +10,7 @@ const S = E.inUse;
 export const InUse: React.FC<{ frames: number }> = ({ frames }) => (
   <AbsoluteFill style={{ fontFamily: sans }}>
     <Clip clip={S.clip} frames={frames} pushIn={S.pushIn} origin="35% 45%" />
-    {S.captions.map((c, i) => (
+    {(S.captions as { at: number; until?: number; text: string }[]).map((c, i) => (
       <Reveal
         key={i}
         at={f(c.at)}

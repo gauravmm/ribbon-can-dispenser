@@ -1,0 +1,155 @@
+{
+  "fps": 30,
+  "width": 1920,
+  "height": 1080,
+
+  "colors": {
+    "darkTeal": "#103b40",
+    "orange": "#ffad66",
+    "cream": "#f6f7ef",
+    "teal": "#6ad1c9",
+    "rust": "#a33d18",
+    "simBg": "#000000",
+    "ink": "#65250e",
+    "hatch": "#afd6c8",
+    "hatchLine": "#8cc3b2",
+    "solid": "#70b7a9",
+    "grid": "#d9e4db"
+  },
+
+  "sources": {
+    "counter": { "from": "video/VID20261217173304.mp4", "to": "footage/counter.mp4", "transcode": true },
+    "fridge": { "from": "video/VID20261217173436.mp4", "to": "footage/fridge.mp4", "transcode": true },
+    "heroMotion": { "from": "studies/lineage/hero/motion.json", "to": "hero/motion.json" },
+    "heroFront": { "from": "studies/lineage/hero/front.bin", "to": "hero/front.bin" },
+    "heroTurn": { "from": "studies/lineage/hero/turn.bin", "to": "hero/turn.bin" },
+    "v1b": { "from": "studies/lineage/media/v1b.mp4", "to": "failures/v1b.mp4" },
+    "v8": { "from": "studies/lineage/media/v8.mp4", "to": "failures/v8.mp4" },
+    "v12": { "from": "studies/lineage/media/v12.mp4", "to": "failures/v12.mp4" },
+    "v13b": { "from": "studies/lineage/media/v13b.mp4", "to": "failures/v13b.mp4" },
+    "test1": { "from": "studies/lineage/method/test-1.svg", "to": "cards/test-1.svg" },
+    "test2": { "from": "studies/lineage/method/test-2.svg", "to": "cards/test-2.svg" },
+    "test3": { "from": "studies/lineage/method/test-3.svg", "to": "cards/test-3.svg" }
+  },
+
+  "scenes": [
+    { "id": "intro", "seconds": 3.0, "enter": "cut" },
+    { "id": "inUse", "seconds": 2.5, "enter": "fade" },
+    { "id": "simulation", "seconds": 4.0, "enter": "fade" },
+    { "id": "failures", "seconds": 5.5, "enter": "fade" },
+    { "id": "tests", "seconds": 4.5, "enter": "fade" },
+    { "id": "screw", "seconds": 4.0, "enter": "fade" },
+    { "id": "outro", "seconds": 1.5, "enter": "fade" }
+  ],
+  "transitionFrames": 8,
+
+  "intro": {
+    "clip": { "source": "fridge", "in": 1.5, "rate": 1.0 },
+    "pushIn": 0.04,
+    "headline": "Agentic CAD",
+    "sub": "Can dispenser",
+    "author": "Gaurav Manek",
+    "authorUrl": "gauravmanek.com"
+  },
+
+  "inUse": {
+    "clip": { "source": "counter", "in": 0.2, "rate": 1.2 },
+    "pushIn": 0.06,
+    "captions": [
+      { "at": 0.0, "until": 1.0, "text": "Take from the bottom." },
+      { "at": 1.0, "text": "Load at the top.\nIt rolls back and around." }
+    ]
+  },
+
+  "simulation": {
+    "headline": "Simulated before every print",
+    "replay": {
+      "clip": 0,
+      "inFrame": 14,
+      "rate": 1.15,
+      "fov": 22,
+      "yawFrom": -0.62,
+      "yawTo": -0.45,
+      "pitch": 0.36,
+      "distance": 1000,
+      "target": [205, 0, 70],
+      "viewShiftX": 0.13,
+      "holderOpacity": 0.24,
+      "edgeOpacity": 0.62
+    },
+    "counter": { "to": 9043, "startFrame": 6, "countSeconds": 1.6, "label": "fuzzed MuJoCo\ntrials" },
+    "chips": ["friction", "shelf tilt", "loading angle"]
+  },
+
+  "failures": {
+    "title": "Each round: change one thing, re-simulate",
+    "dimBeforeStart": 0.35,
+    "hudMask": [0, 0, 380, 48],
+    "columns": [
+      {
+        "source": "v1b", "in": 52, "freeze": 100, "rate": 1.6, "start": 0.15,
+        "crop": { "x": 0, "toX": 290, "zoom": 0.78 },
+        "version": "v1", "name": "Rear escape", "tag": "escaped",
+        "fixedIn": "v2", "fix": "Rear stop raised\nfrom 86 to 118 mm"
+      },
+      {
+        "source": "v8", "in": 0, "freeze": 36, "rate": 1.2, "start": 0.85,
+        "crop": { "x": 190 },
+        "version": "v8", "name": "Heel wedge", "tag": "wedged",
+        "fixedIn": "v9", "fix": "Steeper 11.5°\nheel ramp"
+      },
+      {
+        "source": "v12", "in": 30, "freeze": 84, "rate": 1.6, "start": 1.4,
+        "crop": { "x": 190 },
+        "version": "v12", "name": "Entrance pinch", "tag": "pinched",
+        "fixedIn": "v13", "fix": "Smaller bevel,\n0.4 mm brace pocket"
+      },
+      {
+        "source": "v13b", "in": 0, "freeze": 48, "rate": 1.4, "start": 2.05,
+        "crop": { "x": 250 },
+        "version": "v13", "name": "Seam catch", "tag": "caught",
+        "fixedIn": "v14", "fix": "0.45 mm lead-in\nat the seam"
+      }
+    ]
+  },
+
+  "tests": {
+    "headline": "Custom tests catch bad geometry",
+    "cards": ["test1", "test2", "test3"],
+    "staggerFrames": 6,
+    "count": "72",
+    "countLabel": "checks",
+    "categoriesAt": 0.5,
+    "categoryStaggerFrames": 7,
+    "categories": [
+      { "word": "Fit", "text": "dowels and screws seat in their bores" },
+      { "word": "Clearance", "text": "a virtual can swept through 5,010 positions" },
+      { "word": "Alignment", "text": "seam, rails and ledges line up across parts" },
+      { "word": "Manufacturability", "text": "flags thin walls, narrow slots and sub-1 mm steps" }
+    ]
+  },
+
+  "screw": {
+    "title": "Example: checking one screw joint",
+    "headPart": { "name": "Turnaround", "role": "holds the screw head" },
+    "tappedPart": { "name": "Front", "role": "tapped by the screw" },
+    "gaugeIn": 0.3,
+    "checks": [
+      { "at": 0.6, "key": "clearance", "label": "Ø4.5", "text": "Clearance bore Ø4.5\nin the turnaround" },
+      { "at": 1.25, "key": "pilot", "label": "Ø3.3", "text": "Pilot bore Ø3.3\nin the front" },
+      { "at": 1.9, "key": "depth", "label": "5 mm past tip", "text": "Pilot runs 5 mm\npast the screw tip" },
+      { "at": 2.55, "key": "shoulder", "label": "90°", "text": "Flat shoulder, 90°\nto the screw axis" }
+    ],
+    "failAt": 3.2,
+    "failText": "Tilted shoulder → test fails",
+    "tiltDegrees": -12
+  },
+
+  "outro": {
+    "clip": { "source": "counter", "in": 7.8, "rate": 0.55 },
+    "scrim": 0.72,
+    "headline": "Agentic CAD",
+    "sub": "Ribbon can dispenser · v17",
+    "url": "gauravmm.github.io/ribbon-can-dispenser"
+  }
+}

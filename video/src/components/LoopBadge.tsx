@@ -29,7 +29,7 @@ export const LoopBadge: React.FC = () => {
   const local = frame - loop.from;
   const loopEnd = loop.from + loop.frames;
   // 0 = full-size ring, 1 = corner badge.
-  const m = interpolate(frame, [loopEnd - 10, loopEnd + 8], [0, 1], { ...clamp, easing: Easing.inOut(Easing.cubic) });
+  const m = interpolate(frame, [loopEnd - 6, loopEnd + 6], [0, 1], { ...clamp, easing: Easing.inOut(Easing.cubic) });
   const mix = (a: number, b: number) => a + (b - a) * m;
   const g = { cx: mix(BIG.cx, SMALL.cx), cy: mix(BIG.cy, SMALL.cy), r: mix(BIG.r, SMALL.r), node: mix(BIG.node, SMALL.node), stroke: mix(BIG.stroke, SMALL.stroke), head: mix(BIG.head, SMALL.head) };
   const opacity = interpolate(local, [0, 6], [0, 1], clamp) * interpolate(frame, [end - 10, end], [1, 0], clamp);

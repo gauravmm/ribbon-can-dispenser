@@ -16,8 +16,8 @@ export type Rect = { left: number; top: number; width: number; height: number };
 export const BOX: Rect = { left: 760, top: 300, width: 1064, height: 598 };
 export const THUMB: Rect = { left: 880, top: 600, width: 320, height: 180 };
 /** The carry starts this many frames before the fuzz beat ends and lands this many into the design beat. */
-export const CARRY_OUT = 12;
-export const CARRY_IN = 18;
+export const CARRY_OUT = 8;
+export const CARRY_IN = 12;
 
 /** Fuzz-beat frame at which playback starts, and at which it reaches the failure and freezes. */
 export const PLAY_AT = f(R.start);

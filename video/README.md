@@ -1,4 +1,4 @@
-# Ribbon can dispenser: 23.5 s explainer
+# Ribbon can dispenser: 30 s explainer
 
 A [Remotion](https://www.remotion.dev/) project. 1920×1080, 30 fps, silent.
 
@@ -59,7 +59,7 @@ The proxies cover each whole raw clip, so a new in-point never needs a re-prep. 
 - `fuzz.total` is the number of dots and `passes[n].passed` how many pass. The failing dots are a fixed scatter. The counts are the full-rack removal results in `studies/lineage/versions.json` (v8: 103 of 120, v9: 120 of 120).
 - `fuzz.replay`: `source` is a key in `sources` (768×432 at 24 fps). `in` and `freeze` are source frames where playback starts and where it freezes on the failure, and `rate` is the playback speed. `growAt` and `start` are scene seconds when the replay opens from its dot and starts playing.
 - `crop` is `[x, y, width]` in source pixels; the window is 16:9. `hudMask` covers the case/time readout burned into the replay.
-- The replay freezes at `start + (freeze - in) / 24 / rate` seconds. Keep that at least 1 s before the scene ends, because the frozen frame leaves for the next scene 0.4 s early.
+- The replay freezes at `start + (freeze - in) / 24 / rate` seconds. Keep that at least 1 s before the scene ends, because the frozen frame leaves for the next scene 0.27 s early.
 
 To check a new in-point or freeze frame, make a contact sheet of the source, e.g.
 `ffmpeg -i ../studies/lineage/media/v8.mp4 -vf "select='not(mod(n\,6))',scale=384:216,tile=5x4" -frames:v 1 out/tmp/sheet.png`.

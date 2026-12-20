@@ -2,7 +2,7 @@
   "name": "ribbon-video",
   "private": true,
   "type": "module",
-  "description": "23.5 s explainer for the Ribbon can dispenser (Remotion).",
+  "description": "30 s explainer for the Ribbon can dispenser (Remotion).",
   "scripts": {
     "prep": "node scripts/prep.mjs",
     "studio": "node scripts/prep.mjs && remotion studio src/index.ts",

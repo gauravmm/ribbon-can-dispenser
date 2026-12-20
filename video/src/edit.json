@@ -46,61 +46,61 @@
   "scenes": [
     {
       "id": "intro",
-      "seconds": 2.5,
+      "seconds": 3.0,
       "enter": "cut"
     },
     {
       "id": "inUse",
-      "seconds": 2.0,
+      "seconds": 2.5,
       "enter": "fade"
     },
     {
       "id": "loop",
-      "seconds": 1.5,
+      "seconds": 2.0,
       "enter": "fade"
     },
     {
       "id": "design1",
-      "seconds": 2.0,
+      "seconds": 2.5,
       "enter": "fade"
     },
     {
       "id": "tests1",
-      "seconds": 1.5,
+      "seconds": 2.0,
       "enter": "push"
     },
     {
       "id": "fuzz1",
-      "seconds": 4.0,
+      "seconds": 5.0,
       "enter": "push"
     },
     {
       "id": "design2",
-      "seconds": 2.0,
+      "seconds": 2.5,
       "enter": "pushBack"
     },
     {
       "id": "tests2",
-      "seconds": 1.0,
+      "seconds": 1.5,
       "enter": "push"
     },
     {
       "id": "fuzz2",
-      "seconds": 2.0,
+      "seconds": 2.5,
       "enter": "push"
     },
     {
       "id": "forward",
-      "seconds": 2.5,
+      "seconds": 3.5,
       "enter": "fade"
     },
     {
       "id": "outro",
-      "seconds": 2.5,
+      "seconds": 3.0,
       "enter": "fade"
     }
   ],
-  "transitionFrames": 10,
+  "transitionFrames": 6,
   "intro": {
     "clip": {
       "source": "fridge",
@@ -133,11 +133,7 @@
       "Tests check",
       "Fuzzer simulates"
     ],
-    "nodeAt": [
-      0.15,
-      0.5,
-      0.85
-    ],
+    "nodeAt": [0.2, 0.7, 1.2],
     "versions": [
       "v8",
       "v9"
@@ -199,7 +195,7 @@
       "source": "v8",
       "in": 0,
       "freeze": 36,
-      "rate": 1.2,
+      "rate": 1.0,
       "growAt": 1.05,
       "start": 1.35,
       "crop": [
@@ -220,7 +216,7 @@
     "title": "Repeat to v17",
     "fromVersion": 9,
     "toVersion": 17,
-    "spinSeconds": 1.4,
+    "spinSeconds": 2.0,
     "replay": {
       "clip": 0,
       "inFrame": 14,
@@ -242,7 +238,7 @@
     "counter": {
       "to": 9043,
       "startFrame": 6,
-      "countSeconds": 1.4,
+      "countSeconds": 2.0,
       "label": "simulated\ntrials"
     }
   },
